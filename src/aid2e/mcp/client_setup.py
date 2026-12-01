@@ -72,6 +72,14 @@ GATEWAY_MODELS = {
     "MiniMax-M3.1-Flash": "MiniMax-M3.1-Flash",
 }
 LLM_API_KEY_ENV = "AID2E_LLM_API_KEY"
+# Limits OpenCode gets for the gateway models.  The served context is 262144 and LiteLLM rejects prompts over
+# 262144 - GATEWAY_OUTPUT_TOKENS (LLM/strata/deploy_gateway.py).  OpenCode compacts at about context - output, so the
+# advertised context keeps GATEWAY_SAFETY_MARGIN below that.  OpenCode decides on the previous step's real count,
+# and the next request adds that step's tool results: a single `read` adds up to ~19K tokens (largest seen
+# 2026-11, 18,769 for a ~57K-character Python file).  LLM/strata/test_gateway.py checks these against the gateway.
+GATEWAY_OUTPUT_TOKENS = 16384
+GATEWAY_SAFETY_MARGIN = 20480
+GATEWAY_CONTEXT_TOKENS = 262144 - GATEWAY_SAFETY_MARGIN
 
 _INSTRUCTION_FILES = {"claude": "CLAUDE.md", "codex": "AGENTS.md"}
 # OpenCode built-in tools hidden from local models (verified against OpenCode 1.19).
@@ -345,7 +353,7 @@ def _opencode_provider(llm_url: str, llm_model: str, llm_context: int | None = N
     models = {
         model: {
             "name": label,
-            "limit": {"context": 262144, "output": 32768 if model == "glm-5.3-flash" else 8192},
+            "limit": {"context": GATEWAY_CONTEXT_TOKENS, "output": GATEWAY_OUTPUT_TOKENS},
         }
         for model, label in GATEWAY_MODELS.items()
     } if llm_model in GATEWAY_MODELS else {}

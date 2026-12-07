@@ -1,7 +1,4 @@
-Except where otherwise noted, the example programs and other Software
-provided by AID(2)E are made available under the
-[OSI](https://opensource.org)-approved
-[MIT license](https://opensource.org/licenses/mit-license.html).
+MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the

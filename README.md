@@ -90,7 +90,3 @@ To deploy, enable GitHub Pages in the repository settings and run:
 ```bash
 ./scripts/docs-deploy-ghpages.sh
 ```
-
-## License
-
-MIT

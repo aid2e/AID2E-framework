@@ -1,15 +1,10 @@
-"""Canonical registry for optimizer parameter-schema models.
-
-Optimizer backends register their Pydantic config models here, and config
-utilities use the registry to validate ``optimizer.parameters`` payloads.
-Built-in backends are loaded lazily so schema lookup works even before their
-config modules have been imported elsewhere.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import importlib
 from typing import Callable, Dict, Optional, Type
+import importlib
 
 from pydantic import BaseModel
 

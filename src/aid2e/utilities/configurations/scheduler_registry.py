@@ -1,11 +1,8 @@
-"""Registry for runner-specific scheduler config models.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Follows the optimizer _registry pattern: register/get/list_registered. The
-registry maps runner type names (e.g., "JobLibRunner") to Pydantic config
-classes (e.g., JobLibRunnerConfig) used to validate runner-specific parameters.
-"""
+from typing import Callable, Dict, Optional, Type
 
-from typing import Callable, Dict, Type, Optional
 from pydantic import BaseModel
 
 _runner_config_registry: Dict[str, Type[BaseModel]] = {}

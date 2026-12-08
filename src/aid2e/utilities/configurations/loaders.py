@@ -1,14 +1,11 @@
-"""Configuration loader wrappers for AID2E.
-
-These helpers provide section-level loading APIs on top of the existing
-``load_config`` flow so callers can load canonical config sections directly.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any, Dict, Optional
+import json
 
 import yaml
 

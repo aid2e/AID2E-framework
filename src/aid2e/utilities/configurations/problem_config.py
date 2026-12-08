@@ -1,32 +1,17 @@
-"""Problem configuration models and loader.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Defines generic problem models and a YAML-based loader that parses files like
-`examples/basic/problem.config`. The schema focuses on objectives (direction
-plus optional objective plan), and the design space reference, while keeping
-environment and workflow management outside of the problem scope.
-
-Notes:
-        - This module intentionally avoids importing ePIC-specific utilities to
-            keep `ProblemConfiguration` generic. ePIC specializations live under
-            `epic_utils`.
-        - The loader is designed to be modular and future-proof: new keys under
-            the top-level `problem` block can be added without breaking existing
-            behavior.
-        - Objectives now normalize to the unified
-            `objectives.ObjectiveDefinition` model with support for script,
-            inline, or step-based objective plans.
-"""
-
-from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field, model_validator, field_validator
+from typing import Any, Dict, List, Optional
 from pathlib import Path
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 import yaml
 
 from .design_config import DesignConfig, DesignConfigLoader
 from .env_config import EnvironmentConfig, EnvironmentConfigLoader
 from .objectives import (
-    ObjectiveDirection,
     ObjectiveDefinition,
+    ObjectiveDirection,
     ObjectivePlanSpec,
 )
 from .stack_registry import StackRegistry
@@ -43,6 +28,7 @@ class ProblemConfiguration(BaseModel):
         - `design_config` accepts any subclass of `DesignConfig`.
         - `objectives` must be non-empty with unique names.
     """
+
     name: str
     output_location: str
     work_location: str
@@ -213,6 +199,7 @@ class ProblemConfigLoader:
         `ProblemConfigLoader.from_dict()` to construct from an in-memory
         dictionary.
     """
+
     @staticmethod
     def _build_from_problem_dict(problem: Dict[str, Any], base_dir: Optional[Path]) -> ProblemConfiguration:
         """Build ProblemConfiguration from an inner 'problem' mapping.

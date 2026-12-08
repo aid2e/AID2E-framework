@@ -1,15 +1,8 @@
-"""Scheduler cascade resolution utilities.
-
-This module provides functions to resolve the effective scheduler configuration
-for a given stage/branch/workflow, following the cascade precedence:
-
-    global default → workflow-level default → branch-level default → stage-level override
-
-The cascade allows users to set sensible defaults at higher levels and override
-them at lower levels only when needed.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from typing import Optional, Dict, Any
+
 from pydantic import BaseModel
 
 from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
@@ -24,13 +17,13 @@ def resolve_scheduler_cascade(
 ) -> Optional[SchedulerConfiguration]:
     """
     Resolve the effective scheduler configuration using cascade precedence.
-    
+
     Cascade order (highest to lowest priority):
     1. Stage-level scheduler (stage override)
     2. Branch-level scheduler (branch default)
     3. Workflow-level scheduler (workflow default)
     4. Global scheduler (global default)
-    
+
     Args:
         stage_scheduler: Scheduler at stage level (highest priority)
         branch_scheduler: Scheduler at branch level
@@ -39,16 +32,16 @@ def resolve_scheduler_cascade(
             not supported; scheduled objective work should be modeled as
             workflow stages.
         global_scheduler: Global scheduler (lowest priority)
-        
+
     Returns:
         The first non-None scheduler in the cascade, or None if all are None
-        
+
     Example:
         >>> stage_sched = SchedulerConfiguration(runner_type="SlurmRunner", parameters={})
         >>> branch_sched = SchedulerConfiguration(runner_type="JobLibRunner", parameters={})
         >>> effective = resolve_scheduler_cascade(stage_sched, branch_sched)
         >>> assert effective == stage_sched  # Stage overrides branch
-        
+
         >>> effective = resolve_scheduler_cascade(None, branch_sched)
         >>> assert effective == branch_sched  # Branch used if stage is None
     """
@@ -79,17 +72,17 @@ def create_scheduler_context(
 ) -> Dict[str, Any]:
     """
     Create a context dictionary with scheduler information for logging/debugging.
-    
+
     Args:
         objective_scheduler: Reserved; objective-level scheduler execution is not supported
         workflow_scheduler: Scheduler at workflow level
         branch_scheduler: Scheduler at branch level
         stage_scheduler: Scheduler at stage level
         global_scheduler: Global scheduler
-        
+
     Returns:
         Dictionary with scheduler cascade information for each level
-        
+
     Example:
         >>> context = create_scheduler_context(
         ...     workflow_scheduler=SchedulerConfiguration(...),
@@ -100,7 +93,7 @@ def create_scheduler_context(
     effective = resolve_scheduler_cascade(
         stage_scheduler, branch_scheduler, workflow_scheduler, objective_scheduler, global_scheduler
     )
-    
+
     return {
         "cascade_levels": {
             "stage": stage_scheduler.runner_type if stage_scheduler else None,

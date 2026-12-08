@@ -16,9 +16,9 @@ might be useful raw material for further documentation.
 
 ---
 
-# `src/aid2e`
+## `src/aid2e`
 
-## `__init__.py`
+### `__init__.py`
 
 ```python
 """AID2E Framework - AI assisted Detector Design for EIC."""
@@ -26,9 +26,9 @@ might be useful raw material for further documentation.
 
 ---
 
-# `src/aid2e/cli`
+## `src/aid2e/cli`
 
-## `aid2e_cli.py`
+### `aid2e_cli.py`
 
 ```python
 """
@@ -41,7 +41,7 @@ Main CLI entry point that coordinates all command modules:
 """
 ```
 
-## `config_commands.py`
+### `config_commands.py`
 
 ```python
 """
@@ -54,7 +54,7 @@ Core commands for examining, describing, and validating configuration files:
 """
 ```
 
-## `_helpers.py`
+### `_helpers.py`
 
 ```python
 """
@@ -66,7 +66,7 @@ for different output modes.
 """
 ```
 
-## `__init__.py`
+### `__init__.py`
 
 ```python
 """
@@ -83,7 +83,7 @@ The CLI can be imported in two ways for backward compatibility:
 """
 ```
 
-## `utility_commands.py`
+### `utility_commands.py`
 
 ```python
 """
@@ -97,7 +97,7 @@ Auxiliary commands for displaying information and managing resources:
 """
 ``` 
 
-## `workflow_commands.py`
+### `workflow_commands.py`
 
 ```python
 """
@@ -115,9 +115,9 @@ Commands for running optimization workflows and managing execution lifecycle:
 
 ---
 
-# `src/aid2e/optimizers`
+## `src/aid2e/optimizers`
 
-## `__init__.py`
+### `__init__.py`
 
 ```python
 """AID2E Optimizers module - Bayesian and evolutionary algorithms.
@@ -139,7 +139,7 @@ Attributes:
 """
 ```
 
-## `base.py`
+### `base.py`
 
 ```python
 """Base optimizer abstractions for the AID2E framework.
@@ -160,14 +160,14 @@ Entrypoints:
     ``PyMOOOptimizer``) rather than these base classes directly.
 """
 ```
-f
-## `ax/config.py`
+
+### `ax/config.py`
 
 ```python
 """Pydantic models for Ax-based optimizer configuration."""
 ```
 
-## `ax/__init__.py`
+### `ax/__init__.py`
 
 ```python
 """Ax-based Bayesian optimization for AID2E framework.
@@ -177,13 +177,13 @@ following the hybrid architecture pattern.
 """
 ```
 
-## `ax/optimizer.py`
+### `ax/optimizer.py`
 
 ```python
 """Ax-based Bayesian optimizer for AID2E framework."""
 ```
 
-## `ax/_resolver.py`
+### `ax/_resolver.py`
 
 ```python
 """Resolvers for YAML-friendly Ax / BoTorch symbol configuration.
@@ -194,7 +194,7 @@ Modular BoTorch generator expects at runtime.
 """
 ```
 
-## `pymoo/config.py`
+### `pymoo/config.py`
 
 ```python
 """Pydantic configuration model for PyMOO-based optimizers.
@@ -215,7 +215,7 @@ Repository: https://github.com/aid2e/AID2E-framework.git
 """
 ```
 
-## `pymoo/__init__.py`
+### `pymoo/__init__.py`
 
 ```pymoo
 """PyMOO-based evolutionary optimization for AID2E framework.
@@ -230,7 +230,7 @@ available as a deprecated compatibility alias for one iteration.
 """
 ```
 
-## `pymoo/optimizer.py`
+### `pymoo/optimizer.py`
 
 ```pymoo
 """PyMOO-based evolutionary optimizer for AID2E framework.
@@ -278,9 +278,9 @@ Repository: https://github.com/aid2e/AID2E-framework.git
 
 ---
 
-# `src/aid2e/schedulers`
+## `src/aid2e/schedulers`
 
-## `base.py`
+### `base.py`
 
 ```python
 """Base scheduler abstract class for job execution.
@@ -294,7 +294,7 @@ Repository: https://github.com/aid2e/AID2E-framework.git
 """
 ```
 
-## `__init__.py`
+### `__init__.py`
 
 ```python
 """Schedulers for local and distributed execution backends.
@@ -307,7 +307,7 @@ get, and list_registered helpers in aid2e.schedulers._registry.
 """
 ```
 
-## `_registry.md`
+### `_registry.md`
 
 ```python
 """Registry and factory for scheduler implementations.
@@ -317,7 +317,7 @@ is_registered. Uses lazy registration to avoid circular imports with joblib.
 """
 ```
 
-## `JobLib/config.py`
+### `JobLib/config.py`
 
 ```python
 """Pydantic configuration model for JobLib scheduler.
@@ -326,19 +326,19 @@ Registers the JobLib runner configuration with the scheduler config registry.
 """
 ```
 
-## `JobLib/__init__.py`
+### `JobLib/__init__.py`
 
 ```python
 """JobLib scheduler package for AID2E."""
 ```
 
-## `JobLib/runner.py`
+### `JobLib/runner.py`
 
 ```python
 """JobLib-based scheduler for local parallel job execution."""
 ```
 
-## `PanDAiDDS/config.py`
+### `PanDAiDDS/config.py`
 
 ```python
 """Pydantic configuration model for the PanDAiDDS scheduler.
@@ -353,13 +353,13 @@ framework can discover and validate PanDA runner configurations.
 """
 ```
 
-## `PanDAiDDS/__init__.py`
+### `PanDAiDDS/__init__.py`
 
 ```python
 """PanDAiDDS scheduler package for AID2E."""
 ```
 
-## `PanDAiDDS/multistage_graph.py`
+### `PanDAiDDS/multistage_graph.py`
 
 ```python
 """PanDA/iDDS-local builder for stage-native dependency graph payloads.
@@ -371,7 +371,7 @@ putting scheduler-specific graph semantics in core AID2E execution code.
 """
 ```
 
-## `PanDAiDDS/multistage.py`
+### `PanDAiDDS/multistage.py`
 
 ```python
 """Coordinate PanDA/iDDS submission for an AID2E multi-stage workflow.
@@ -383,7 +383,7 @@ to the scheduler without exposing PanDA concepts to the generic DAG executor.
 """
 ```
 
-## `PanDAiDDS/runner.py`
+### `PanDAiDDS/runner.py`
 
 ```python
 """PanDA / iDDS-backed scheduler runner.
@@ -402,7 +402,7 @@ can be imported even when iDDS is not installed.
 """
 ```
 
-## `Slurm/config.py`
+### `Slurm/config.py`
 
 ```python
 """Pydantic configuration model for the Slurm scheduler."""
@@ -412,4 +412,215 @@ can be imported even when iDDS is not installed.
 
 ```python
 """Slurm scheduler package for AID2E."""
+```
+
+## `src/aid2e/utilities`
+
+### `__init__.py`
+
+```python
+"""AID2E Utilities module."""
+```
+
+### `runtime_builders.py`
+
+```python
+"""Runtime builder helpers for config-driven AID2E execution."""
+```
+
+### `configurations/env_config.py`
+
+```python
+"""Base environment configuration model
+
+Defines generic base model for configuring environment variables.
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `configurations/experimental_stack_config.py`
+
+```python
+"""Experimental software stack configuration models
+
+Defines models necessary for wiring experimental software stacks into workflows.
+Allows users to specify layers of a pre-defined stack as part of a workflow.
+
+Key Classes:
+    - StackLayerConfig, configures a stack layer
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `configurations/full_config.py`
+
+```python
+"""Full configuration loader for canonical AID2E config files."""
+```
+
+### `configurations/__init__.py`
+
+```python
+"""Configuration utilities for AID2E Framework."""
+```
+
+### `configurations/loaders.py`
+
+```python
+"""Configuration loader wrappers for AID2E.
+
+These helpers provide section-level loading APIs on top of the existing
+``load_config`` flow so callers can load canonical config sections directly.
+"""
+```
+
+### `configurations/objectives.py`
+
+```python
+"""Unified objective definition models.
+
+This module defines the single source of truth for objectives across AID2E:
+- How objectives are specified in problems (name + direction)
+- How they're executed in workflows through one or more script/inline steps
+- How they're optimized by algorithms (directives like "minimize:f1")
+
+Key concepts:
+    ObjectiveDirection: MINIMIZE or MAXIMIZE
+    ObjectivePlanSpec: How to compute an objective through one or more steps
+    ObjectiveDefinition: Complete spec (name + direction + objective plan)
+    ObjectivesRegistry: Runtime mapping of objective names to definitions
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `configurations/optimization_registry.py`
+
+```python
+"""Canonical registry for optimizer parameter-schema models.
+
+Optimizer backends register their Pydantic config models here, and config
+utilities use the registry to validate ``optimizer.parameters`` payloads.
+Built-in backends are loaded lazily so schema lookup works even before their
+config modules have been imported elsewhere.
+"""
+```
+
+### `configurations/optimizer_config.py`
+
+```python
+"""Optimizer configuration models.
+
+Defines the canonical top-level ``optimizer`` section used by full AID2E
+configuration files. Problem objectives and problem/design constraints live in
+the ``problem`` section; optimizer configuration is limited to backend
+selection and backend-specific parameters.
+"""
+```
+
+### `configurations/problem_config.py`
+
+```python
+"""Problem configuration models and loader.
+
+Defines generic problem models and a YAML-based loader that parses files like
+`examples/basic/problem.config`. The schema focuses on objectives (direction
+plus optional objective plan), and the design space reference, while keeping
+environment and workflow management outside of the problem scope.
+
+Notes:
+        - This module intentionally avoids importing ePIC-specific utilities to
+            keep `ProblemConfiguration` generic. ePIC specializations live under
+            `epic_utils`.
+        - The loader is designed to be modular and future-proof: new keys under
+            the top-level `problem` block can be added without breaking existing
+            behavior.
+        - Objectives now normalize to the unified
+            `objectives.ObjectiveDefinition` model with support for script,
+            inline, or step-based objective plans.
+"""
+```
+
+### `configurations/scheduler_cascade.py`
+
+```python
+"""Scheduler cascade resolution utilities.
+
+This module provides functions to resolve the effective scheduler configuration
+for a given stage/branch/workflow, following the cascade precedence:
+
+    global default → workflow-level default → branch-level default → stage-level override
+
+The cascade allows users to set sensible defaults at higher levels and override
+them at lower levels only when needed.
+"""
+```
+
+### `configurations/scheduler_config.py`
+
+```python
+"""Scheduler configuration models.
+
+Unified scheduler configuration for AID2E workflow execution.
+Runner-specific parameters are validated via the scheduler registry.
+
+Supports multiple execution backends:
+- JobLibRunner: Local parallel execution using joblib
+- SlurmRunner: HPC cluster execution via SLURM
+- PanDAiDDSRunner: Distributed execution via PanDA iDDS
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `configurations/scheduler_registry.py`
+
+```python
+"""Registry for runner-specific scheduler config models.
+
+Follows the optimizer _registry pattern: register/get/list_registered. The
+registry maps runner type names (e.g., "JobLibRunner") to Pydantic config
+classes (e.g., JobLibRunnerConfig) used to validate runner-specific parameters.
+"""
+```
+
+### `configurations/stack_regsitry.py`
+
+```python
+"""Registry for stack-specific configuration and stack implementation classes.
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+### `configurations/workflow_config.py`
+
+```python
+"""Workflow configuration models for multi-stage, multi-objective orchestration.
+
+Defines DAG-based workflows with branches, stages, jobs, and objective computation specs.
+Reuses ObjectiveDefinition from objectives.py for unified objective specification.
+
+Key concepts:
+    Workflow: An end-to-end evaluation unit (one design point evaluation).
+    Branch: Optional subgraph inside a workflow (useful for multiple independent pipelines).
+    Stage/Layer: Logical step group where multiple jobs run in parallel (fan-out).
+    Job/Task: Smallest schedulable unit (one simulation, one training run, etc).
+    Scheduler: Runtime executor for jobs (submit, monitor, collect status/artifacts).
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
 ```

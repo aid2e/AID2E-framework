@@ -1,11 +1,12 @@
-"""Full configuration loader for canonical AID2E config files."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from pathlib import Path
-import sys
 from typing import Any, Dict, Optional
+import sys
 
-import yaml
 from pydantic import BaseModel
+import yaml
 
 from .problem_config import ProblemConfiguration, ProblemConfigLoader
 from .optimizer_config import OptimizerConfiguration

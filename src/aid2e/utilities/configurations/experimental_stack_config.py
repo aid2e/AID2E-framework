@@ -1,18 +1,9 @@
-"""Experimental software stack configuration models
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Defines models necessary for wiring experimental software stacks into workflows.
-Allows users to specify layers of a pre-defined stack as part of a workflow.
-
-Key Classes:
-    - StackLayerConfig, configures a stack layer
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+from typing import List, Optional
 
 from pydantic import AliasChoices, BaseModel, Field, model_validator
-from typing import List, Optional
 
 from aid2e.utilities.configurations.workflow_config import (
     BranchDefinition,
@@ -45,6 +36,7 @@ class StackLayerConfig(BaseModel):
         - rule supports template substitutions for {inputs}, {outputs},
           {arguments}, and {command}. See StackLayer for more details.
     """
+
     name: Optional[str] = Field(default=None, description="Unique name of instance")
     layer: str = Field(..., description="Layer key")
     inputs: List[str] = Field(..., description="List of inputs", validation_alias=AliasChoices('inputs', 'input'))
@@ -106,17 +98,18 @@ class StackJobDefinition(JobDefinition):
         script: Name of driver script to generate
         layers: Layer configurations to run in this job
     """
+
     command: Optional[str] = Field(default="./{script}", description="Executable command")
     script: Optional[str] = Field(default="do_job_{{context.job_id}}.sh", description="Driver script name")
     layers: List[StackLayerConfig] = Field(default_factory=list, description="Software stack layer configurations")
 
 
 class StackStageDefinition(StageDefinition):
-
     """
     Definition of a workflow stage narrowed to jobs from
     an experimental software stack.
     """
+
     jobs: List[StackJobDefinition] = Field(default_factory=list, description="Software stack job definitions")
 
 
@@ -125,6 +118,7 @@ class StackBranchDefinition(BranchDefinition):
     Definition of a workflow branch narrowed to stages
     from an experimental software stack.
     """
+
     stages: List[StackStageDefinition] = Field(default_factory=list, description="Software stack stage definitions")
 
 
@@ -133,6 +127,7 @@ class StackWorkflowDefinition(WorkflowDefinition):
     Definition of an experimental software stack
     workflow.
     """
+
     branches: List[StackBranchDefinition] = Field(default_factory=list, description="Software stack workflow branches (optional)")
 
     # FIXME there should be a way to automate this (incl. grabbing the
@@ -152,6 +147,7 @@ class StackWorkflowsConfiguration(WorkflowsConfiguration):
     """
     Container for software stack workflows.
     """
+
     # FIXME ideally we should allow for workflows from separate
     # stacks to be run concurrently
     workflows: List[StackWorkflowDefinition] = Field(..., min_items=1, description="List of workflows")

@@ -64,6 +64,7 @@ class PyMOOProblem(Problem):
             encoding/decoding.
         objective_names: Ordered objective names.
     """
+
     def __init__(
         self,
         n_var: int,
@@ -188,6 +189,7 @@ class PyMOOOptimizer(BaseOptimizer):
           only; the actual batch size is determined by the algorithm
           (``pop_size`` for the first generation, ``n_offsprings`` thereafter).
     """
+
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],

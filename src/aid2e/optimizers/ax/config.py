@@ -61,6 +61,7 @@ class AxOptimizerConfig(BaseModel):
         Legacy fields such as ``surrogate_model`` and
         ``acquisition_function`` are explicitly rejected.
     """
+
     # TODO: Remove the extra fields once the legacy config surface is fully retired.
     model_config = ConfigDict(extra="forbid")
     initialization_strategy: Literal["sobol", "uniform", "center"] = Field(

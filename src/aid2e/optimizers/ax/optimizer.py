@@ -129,6 +129,7 @@ class AxOptimizer(BaseOptimizer):
         Homepage: https://aid2e.github.io/AID2E-framework
         Repository: https://github.com/aid2e/AID2E-framework.git
     """
+
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],

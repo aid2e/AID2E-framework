@@ -49,6 +49,7 @@ class PyMOOOptimizerConfig(BaseModel):
         - ``n_partitions`` has a strong effect on runtime for NSGA-III/MOEA/D;
           start with 12 for 2-3 objectives and reduce for 4+ objectives.
     """
+
     algorithm: Optional[PyMOOAlgorithm] = Field(
         default=None,
         description=(

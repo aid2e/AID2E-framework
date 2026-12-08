@@ -65,6 +65,7 @@ class SearchSpace:
         >>> space.validate({"x": 0.4})
         (True, [])
     """
+
     parameters: Dict[str, BaseParameter]
     constraints: List[ParameterConstraint] = field(default_factory=list)
     name: Optional[str] = None
@@ -194,6 +195,7 @@ class Trial:
         >>> trial.metadata
         {}
     """
+
     index: int
     parameters: Dict[str, Any]
     metrics: Optional[Dict[str, float]] = None
@@ -356,6 +358,7 @@ class BaseOptimizer(ABC):
     may override these when native support (e.g. PyMOO's built-in Pareto tools)
     is preferable.
     """
+
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],

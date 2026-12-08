@@ -1,36 +1,22 @@
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-"""PanDA / iDDS-backed scheduler runner.
-
-This runner integrates with the iDDS workflow API when available to submit
-function-based work to PanDA. For simpler command-based jobs it falls back
-to local execution (previously done with joblib) so the scheduler remains
-usable without iDDS installed.
-
-The implementation favors clarity and conservative behavior:
-- If a job dict contains a "function" key, we try to submit it via iDDS.
-- Otherwise we execute the provided "command" locally and collect outputs.
-
-This file intentionally keeps iDDS imports inside functions so the module
-can be imported even when iDDS is not installed.
-"""
-
-import json
-import logging
-import os
-import subprocess
-import datetime
-import importlib
-import hashlib
-import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict, Any, List, Optional, Tuple
-
-import threading
-import uuid
 from time import time
+from typing import Any, Dict, List, Optional, Tuple
+import datetime
+import hashlib
+import importlib
+import json
+import logging
+import os
+import re
+import subprocess
+import threading
 import time as _time
+import uuid
 
 from aid2e.schedulers.base import BaseScheduler, JobStatus, StageExecutionResult
 from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
@@ -194,7 +180,6 @@ class PanDAiDDSScheduler(BaseScheduler):
         working_dir: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Execute a command-based job locally."""
-
         command = job_def.get("command")
 
         if not command:

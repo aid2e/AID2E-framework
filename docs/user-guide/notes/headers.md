@@ -275,3 +275,141 @@ Homepage: https://aid2e.github.io/AID2E-framework
 Repository: https://github.com/aid2e/AID2E-framework.git
 """
 ```
+
+---
+
+# `src/aid2e/schedulers`
+
+## `base.py`
+
+```python
+"""Base scheduler abstract class for job execution.
+
+All schedulers (JobLib, SLURM, PanDA, etc.) inherit from BaseScheduler
+and implement the core interface: run_stage(), check_status(), cancel_job().
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/AID2E-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+## `__init__.py`
+
+```python
+"""Schedulers for local and distributed execution backends.
+
+Current built-in scheduler:
+- JobLibScheduler: Local parallel execution using joblib.
+
+Registries mirror the optimizer layout for consistency, providing register,
+get, and list_registered helpers in aid2e.schedulers._registry.
+"""
+```
+
+## `_registry.md`
+
+```python
+"""Registry and factory for scheduler implementations.
+
+Aligns with the optimizer registry pattern: register, get, list_registered, and
+is_registered. Uses lazy registration to avoid circular imports with joblib.
+"""
+```
+
+## `JobLib/config.py`
+
+```python
+"""Pydantic configuration model for JobLib scheduler.
+
+Registers the JobLib runner configuration with the scheduler config registry.
+"""
+```
+
+## `JobLib/__init__.py`
+
+```python
+"""JobLib scheduler package for AID2E."""
+```
+
+## `JobLib/runner.py`
+
+```python
+"""JobLib-based scheduler for local parallel job execution."""
+```
+
+## `PanDAiDDS/config.py`
+
+```python
+"""Pydantic configuration model for the PanDAiDDS scheduler.
+
+This module defines a Pydantic model that mirrors the expected PanDAiDDS
+attributes used when submitting jobs to the PanDA system. The fields are
+inferred from the example `panda_attrs` dictionary used by the EPIC/PanDA
+integration.
+
+The model is registered with the scheduler configuration registry so the
+framework can discover and validate PanDA runner configurations.
+"""
+```
+
+## `PanDAiDDS/__init__.py`
+
+```python
+"""PanDAiDDS scheduler package for AID2E."""
+```
+
+## `PanDAiDDS/multistage_graph.py`
+
+```python
+"""PanDA/iDDS-local builder for stage-native dependency graph payloads.
+
+This module intentionally accepts plain dictionaries instead of importing
+workflow executor models. It gives the PanDA scheduler a place to translate
+stage-shaped metadata into the ``panda_multistage`` coordinator payload without
+putting scheduler-specific graph semantics in core AID2E execution code.
+"""
+```
+
+## `PanDAiDDS/multistage.py`
+
+```python
+"""Coordinate PanDA/iDDS submission for an AID2E multi-stage workflow.
+
+The PanDA runner translates AID2E stage records into this module's scheduler-
+specific payload. This coordinator submits remote works with iDDS dependency
+metadata, executes explicitly local stages, and returns final objective outputs
+to the scheduler without exposing PanDA concepts to the generic DAG executor.
+"""
+```
+
+## `PanDAiDDS/runner.py`
+
+```python
+"""PanDA / iDDS-backed scheduler runner.
+
+This runner integrates with the iDDS workflow API when available to submit
+function-based work to PanDA. For simpler command-based jobs it falls back
+to local execution (previously done with joblib) so the scheduler remains
+usable without iDDS installed.
+
+The implementation favors clarity and conservative behavior:
+- If a job dict contains a "function" key, we try to submit it via iDDS.
+- Otherwise we execute the provided "command" locally and collect outputs.
+
+This file intentionally keeps iDDS imports inside functions so the module
+can be imported even when iDDS is not installed.
+"""
+```
+
+## `Slurm/config.py`
+
+```python
+"""Pydantic configuration model for the Slurm scheduler."""
+```
+
+## `Slurm/__init__.py`
+
+```python
+"""Slurm scheduler package for AID2E."""
+```

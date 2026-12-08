@@ -1,10 +1,5 @@
-"""Coordinate PanDA/iDDS submission for an AID2E multi-stage workflow.
-
-The PanDA runner translates AID2E stage records into this module's scheduler-
-specific payload. This coordinator submits remote works with iDDS dependency
-metadata, executes explicitly local stages, and returns final objective outputs
-to the scheduler without exposing PanDA concepts to the generic DAG executor.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 

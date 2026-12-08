@@ -1,9 +1,8 @@
-"""Pydantic configuration model for JobLib scheduler.
-
-Registers the JobLib runner configuration with the scheduler config registry.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from typing import Optional
+
 from pydantic import BaseModel, Field
 
 from aid2e.utilities.configurations.scheduler_registry import register as register_runner_config

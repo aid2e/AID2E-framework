@@ -1,11 +1,5 @@
-"""Schedulers for local and distributed execution backends.
-
-Current built-in scheduler:
-- JobLibScheduler: Local parallel execution using joblib.
-
-Registries mirror the optimizer layout for consistency, providing register,
-get, and list_registered helpers in aid2e.schedulers._registry.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from aid2e import __MAIN_VERSION__
 
@@ -37,20 +31,19 @@ def __getattr__(name: str):
         return JobLibScheduler
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
-
 __all__ = [
     "BaseScheduler",
-    "JobStatus",
-    "StageExecutionResult",
-    "JobLibScheduler",
-    "JobLibRunnerConfig",
-    "register",
     "get",
-    "list_registered",
-    "is_registered",
-    "register_scheduler",
     "get_scheduler",
-    "list_registered_schedulers",
+    "is_registered",
     "is_scheduler_registered",
     "JobLib",
+    "JobLibRunnerConfig",
+    "JobLibScheduler",
+    "JobStatus",
+    "list_registered",
+    "list_registered_schedulers",
+    "register",
+    "register_scheduler",
+    "StageExecutionResult",
 ]

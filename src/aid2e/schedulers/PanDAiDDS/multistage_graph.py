@@ -1,10 +1,5 @@
-"""PanDA/iDDS-local builder for stage-native dependency graph payloads.
-
-This module intentionally accepts plain dictionaries instead of importing
-workflow executor models. It gives the PanDA scheduler a place to translate
-stage-shaped metadata into the ``panda_multistage`` coordinator payload without
-putting scheduler-specific graph semantics in core AID2E execution code.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
@@ -12,7 +7,6 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional
 import copy
 import importlib
-
 
 _STAGE_KEYS = {
     "depends_on",

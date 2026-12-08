@@ -1,10 +1,7 @@
-"""Registry and factory for scheduler implementations.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Aligns with the optimizer registry pattern: register, get, list_registered, and
-is_registered. Uses lazy registration to avoid circular imports with joblib.
-"""
-
-from typing import Dict, Type, Optional, Callable
+from typing import Callable, Dict, Type, Optional
 
 from aid2e.schedulers.base import BaseScheduler
 
@@ -27,7 +24,6 @@ def register(name: str, scheduler_class: Type[BaseScheduler]) -> None:
     Raises:
         ValueError: If name is already registered or scheduler_class is invalid.
     """
-
     name_key = name.lower()
     if name_key in _scheduler_registry:
         raise ValueError(f"Scheduler '{name}' already registered")
@@ -49,7 +45,6 @@ def get(name: str) -> Type[BaseScheduler]:
     Raises:
         KeyError: If the scheduler is not registered.
     """
-
     name_key = name.lower()
 
     # First check if already loaded
@@ -71,7 +66,6 @@ def list_registered() -> Dict[str, Type[BaseScheduler]]:
 
     Loads all lazy-registered schedulers.
     """
-
     # Load all lazy schedulers
     for name in list(_scheduler_loaders.keys()):
         if name not in _scheduler_registry:
@@ -85,7 +79,6 @@ def list_registered() -> Dict[str, Type[BaseScheduler]]:
 
 def is_registered(name: str) -> bool:
     """Return True if the scheduler name is registered or can be lazy-loaded."""
-
     name_key = name.lower()
     return name_key in _scheduler_registry or name_key in _scheduler_loaders
 

@@ -1,17 +1,10 @@
-"""Pydantic configuration model for the PanDAiDDS scheduler.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-This module defines a Pydantic model that mirrors the expected PanDAiDDS
-attributes used when submitting jobs to the PanDA system. The fields are
-inferred from the example `panda_attrs` dictionary used by the EPIC/PanDA
-integration.
-
-The model is registered with the scheduler configuration registry so the
-framework can discover and validate PanDA runner configurations.
-"""
-
-import os
+from typing import Any, List, Optional
 import getpass
-from typing import List, Optional, Any
+import os
+
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from aid2e.utilities.configurations.scheduler_registry import register as register_runner_config
@@ -66,21 +59,21 @@ class PanDAiDDSRunnerConfig(BaseModel):
             "If a string is provided, it will be executed after the job completes."
         ),
     )
-    
+
     @model_validator(mode='after')
     def validate_and_set_defaults(self) -> 'PanDAiDDSRunnerConfig':
         """Validate or generate PanDA job name and set source_dir defaults.
-        
+
         The name must start with 'user.<username>'. If not provided, it will be
         auto-generated using the system username (or PANDA_USERNAME env var).
-        
+
         The source_dir defaults to cwd/src when present, otherwise the current
         working directory. Can be overridden via PANDA_SOURCE_DIR environment
         variable.
-        
+
         Returns:
             Self with validated/generated name and source_dir.
-            
+
         Raises:
             ValueError: If the provided name doesn't start with 'user.'.
         """
@@ -95,7 +88,7 @@ class PanDAiDDSRunnerConfig(BaseModel):
             # Check environment variable first, then fall back to system username
             username = os.environ.get("PANDA_USERNAME") or getpass.getuser()
             self.name = f"user.{username}.aid2e_job"
-        
+
         # Set source_dir to cwd/src when present, otherwise cwd, if not provided.
         if self.source_dir is None:
             # Check environment variable first
@@ -111,7 +104,7 @@ class PanDAiDDSRunnerConfig(BaseModel):
             if not all(isinstance(command, str) for command in self.init_env):
                 raise ValueError("PanDA init_env list entries must all be strings")
             self.init_env = " ".join(self.init_env)
-        
+
         return self
 
     cloud: Optional[str] = Field(

@@ -1,28 +1,13 @@
-"""Base optimizer abstractions for the AID2E framework.
-
-This module defines reusable dataclasses and abstract interfaces that optimizers
-use to consume design parameter definitions coming from the design configuration
-layer. Search spaces are built from typed design parameters, and trials track
-optimizer evaluations in a consistent structure.
-
-Key concepts:
-    - ``SearchSpace``: Typed parameter domain derived from a DesignConfig.
-    - ``Trial``: One evaluated point in the search space, with metrics attached.
-    - ``BaseOptimizer``: Abstract base that all optimizer backends must implement.
-    - ``compute_pareto_front``: Backend-agnostic utility for Pareto front extraction.
-
-Entrypoints:
-    Most users interact with a concrete backend (e.g. ``AxOptimizer``,
-    ``PyMOOOptimizer``) rather than these base classes directly.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from math import isfinite
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 import json
 import logging
-from pathlib import Path
-from math import isfinite
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +65,6 @@ class SearchSpace:
         >>> space.validate({"x": 0.4})
         (True, [])
     """
-
     parameters: Dict[str, BaseParameter]
     constraints: List[ParameterConstraint] = field(default_factory=list)
     name: Optional[str] = None
@@ -138,7 +122,6 @@ class SearchSpace:
         Returns:
             SearchSpace populated with flattened parameters and constraints.
         """
-
         return cls(
             parameters=design_config.get_flat_parameters(),
             constraints=design_config.parameter_constraints or [],
@@ -167,7 +150,7 @@ class SearchSpace:
             >>> is_valid, failures = search_space.validate(candidate)
             >>> if not is_valid:
             ...     print(f"Constraint violations: {failures}")
-            
+
             >>> # For Ax (HAS constraint support) - DON'T use this method
             >>> # Instead, pass search_space.constraints to Ax optimizer
 
@@ -176,7 +159,6 @@ class SearchSpace:
             - Ax and similar optimizers handle constraints internally via self.constraints
             - Syntax validation already done at DesignConfig load time
         """
-
         if not self.constraints:
             return True, []
 
@@ -212,7 +194,6 @@ class Trial:
         >>> trial.metadata
         {}
     """
-
     index: int
     parameters: Dict[str, Any]
     metrics: Optional[Dict[str, float]] = None
@@ -375,7 +356,6 @@ class BaseOptimizer(ABC):
     may override these when native support (e.g. PyMOO's built-in Pareto tools)
     is preferable.
     """
-
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],
@@ -399,7 +379,6 @@ class BaseOptimizer(ABC):
             ValueError: If the search space is empty or no objective names are
                 provided.
         """
-
         resolved_space = (
             SearchSpace.from_design_config(search_space)
             if isinstance(search_space, DesignConfig)
@@ -435,28 +414,28 @@ class BaseOptimizer(ABC):
     @abstractmethod
     def suggest_candidates(self, n_candidates: int = 1) -> List[Dict[str, Any]]:
         """Suggest next parameter configurations to evaluate.
-        
+
         Args:
             n_candidates: Number of candidates to suggest.
-        
+
         Returns:
             List of parameter dictionaries, where each dictionary maps
             parameter names to their suggested values.
-        
+
         Raises:
             RuntimeError: If optimizer is not properly initialized.
-        
+
         Examples:
             >>> candidates = optimizer.suggest_candidates(n_candidates=5)
             >>> candidates[0]
             {'x': 0.5, 'y': 0.3, 'z': 2.1}
-        
+
         Notes:
             The implementation should use the configured strategy
             (e.g., Sobol sampling, Bayesian optimization, genetic algorithms).
         """
         pass
-    
+
     @abstractmethod
     def update_with_results(
         self,
@@ -467,24 +446,24 @@ class BaseOptimizer(ABC):
         uncertainties: Optional[Dict[str, float]] = None,
     ) -> None:
         """Update optimizer with evaluation results from a trial.
-        
+
         Args:
             trial_index: Unique identifier for the trial.
             parameters: Parameter values that were evaluated.
             metrics: Objective values obtained from evaluation.
                 Keys are metric names, values are metric values.
             uncertainties: Optional standard errors by objective name.
-        
+
         Raises:
             ValueError: If metrics don't match expected objectives.
-        
+
         Examples:
             >>> optimizer.update_with_results(
             ...     trial_index=0,
             ...     parameters={'x': 0.5, 'y': 0.3},
             ...     metrics={'loss': 0.1, 'accuracy': 0.9}
             ... )
-        
+
         Notes:
             After updating, the optimizer can use this information to
             suggest better candidates in subsequent calls to suggest_candidates().
@@ -828,25 +807,25 @@ class BaseOptimizer(ABC):
         Args:
             state: Dictionary containing serialized optimizer state,
                 as returned by serialize_state().
-        
+
         Raises:
             ValueError: If state is invalid or incompatible.
-        
+
         Examples:
             >>> import json
             >>> with open('optimizer_state.json', 'r') as f:
             ...     state = json.load(f)
             >>> optimizer.load_state(state)
-        
+
         Notes:
             After loading state, the optimizer should be able to continue
             optimization as if it never stopped.
         """
         pass
-    
+
     def __repr__(self) -> str:
         """Return string representation of the optimizer.
-        
+
         Returns:
             String describing the optimizer configuration.
         """

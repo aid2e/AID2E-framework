@@ -1,50 +1,11 @@
-"""PyMOO-based evolutionary optimizer for AID2E framework.
-
-AID2E philosophy — separation of concerns
-------------------------------------------
-An AID2E optimizer is a *candidate generator* and a *result ledger*. It has
-no knowledge of how evaluations are performed — that is the job of schedulers,
-workflow engines, and simulation back-ends.  The optimizer only:
-
-1. Produces design-point candidates (``suggest_candidates``).
-2. Records objective values once evaluations are complete (``update_with_results``).
-
-This module wires the PyMOO evolutionary library into that interface via the
-**ask/tell protocol**:
-
-- ``suggest_candidates()`` → ``algorithm.ask()`` — returns the current
-  generation as parameter dicts.
-- ``update_with_results()`` → buffers one result; flushes
-  ``algorithm.tell()`` automatically when the full generation has results.
-
-The ``_flush_generation`` mechanism is entirely internal. Callers never need
-to think in terms of "generations" — they simply call the same two methods
-repeatedly regardless of the backend.
-
-PyMOOProblem
-------------
-The public ``PyMOOProblem`` class represents the search space as a proper
-PyMOO ``Problem``.  It is structural only (variables, bounds, objectives)
-and intentionally does not evaluate candidates.  Evaluations are always
-handled externally by workflow/scheduler components and reported back via
-``update_with_results``.
-
-Backend switching
------------------
-Use ``seed_from_trials(prior_optimizer.get_trials())`` to inject completed
-results from a different backend (e.g. a random-initialisation phase) before
-starting the evolutionary search.
-
-Project: AID2E v0.0.0 — AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/AID2E-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from typing import Any, Dict, List, Optional, Tuple, TYPE_CHECKING, Union
 import logging
 import warnings
-from typing import Any, Dict, List, Optional, Tuple, Union, TYPE_CHECKING
 
 import numpy as np
 
@@ -53,6 +14,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Optional PyMOO import guard
 # ---------------------------------------------------------------------------
+
 try:
     from pymoo.core.problem import Problem
     from pymoo.core.termination import NoTermination
@@ -88,8 +50,8 @@ from .config import PyMOOOptimizerConfig
 class PyMOOProblem(Problem):
     """PyMOO Problem that wraps an AID2E ``SearchSpace``.
 
-        This problem is structural-only for ask/tell workflows. ``decode_x``
-        translates PyMOO float vectors into
+    This problem is structural-only for ask/tell workflows. ``decode_x``
+    translates PyMOO float vectors into
     human-readable AID2E parameter dicts — the same representation returned
     by ``suggest_candidates``.
 
@@ -102,7 +64,6 @@ class PyMOOProblem(Problem):
             encoding/decoding.
         objective_names: Ordered objective names.
     """
-
     def __init__(
         self,
         n_var: int,
@@ -184,7 +145,7 @@ class PyMOOOptimizer(BaseOptimizer):
     so that evaluations can be performed externally (e.g. via schedulers or
     simulation jobs) without blocking PyMOO's internal loop.
 
-    The generation lifecycle is::
+    The generation lifecycle is:
 
         candidates = optimizer.suggest_candidates()   # calls algorithm.ask()
         for i, c in enumerate(candidates):
@@ -226,12 +187,7 @@ class PyMOOOptimizer(BaseOptimizer):
         - ``n_candidates`` passed to ``suggest_candidates`` is informational
           only; the actual batch size is determined by the algorithm
           (``pop_size`` for the first generation, ``n_offsprings`` thereafter).
-
-        Project: AID2E v0.0.0 — AI assisted Detector Design for EIC
-        Homepage: https://aid2e.github.io/AID2E-framework
-        Repository: https://github.com/aid2e/AID2E-framework.git
     """
-
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],

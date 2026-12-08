@@ -1,9 +1,5 @@
-"""Resolvers for YAML-friendly Ax / BoTorch symbol configuration.
-
-This module keeps the public Ax optimizer config serializable and YAML-friendly
-by resolving supported string symbols into the concrete Python classes that Ax's
-Modular BoTorch generator expects at runtime.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 

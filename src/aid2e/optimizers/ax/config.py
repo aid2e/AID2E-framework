@@ -1,4 +1,5 @@
-"""Pydantic models for Ax-based optimizer configuration."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
@@ -39,7 +40,7 @@ class AxOptimizerConfig(BaseModel):
         seed: Set an optional random seed for reproducibility.
         save_snapshot: saves an Ax Client snapshot after each completed 
             optimization batch by setting to `True` (default). 
-     
+
     Examples:        
         >>> config = AxOptimizerConfig(
         ...     initialization_strategy="sobol",

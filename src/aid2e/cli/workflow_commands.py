@@ -1,26 +1,17 @@
-"""
-Workflow execution commands for AID2E CLI.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Commands for running optimization workflows and managing execution lifecycle:
-- optimize: Run optimization from configuration
-- run: Execute one configured workflow without the optimizer loop (planned)
-- resume: Restart from checkpoint (planned)
-- stop: Halt running optimization (planned)
-- status: Check optimization progress (planned)
-- clean: Remove temporary files (planned)
-"""
-
-import logging
-import time
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
-
+import logging
+import sys
+import time
 import click
 
 from aid2e.utilities.configurations import load_config
 from aid2e.utilities.runtime_builders import run_optimization
+
 
 @click.command(name="optimize")
 @click.argument("config_file", type=click.Path(exists=True))
@@ -39,9 +30,9 @@ def optimize(
 ):
     """
     Run optimization based on configuration file.
-    
+
     CONFIG_FILE: Path to the YAML configuration file.
-    
+
     Example:
         aid2e optimize optimization.yml
         aid2e optimize optimization.yml --validate-only
@@ -50,13 +41,13 @@ def optimize(
     try:
         if verbosity > 0:
             click.echo(f"Loading configuration from: {config_file}")
-        
+
         config = load_config(config_file)
-        
+
         if validate_only:
             click.echo(click.style("✓ Configuration validated; skipping execution.", fg="green"))
             return
-        
+
         run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M")
         output_dir = str(Path(output_dir or config.problem.output_location).resolve())
         log_path = Path(output_dir) / run_id / "run.log"

@@ -1,12 +1,8 @@
-"""
-Shared helper functions for CLI commands.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-This module contains utilities used across multiple CLI commands,
-including config type detection, parameter counting, and formatters
-for different output modes.
-"""
+from typing import Any, Dict
 
-from typing import Dict, Any
 import click
 import yaml
 
@@ -14,10 +10,10 @@ import yaml
 def detect_config_type(data: dict) -> str:
     """
     Detect configuration type from structure.
-    
+
     Args:
         data: Parsed YAML configuration data
-        
+
     Returns:
         Config type: 'full', 'problem', 'optimizer', 'design', or 'unknown'
     """
@@ -36,10 +32,10 @@ def detect_config_type(data: dict) -> str:
 def count_parameters(design_params: dict) -> int:
     """
     Count total parameters across all groups.
-    
+
     Args:
         design_params: Design parameters dictionary (grouped)
-        
+
     Returns:
         Total parameter count
     """
@@ -53,7 +49,7 @@ def count_parameters(design_params: dict) -> int:
 def format_description_text(data: dict, config_type: str, compact: bool, config_file: str):
     """
     Display text description of config.
-    
+
     Args:
         data: Configuration data dictionary
         config_type: Detected configuration type
@@ -61,14 +57,14 @@ def format_description_text(data: dict, config_type: str, compact: bool, config_
         config_file: Path to config file (for display)
     """
     from pathlib import Path
-    
+
     # Header
     click.echo(click.style("=" * 70, fg="cyan"))
     click.echo(click.style(f"Configuration: {Path(config_file).name}", bold=True, fg="cyan"))
     click.echo(click.style(f"Type: {config_type.upper()}", fg="cyan"))
     click.echo(click.style("=" * 70, fg="cyan"))
     click.echo()
-    
+
     if config_type == "full":
         format_full_config(data, compact)
     elif config_type == "problem":
@@ -88,15 +84,15 @@ def format_full_config(data: dict, compact: bool):
     problem = data.get("problem", {})
     optimizer = data.get("optimizer", {})
     parameters = optimizer.get("parameters", {})
-    
+
     click.echo(click.style("PROBLEM", fg="green", bold=True))
     click.echo(f"  Name: {problem.get('name', 'N/A')}")
     click.echo(f"  Type: {problem.get('type', problem.get('problem_type', 'N/A'))}")
-    
+
     if not compact:
         click.echo(f"  Output: {problem.get('output_location', 'N/A')}")
         click.echo(f"  Work Dir: {problem.get('work_location', 'N/A')}")
-    
+
     # Design info
     if "design_parameters_file" in problem:
         click.echo(f"  Design: {problem['design_parameters_file']} (file)")
@@ -107,7 +103,7 @@ def format_full_config(data: dict, compact: bool):
     elif "design_space" in problem:
         param_count = count_parameters(problem["design_space"].get("design_parameters", {}))
         click.echo(f"  Design: inline ({param_count} parameters)")
-    
+
     # Objectives
     objectives = problem.get("objectives", [])
     click.echo(f"  Objectives: {len(objectives)}")
@@ -119,14 +115,14 @@ def format_full_config(data: dict, compact: bool):
                 click.echo(f"    - {obj}")
         if len(objectives) > 3:
             click.echo(f"    ... and {len(objectives) - 3} more")
-    
+
     click.echo()
     click.echo(click.style("OPTIMIZER", fg="green", bold=True))
     click.echo(f"  Algorithm: {optimizer.get('name', 'N/A')} ({optimizer.get('type', 'N/A')})")
     click.echo(f"  Iterations: {parameters.get('n_iterations', 'N/A')}")
     click.echo(f"  Initial Samples: {parameters.get('n_initial_samples', 'N/A')}")
     click.echo(f"  Batch Size: {parameters.get('batch_size', 1)}")
-    
+
     if not compact and parameters:
         click.echo("  Parameters:")
         for key, val in list(parameters.items())[:5]:
@@ -138,17 +134,17 @@ def format_full_config(data: dict, compact: bool):
 def format_problem_config(data: dict, compact: bool):
     """Format problem-only config for text output."""
     problem = data.get("problem", data)
-    
+
     click.echo(f"Name: {problem.get('name', 'N/A')}")
     click.echo(f"Type: {problem.get('type', problem.get('problem_type', 'N/A'))}")
-    
+
     objectives = problem.get("objectives", [])
     click.echo(f"Objectives: {len(objectives)}")
     if not compact and objectives:
         for obj in objectives:
             if isinstance(obj, dict):
                 click.echo(f"  - {obj.get('name')}: {'minimize' if obj.get('minimize', True) else 'maximize'}")
-    
+
     if "design_parameters_file" in problem:
         click.echo(f"Design Source: {problem['design_parameters_file']}")
     elif "inline_design" in problem:
@@ -160,12 +156,12 @@ def format_optimizer_config(data: dict, compact: bool):
     """Format optimizer-only config for text output."""
     optimizer = data.get("optimizer", data)
     parameters = optimizer.get("parameters", {})
-    
+
     click.echo(f"Name: {optimizer.get('name', 'N/A')}")
     click.echo(f"Algorithm: {optimizer.get('name', 'N/A')} ({optimizer.get('type', 'N/A')})")
     click.echo(f"Iterations: {parameters.get('n_iterations', 'N/A')}")
     click.echo(f"Initial Samples: {parameters.get('n_initial_samples', 'N/A')}")
-    
+
     if not compact and parameters:
         click.echo("\nParameters:")
         for key, val in parameters.items():
@@ -177,15 +173,15 @@ def format_design_config(data: dict, compact: bool):
     design_space = data.get("design_space", data)
     params = design_space.get("design_parameters", {})
     constraints = design_space.get("design_constraints", design_space.get("parameter_constraints", []))
-    
+
     param_count = count_parameters(params)
     click.echo(f"Parameters: {param_count}")
-    
+
     if not compact:
         for group_name, group_data in params.items():
             group_params = group_data.get("parameters", {})
             click.echo(f"  {group_name}: {len(group_params)} parameters")
-    
+
     click.echo(f"Constraints: {len(constraints)}")
     if not compact and constraints:
         for c in constraints[:3]:
@@ -197,19 +193,19 @@ def format_design_config(data: dict, compact: bool):
 def extract_description_data(data: dict, config_type: str) -> dict:
     """
     Extract structured description for JSON/YAML output.
-    
+
     Args:
         data: Configuration data dictionary
         config_type: Detected configuration type
-        
+
     Returns:
         Structured description dictionary
     """
     description = {
         "type": config_type,
-        "summary": {}
+        "summary": {},
     }
-    
+
     if config_type == "full":
         problem = data.get("problem", {})
         optimizer = data.get("optimizer", {})
@@ -244,14 +240,14 @@ def extract_description_data(data: dict, config_type: str) -> dict:
             "n_constraints": len(constraints),
             "groups": list(params.keys())
         }
-    
+
     return description
 
 
 def inspect_full_config(config, section: str):
     """
     Inspect full configuration with optional section filter.
-    
+
     Args:
         config: Loaded FullConfig object
         section: Section to display ('all', 'problem', 'design', 'optimizer')
@@ -260,7 +256,7 @@ def inspect_full_config(config, section: str):
     click.echo(click.style(f"Configuration: {config.problem.name}", bold=True))
     click.echo(click.style("=" * 70, bold=True))
     click.echo()
-    
+
     if section in ["all", "problem"]:
         click.echo(click.style("PROBLEM CONFIGURATION", fg="cyan", bold=True))
         click.echo(f"  Name: {config.problem.name}")
@@ -268,17 +264,17 @@ def inspect_full_config(config, section: str):
         click.echo(f"  Output Location: {config.problem.output_location}")
         click.echo(f"  Work Location: {config.problem.work_location}")
         click.echo()
-    
+
     if section in ["all", "design"]:
         click.echo(click.style("DESIGN PARAMETERS", fg="cyan", bold=True))
         param_names = config.problem.design_config.get_parameter_names()
         flat_params = config.problem.design_config.get_flat_parameters()
-        
+
         params_by_group = {}
         for name in param_names:
             group = name.split('.')[0]
             params_by_group.setdefault(group, []).append(name)
-        
+
         for group, names in params_by_group.items():
             click.echo(f"\n  {group} ({len(names)} parameters):")
             for name in names:
@@ -290,7 +286,7 @@ def inspect_full_config(config, section: str):
                 else:
                     choices = config.problem.design_config.get_parameter_choices(name)
                     click.echo(f"    - {param_short_name}: {param.value} {choices}")
-        
+
         if config.problem.design_config.parameter_constraints:
             click.echo()
             click.echo(click.style("PARAMETER CONSTRAINTS", fg="cyan", bold=True))
@@ -300,7 +296,7 @@ def inspect_full_config(config, section: str):
                 if constraint.description:
                     click.echo(f"    Description: {constraint.description}")
         click.echo()
-    
+
     if section in ["all", "optimizer"]:
         click.echo(click.style("OPTIMIZER CONFIGURATION", fg="cyan", bold=True))
         click.echo(f"  Name: {config.optimizer.name}")
@@ -312,14 +308,14 @@ def inspect_full_config(config, section: str):
             for key, value in config.optimizer.parameters.items():
                 click.echo(f"    - {key}: {value}")
         click.echo()
-    
+
     click.echo(click.style("=" * 70, bold=True))
 
 
 def inspect_problem_config(config):
     """
     Inspect problem-only configuration.
-    
+
     Args:
         config: Loaded ProblemConfiguration object
     """
@@ -336,18 +332,18 @@ def inspect_problem_config(config):
 def inspect_design_config(config):
     """
     Inspect design-only configuration.
-    
+
     Args:
         config: Loaded DesignConfig object
     """
     click.echo(click.style("DESIGN CONFIGURATION", fg="cyan", bold=True))
     param_names = config.get_parameter_names()
     click.echo(f"  Parameters: {len(param_names)}")
-    
+
     params_by_group = {}
     for name in param_names:
         group = name.split('.')[0]
         params_by_group.setdefault(group, []).append(name)
-    
+
     for group, names in params_by_group.items():
         click.echo(f"\n  {group}: {len(names)} parameters")

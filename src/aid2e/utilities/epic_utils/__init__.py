@@ -1,52 +1,61 @@
-"""ePIC-specific utilities for AID2E Framework."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from aid2e import __MAIN_VERSION__
 
 from .epic_design_config import (
-	EpicDesignConfig,
-	EpicParameter,
-	EpicParameterGroup,
-	EpicDesignParameters,
-	EpicDesignConfigLoader,
+    EpicDesignConfig,
+    EpicDesignConfigLoader,
+    EpicDesignParameters,
+    EpicParameter,
+    EpicParameterGroup,
 )
 from .epic_env_config import (
-	EpicEnvConfig,
-	EpicEnvConfigLoader,
+    EpicEnvConfig,
+    EpicEnvConfigLoader,
 )
 from .epic_stack import (
-	EpicGeoLayer,
-	EpicSimLayer,
-	EpicRecLayer,
-	EpicAnaLayer,
-	EpicStack,
+    EpicAnaLayer,
+    EpicGeoLayer,
+    EpicRecLayer,
+    EpicSimLayer,
+    EpicStack,
 )
 from .epic_stack_config import (
-	EpicLayerConfig,
-	EpicJobDefinition,
-	EpicStageDefinition,
-	EpicBranchDefinition,
-	EpicWorkflowDefinition,
-	EpicWorkflowsConfiguration,
+    EpicBranchDefinition,
+    EpicJobDefinition,
+    EpicLayerConfig,
+    EpicStageDefinition,
+    EpicWorkflowsConfiguration,
+    EpicWorkflowDefinition,
 )
 
 __version__ = __MAIN_VERSION__
 __all__ = [
-	"EpicDesignConfig",
-	"EpicParameter",
-	"EpicParameterGroup",
-	"EpicDesignParameters",
-	"EpicDesignConfigLoader",
-	"EpicEnvConfig",
-        "EpicEnvConfigLoader",
-	"EpicGeoLayer",
-	"EpicSimLayer",
-	"EpicRecLayer",
-	"EpicAnaLayer",
-	"EpicStack",
-	"EpicLayerConfig",
-	"EpicJobDefinition",
-	"EpicStageDefinition",
-	"EpicBranchDefinition",
-	"EpicWorkflowDefinition",
-	"EpicWorkflowsConfiguration",
+
+    # epic_design_config
+    "EpicDesignConfig",
+    "EpicDesignConfigLoader",
+    "EpicDesignParameters",
+    "EpicParameter",
+    "EpicParameterGroup",
+
+    # epic_env_config
+    "EpicEnvConfig",
+    "EpicEnvConfigLoader",
+
+    # epic_stack
+    "EpicAnaLayer",
+    "EpicGeoLayer",
+    "EpicRecLayer",
+    "EpicSimLayer",
+    "EpicStack",
+
+    # epic_stack_config
+    "EpicBranchDefinition",
+    "EpicJobDefinition",
+    "EpicLayerConfig",
+    "EpicStageDefinition",
+    "EpicWorkflowsConfiguration",
+    "EpicWorkflowDefinition",
 ]

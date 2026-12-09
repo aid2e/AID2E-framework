@@ -624,3 +624,53 @@ Homepage: https://aid2e.github.io/aid2e-framework
 Repository: https://github.com/aid2e/AID2E-framework.git
 """
 ```
+
+### `epic_utils/epic_design_config.py`
+
+```python
+"""
+ePIC-specific design configuration. Extends the base
+DesignConfig from the configurations module.
+"""
+```
+
+### `epic_utils/epic_env_config.py`
+
+```python
+"""ePIC environment configuration utilities."""
+```
+
+### `epic_utils/epic_problem_config.py`
+
+```python
+"""ePIC-specific problem configuration models."""
+```
+
+### `epic_utils/epic_stack_config.py`
+
+```python
+"""
+ePIC software stack configurations. Narrows/extends StackLayerConfig, StackJobDefintion,
+and StackStageDefinition from the configurations module to be ePIC-specific.
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `epic_utils/epic_stack.py`
+
+```python
+"""
+ePIC software stack definitions. Define concrete classes inheriting
+from abstract base StackLayer and ExperimentStack from the workflows
+module.
+"""
+```
+
+### `epic_utils/__init__.py`
+
+```python
+"""ePIC-specific utilities for AID2E Framework."""
+```

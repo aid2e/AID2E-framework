@@ -1,10 +1,12 @@
-"""ePIC environment configuration utilities."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-from typing import Any, ClassVar, Dict, Optional
-from pydantic import BaseModel, model_validator
 from pathlib import Path
+from typing import Any, ClassVar, Dict, Optional
 import os
 import pathlib
+
+from pydantic import BaseModel, model_validator
 import yaml
 
 from aid2e.utilities.configurations.env_config import (
@@ -15,12 +17,12 @@ from aid2e.utilities.configurations.env_config import (
 
 class EpicEnvConfig(EnvironmentConfig):
     """ePIC-specific environment configuration.
-    
+
     Manages ePIC detector environment variables including singularity image,
     installation paths, and EIC reconstruction settings. If both singularity
     image and EIC shell script paths are provided, defaults to singularity
     image.
-    
+
     Attributes:
         eic_shell: Path to the EIC shell script (usually named eic-shell),
                    either this OR singularity_image must be provided
@@ -33,6 +35,7 @@ class EpicEnvConfig(EnvironmentConfig):
         eic_recon_install: Optional path to EIC reconstruction installation
         eic_recon: Optional override for EIC reconstruction command
     """
+
     epic_install:Optional[str]
     epic_config: Optional[str]
     geometry_mode: Optional[str] = "build"
@@ -88,6 +91,7 @@ class EpicEnvConfigLoader(EnvironmentConfigLoader):
     Loader for ePIC environment configuration. Loads YAML
     files, instantiates EpicEnvConfig.
     """
+
     @staticmethod
     def load(env_data: Dict[str, Any] = None, file_path: str = None) -> "EpicEnvConfig":
         """

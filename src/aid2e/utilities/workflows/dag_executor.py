@@ -1,82 +1,54 @@
-"""DAG Executor for orchestrating workflow execution with evaluators.
-
-The DAG Executor is the central orchestration engine that executes workflows
-using the evaluator framework. It handles:
-- Topological sorting of stages based on dependencies
-- Context hierarchy (Branch → Stage → Job)
-- Evaluator selection and execution
-- XCom data passing between jobs
-- Checkpoint logging and artifact collection
-- Objective computation from outputs
-
-Key workflow:
-    1. Build DAG from workflow definition
-    2. Topologically sort stages
-    3. For each layer (stages that can run in parallel):
-       - Create StageContext with parameters
-       - Expand jobs via job_factory
-       - For each job:
-         - Create JobContext with design point
-         - Select appropriate evaluator (Bash, Python, Container)
-         - Execute evaluator.execute(context)
-         - Log checkpoint
-    4. Compute objectives from collected outputs
-    5. Return objectives to optimizer
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from ast import literal_eval
-from typing import Dict, Any, List, Optional, Tuple
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 import importlib
 import json
 import os
 import re
-import subprocess
 import sys
-from datetime import datetime
+import subprocess
 
+from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
 from aid2e.utilities.configurations.problem_config import (
     ProblemConfiguration,
 )
+from aid2e.utilities.configurations.stack_registry import StackRegistry
 from aid2e.utilities.configurations.workflow_config import (
-    WorkflowDefinition,
     BranchDefinition,
-    StageDefinition,
     JobDefinition,
     JobFactory,
+    StageDefinition,
+    WorkflowDefinition,
 )
-from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
 from .dag_types import (
     DagDefinition,
     DagNode,
     DagNodeType,
     topological_sort,
 )
-from .execution_utils import InvalidDesignError, build_objective_call
 from .execution_engine import (
     BaseExecutionEngine,
     BashExecutionEngine,
-    PythonExecutionEngine,
-    ContainerExecutionEngine,
-    StackExecutionEngine,
-    JobContext,
-    StageContext,
     BranchContext,
+    ContainerExecutionEngine,
+    JobContext,
+    PythonExecutionEngine,
+    StageContext,
+    StackExecutionEngine,
     WorkflowSharedContext,
 )
 from .execution_logger import ExecutionLogger
-
-from aid2e.utilities.configurations.stack_registry import StackRegistry
+from .execution_utils import build_objective_call, InvalidDesignError
 from .rule_resolution import resolve_job_rule, resolve_payload_templates
 
 
 class DAGExecutor:
     """Executor for DAG-based workflow orchestration.
-    
+
     Orchestrates workflow execution by:
     - Building DAG from workflow definition
     - Topologically sorting stages for correct execution order
@@ -85,7 +57,7 @@ class DAGExecutor:
     - Managing XCom data flow between jobs
     - Logging execution checkpoints
     - Computing objectives from outputs
-    
+
     Attributes:
         workflow: Workflow definition to execute.
         base_output_dir: Base directory for all execution outputs.
@@ -94,7 +66,7 @@ class DAGExecutor:
         problem_config: Problem configuration for accessing stack-
                         dependent design space and environment
                         configuration (optional)
-        
+
     Example:
         >>> workflow = WorkflowDefinition(name="dtlz2_eval", ...)
         >>> executor = DAGExecutor(workflow, output_dir="/tmp/runs")
@@ -102,7 +74,7 @@ class DAGExecutor:
         >>> objectives = executor.execute(design_point)
         >>> print(objectives)  # {"f1": 0.234, "f2": 0.876}
     """
-    
+
     def __init__(
         self,
         workflow: WorkflowDefinition,
@@ -117,7 +89,7 @@ class DAGExecutor:
         work_dir: Optional[str] = None,
     ):
         """Initialize DAG Executor.
-        
+
         Args:
             workflow: Workflow definition to execute.
             base_output_dir: Base directory for execution outputs.
@@ -139,7 +111,7 @@ class DAGExecutor:
         self.config_dir = Path(config_dir).resolve() if config_dir else None
         self.trial_metadata = dict(trial_metadata or {})
         self.current_design_point: Dict[str, Any] = {}
-        
+
         if (output_dir is None) != (work_dir is None):
             raise ValueError("output_dir and work_dir must be provided together")
 
@@ -161,7 +133,7 @@ class DAGExecutor:
         self.work_dir = work_root
         self.output_dir = output_root
         self.scheduler_submit_dir = self.work_dir / "_scheduler"
-        
+
         # If provided, activate environment variables
         if self.problem_config is not None:
             if self.problem_config.environment_config is not None:
@@ -176,28 +148,28 @@ class DAGExecutor:
             output_dir=str(logger_dir),
             log_level=log_level,
         )
-        
+
         # Global XCom storage: {"job_id:key": value}
         self.global_xcom: Dict[str, Any] = {}
-        
+
         # Initialize scheduler if configured
         self.scheduler = None
         if self.scheduler_config:
             self.scheduler = self._create_scheduler()
-        
+
         self.logger.log_info(f"Initialized DAGExecutor for workflow: {workflow.name}")
         self.logger.log_info(f"Output directory: {self.output_dir}")
         self.logger.log_info(f"Work directory: {self.work_dir}")
         if self.scheduler:
             runner_type = self.scheduler_config.get("runner_type", "unknown")
             self.logger.log_info(f"Scheduler: {runner_type}")
-    
+
     def _create_scheduler(self, scheduler_config: Optional[Dict[str, Any]] = None):
         """Create and initialize the scheduler from configuration.
-        
+
         Returns:
             Initialized scheduler instance (BaseScheduler subclass).
-            
+
         Raises:
             ValueError: If scheduler_config is invalid or scheduler type not found.
         """
@@ -205,9 +177,9 @@ class DAGExecutor:
         runner_type = scheduler_config.get("runner_type")
         if not runner_type:
             raise ValueError("scheduler_config must specify 'runner_type'")
-        
+
         config = scheduler_config.get("config")
-        
+
         # Import scheduler dynamically based on runner_type
         try:
             if runner_type == "JobLibRunner":
@@ -227,28 +199,27 @@ class DAGExecutor:
                 f"Make sure the scheduler module is installed."
             )
             raise ValueError(f"Scheduler {runner_type} not available: {e}") from e
-        
+
     def execute(self, design_point: Dict[str, Any]) -> Dict[str, float]:
         """Execute workflow for a given design point.
-        
+
         This is the main entry point for workflow execution. It orchestrates
         the entire workflow from start to finish and returns computed objectives.
 
         Args:
             design_point: Design point parameters (e.g., {"x1": 0.5, "x2": 0.7}).
-            
+
         Returns:
             objectives: Computed objectives as {objective_name: value}.
-            
+
         Raises:
             ValueError: If workflow is invalid or execution fails.
-            
+
         Example:
             >>> design_point = {"x1": 0.5, "x2": 0.7, "x3": 0.3}
             >>> objectives = executor.execute(design_point)
             >>> print(objectives)  # {"f1": 0.234, "f2": 0.876}
         """
-
         self.current_design_point = dict(design_point or {})
         self.logger.checkpoint(
             "workflow_start",
@@ -307,7 +278,7 @@ class DAGExecutor:
             )
 
             return objectives
-            
+
         except Exception as e:
             self.logger.checkpoint(
                 "workflow_error",
@@ -316,10 +287,10 @@ class DAGExecutor:
                 context={"error": str(e)},
             )
             raise
-    
+
     def _get_branches(self) -> List[BranchDefinition]:
         """Get branches from workflow (create implicit branch if none defined).
-        
+
         Returns:
             List of branches to execute.
         """
@@ -330,10 +301,10 @@ class DAGExecutor:
             # For now, return empty list if no branches defined
             # This can be extended to support legacy workflows with direct stages
             return []
-    
+
     def _execute_branch(self, branch: BranchDefinition, design_point: Dict[str, Any]) -> None:
         """Execute a single branch.
-        
+
         Args:
             branch: Branch definition to execute.
             design_point: Design point parameters.
@@ -344,16 +315,16 @@ class DAGExecutor:
             f"Starting branch: {branch.name}",
             context={"branch_name": branch.name},
         )
-        
+
         # Create branch context
         branch_context = BranchContext(
             branch_id=branch.name,
             parameters={},  # Can be extended to include branch-level params
         )
-        
+
         # Build DAG from stages
         dag = self._build_dag_from_stages(branch.stages, branch.name)
-        
+
         # Topologically sort stages
         try:
             topo_order = topological_sort(dag)
@@ -365,18 +336,18 @@ class DAGExecutor:
                 context={"branch_name": branch.name, "error": str(e)},
             )
             raise
-        
+
         self.logger.log_info(
             f"Branch {branch.name} execution order: {topo_order.sorted_node_ids}"
         )
-        
+
         # Execute stages layer by layer
         for layer_idx, layer in enumerate(topo_order.layers):
             self.logger.log_info(
                 f"Executing layer {layer_idx} with {len(layer)} stages: "
                 f"{[node.node_id for node in layer]}"
             )
-            
+
             # Execute all stages in this layer (can be parallelized)
             for node in layer:
                 stage = self._get_stage_by_name(branch.stages, node.node_id)
@@ -389,26 +360,26 @@ class DAGExecutor:
                             context={"stage_name": stage.name, "branch_name": branch.name},
                         )
                         raise
-        
+
         self.logger.checkpoint(
             "branch_complete",
             "success",
             f"Branch {branch.name} completed",
             context={"branch_name": branch.name},
         )
-    
+
     def _build_dag_from_stages(
         self, stages: List[StageDefinition], branch_name: str
     ) -> DagDefinition:
         """Build DAG from stage list.
-        
+
         For now, assumes simple sequential execution (each stage depends on previous).
         Can be extended to support explicit dependencies from stage definitions.
-        
+
         Args:
             stages: List of stages in the branch.
             branch_name: Name of the parent branch.
-            
+
         Returns:
             DagDefinition with nodes and edges.
         """
@@ -422,21 +393,21 @@ class DAGExecutor:
                 description=f"Stage in branch {branch_name}",
             )
             nodes.append(node)
-        
+
         return DagDefinition(
             name=f"dag_{branch_name}",
             nodes=nodes,
         )
-    
+
     def _get_stage_by_name(
         self, stages: List[StageDefinition], stage_name: str
     ) -> Optional[StageDefinition]:
         """Find stage by name in stage list.
-        
+
         Args:
             stages: List of stages to search.
             stage_name: Name of the stage to find.
-            
+
         Returns:
             StageDefinition if found, None otherwise.
         """
@@ -444,7 +415,7 @@ class DAGExecutor:
             if stage.name == stage_name:
                 return stage
         return None
-    
+
     def _execute_stage(
         self,
         stage: StageDefinition,
@@ -453,7 +424,7 @@ class DAGExecutor:
         design_point: Dict[str, Any],
     ) -> None:
         """Execute a single stage.
-        
+
         Args:
             stage: Stage definition to execute.
             branch_context: Parent branch context.
@@ -471,11 +442,11 @@ class DAGExecutor:
             parameters=stage.parallelism.model_dump(),  # Include parallelism params
             branch_context=branch_context,
         )
-        
+
         # Expand jobs from job_factory (if provided)
         jobs = self._expand_jobs(stage)
         self.logger.log_info(f"Stage {stage.name} has {len(jobs)} jobs to execute")
-        
+
         if self.scheduler_config_resolver is not None:
             scheduler_config = self.scheduler_config_resolver(branch, stage)
         else:
@@ -510,7 +481,7 @@ class DAGExecutor:
                 {name: name for name in objective_names},
             )
             self.global_xcom[f"{stage.name}:objectives"] = objectives
-        
+
         self.logger.checkpoint(
             "stage_complete",
             "success",
@@ -527,9 +498,9 @@ class DAGExecutor:
         scheduler_config: Dict[str, Any],
     ) -> None:
         """Execute a stage using the configured scheduler.
-        
+
         Converts job definitions to scheduler format and handles result collection.
-        
+
         Args:
             stage: Stage definition.
             jobs: Expanded list of jobs to execute.
@@ -571,7 +542,7 @@ class DAGExecutor:
                 problem_config=self.problem_config,
                 workflow_context=self.workflow_context,
             )
-            
+
             # Convert to scheduler job definition format
             scheduler_job = self._convert_job_to_scheduler_format(
                 job, job_id, job_context, scheduler_config
@@ -625,7 +596,7 @@ class DAGExecutor:
                 context={"stage_name": stage.name, "error": str(e)},
             )
             raise
-    
+
     def _convert_job_to_scheduler_format(
         self,
         job: JobDefinition,
@@ -634,12 +605,12 @@ class DAGExecutor:
         scheduler_config: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Convert a JobDefinition to scheduler job format.
-        
+
         Args:
             job: Job definition from workflow.
             job_id: Unique job identifier.
             job_context: Job context with design point and XCom.
-            
+
         Returns:
             Dict in scheduler format with keys: name, command, payload, outputs, etc.
         """
@@ -686,7 +657,7 @@ class DAGExecutor:
             "outputs": outputs,
             "job_context": job_context,  # Pass context for potential XCom access in scheduler
         }
-        
+
         # For Python evaluators, add function reference to payload
         if evaluator_type == "python":
             python_callable = job.payload.get("python_callable")
@@ -697,18 +668,18 @@ class DAGExecutor:
                     "context": job_context,
                     **(job.payload.get("op_kwargs", {})),
                 }
-        
+
         # Add design point to payload
         scheduler_job["payload"]["design_point"] = job_context.design_point
         scheduler_job["payload"]["job_id"] = job_id
         scheduler_job["payload"]["execution_dir"] = job_context.execution_dir
         scheduler_job["payload"]["output_dir"] = job_context.output_dir
         scheduler_job["payload"]["design_file"] = design_file
-        
+
         # Add resource requirements
         if job.resources:
             scheduler_job["resources"] = job.resources
-        
+
         return scheduler_job
 
     def _stack_scheduler_job_command(
@@ -896,7 +867,7 @@ class DAGExecutor:
         execution_dir.mkdir(parents=True, exist_ok=True)
         output_dir.mkdir(parents=True, exist_ok=True)
         return execution_dir, output_dir
-    
+
     def _process_scheduler_results(
         self,
         stage_result,
@@ -904,7 +875,7 @@ class DAGExecutor:
         stage_name: str,
     ) -> None:
         """Process results from scheduler execution and update XCom.
-        
+
         Args:
             stage_result: StageExecutionResult from scheduler.
             jobs: Original job definitions.
@@ -914,11 +885,11 @@ class DAGExecutor:
             f"Processing scheduler results for stage {stage_name}: "
             f"{len(stage_result.job_statuses)} jobs"
         )
-        
+
         # Process each job result
         for job_status in stage_result.job_statuses:
             job_id = job_status.job_id
-            
+
             # Log job completion
             if job_status.status == "completed":
                 self.logger.checkpoint(
@@ -945,13 +916,13 @@ class DAGExecutor:
                         "stderr": job_status.stderr,
                     },
                 )
-            
+
             # Store stdout/stderr in XCom if available
             if job_status.stdout:
                 self.global_xcom[f"{job_id}:stdout"] = job_status.stdout
             if job_status.stderr:
                 self.global_xcom[f"{job_id}:stderr"] = job_status.stderr
-            
+
             # Store outputs in XCom (objectives, metrics, etc.)
             if job_status.outputs:
                 self.logger.log_info(
@@ -961,7 +932,7 @@ class DAGExecutor:
                     xcom_key = f"{job_id}:{output_key}"
                     self.global_xcom[xcom_key] = output_value
                     self.logger.log_info(f"  XCom: {xcom_key} = {output_value}")
-        
+
         # Store artifacts from scheduler in XCom
         if stage_result.artifacts:
             self.logger.log_info(
@@ -972,19 +943,19 @@ class DAGExecutor:
                 # Artifacts might come from different jobs in the stage
                 xcom_key = f"{stage_name}:artifact:{artifact_path}"
                 self.global_xcom[xcom_key] = artifact_data
-    
+
     def _expand_jobs(self, stage: StageDefinition) -> List[JobDefinition]:
         """Expand jobs from job_factory.
-        
+
         Args:
             stage: Stage definition with jobs and optional job_factory.
-            
+
         Returns:
             List of expanded job definitions.
         """
         if not stage.jobs:
             return []
-        
+
         if stage.job_factory:
             if any(job.job_factory for job in stage.jobs):
                 raise ValueError("Use either stage-level or job-level factories, not both")
@@ -1140,19 +1111,19 @@ class DAGExecutor:
 
     def _create_evaluator(self, job: JobDefinition, job_id: str) -> BaseExecutionEngine:
         """Create appropriate execution engine for a job.
-        
+
         Selects execution engine type based on job definition (command, payload, etc).
-        
+
         Args:
             job: Job definition.
             job_id: Unique job identifier.
-            
+
         Returns:
             BaseExecutionEngine instance (BashExecutionEngine, PythonExecutionEngine, or ContainerExecutionEngine).
         """
         # Check for explicit evaluator_type in payload
         evaluator_type = job.payload.get("evaluator_type", "bash")
-        
+
         if evaluator_type == "container":
             # ContainerExecutionEngine
             return ContainerExecutionEngine(
@@ -1195,7 +1166,7 @@ class DAGExecutor:
                 bash_command=job.command,
                 env=job.payload.get("env", {}),
             )
-    
+
     def _compute_objectives(self) -> Dict[str, float]:
         """Compute objectives from workflow outputs.
 
@@ -1323,7 +1294,7 @@ class DAGExecutor:
             f"Objectives computed: {objectives}",
             context={"objectives": objectives},
         )
-        
+
         return objectives
 
     def _execute_objective_plan(self, plan, plan_name: str) -> Any:
@@ -1568,16 +1539,16 @@ def create_executor_from_config(
     output_dir: str = "/tmp/aid2e_runs",
 ) -> DAGExecutor:
     """Create DAGExecutor from workflow configuration file.
-    
+
     Convenience function for loading workflow from YAML/JSON config.
-    
+
     Args:
         workflow_config_path: Path to workflow configuration file.
         output_dir: Base directory for execution outputs.
-        
+
     Returns:
         DAGExecutor instance.
-        
+
     Example:
         >>> executor = create_executor_from_config("configs/dtlz2.yml")
         >>> objectives = executor.execute({"x1": 0.5, "x2": 0.7})

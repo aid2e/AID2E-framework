@@ -1,30 +1,5 @@
-"""ExecutionEngine for DAG-based workflow execution.
-ExecutionEngines are the smallest executable units in a workflow. They encapsulate
-the logic to execute a specific job type (bash command, Python function,
-Docker container, etc). Each execution engine runs within a JobContext and can
-exchange data via XCom.
-
-Inspired by Apache Airflow's operator model, execution engines provide:
-- Job execution logic
-- Parameter handling and templating
-- Context-aware execution (logs, XCom, artifacts)
-- Failure handling and retries
-
-Supported execution engines:
-    BaseExecutionEngine: Abstract base for all execution engines
-    BashExecutionEngine: Execute shell commands
-    PythonExecutionEngine: Execute Python functions
-    ContainerExecutionEngine: Execute Docker containers
-
-Context hierarchy:
-    JobContext: Execution context for a single job
-    StageContext: Parameters shared across all jobs in a stage
-    BranchContext: Parameters shared across all stages in a branch
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
 from ast import literal_eval
@@ -41,17 +16,18 @@ import sys
 import subprocess
 import warnings
 
-from aid2e.utilities.configurations.problem_config import (
-    ProblemConfiguration,
-)
 from aid2e.utilities.configurations.experimental_stack_config import (
     StackLayerConfig,
 )
+from aid2e.utilities.configurations.problem_config import (
+    ProblemConfiguration,
+)
 from aid2e.utilities.configurations.stack_registry import StackRegistry
-
 from .experimental_stack import ExperimentStack
 
 
+# FIXME why is this one named *Shared*? Branch and stage
+# contexts are also shared across jobs
 @dataclass
 class WorkflowSharedContext:
     """Context shared across all jobs of one workflow execution.
@@ -61,6 +37,7 @@ class WorkflowSharedContext:
         parameters: Parameters available to all branches, stages, and
                     jobs in this workflow.
     """
+
     workflow_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
 
@@ -68,11 +45,12 @@ class WorkflowSharedContext:
 @dataclass
 class BranchContext:
     """Context for parameters shared across all stages in a branch.
-    
+
     Attributes:
         branch_id: Unique branch identifier.
         parameters: Parameters available to all stages in this branch.
     """
+
     branch_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
 
@@ -86,6 +64,7 @@ class StageContext:
         parameters: Parameters available to all jobs in this stage.
         branch_context: Parent branch context (optional).
     """
+
     stage_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
     branch_context: Optional[BranchContext] = None
@@ -94,10 +73,10 @@ class StageContext:
 @dataclass
 class JobContext:
     """Execution context for a single job (XCom-like data passing).
-    
+
     Holds job metadata, input/output data, logs, and artifacts.
     Enables data flow between jobs in a workflow.
-    
+
     Attributes:
         task_id: Key encoding stage, job ID. Used in XCom,
                  formatted as {stage_id}:{job_id}
@@ -117,6 +96,7 @@ class JobContext:
         job_index: Index of job, will be 0 except when multiple jobs
                    have names (e.g. when using a JobFactory)
     """
+
     task_id: str
     job_id: str
     stage_id: str
@@ -180,19 +160,19 @@ class JobContext:
 
     def add_log(self, message: str) -> None:
         """Add a log message.
-        
+
         Args:
             message: Log message.
         """
         self.logs.append(message)
-    
+
     def save_artifact(self, artifact_key: str, artifact_path: str) -> None:
         """Register an output artifact.
-        
+
         Args:
             artifact_key: Logical name for artifact (e.g., 'objectives').
             artifact_path: File path to artifact.
-            
+
         Example:
             >>> context.save_artifact('objectives', '/work/objectives.json')
         """
@@ -226,6 +206,7 @@ class Template:
         _substitutions: Dictionary of template variables onto lambdas
                         to replace them. Format is {'pattern': 'rule'}.
     """
+
     _substitutions = {
         "{{design_point.key}}":
             (lambda text, context: reduce(lambda result, key: result.replace(f"{{{{design_point.{key[0]}}}}}", str(key[1])), context.design_point.items(), text)),
@@ -293,20 +274,21 @@ class Template:
 
 class BaseExecutionEngine(ABC):
     """Base class for all execution engines.
-    
+
     ExecutionEngines are reusable task implementations that can be combined
     in workflows. Each execution engine encapsulates the logic to execute
     a specific type of work (shell command, Python function, container, etc).
-    
+
     Attributes:
         engine_id: Unique identifier.
         params: Task parameters (executor-dependent).
     """
+
     _template = Template
 
     def __init__(self, engine_id: str, **kwargs):
         """Initialize execution engine.
-        
+
         Args:
             engine_id: Unique identifier for this task
             **kwargs: Execution engine-specific parameters.
@@ -317,7 +299,7 @@ class BaseExecutionEngine(ABC):
     @abstractmethod
     def execute(self, context: JobContext) -> Dict[str, Any]:
         """Execute the engine.
-        
+
         Must be implemented by subclasses. Execution engines should:
         1. Use context.xcom_pull() to get inputs from upstream tasks
         2. Perform the actual work
@@ -327,16 +309,16 @@ class BaseExecutionEngine(ABC):
         6. Return dictionary of at least 'completed' (flag if work
            completed without exceptions) 'stdout', 'stderr', and
            any values return by the work.
-        
+
         Args:
             context: Operation execution context (XCom, logs, artifacts).
-            
+
         Returns:
             Dict with at least 'completed', 'stdout', 'stderr',
             and any return values.
         """
         raise NotImplementedError
-    
+
     def __repr__(self) -> str:
         """String representation of execution engine."""
         return f"{self.__class__.__name__}(engine_id='{self.engine_id}')"
@@ -420,7 +402,7 @@ class BashExecutionEngine(BaseExecutionEngine):
                 'stdout': result.stdout,
                 'stderr': result.stderr,
                 'exceptions': exceptions,
-                'return_value': result.returncode
+                'return_value': result.returncode,
             }
             context.xcom_push('return_value', output)
 
@@ -660,7 +642,7 @@ class ContainerExecutionEngine(BaseExecutionEngine):
                 'stderr': result.stderr,
                 'exceptions': exceptions,
                 'return_value': result.returncode,
-                'image': self.image
+                'image': self.image,
             }
             context.xcom_push('return_value', output)
 
@@ -673,15 +655,15 @@ class ContainerExecutionEngine(BaseExecutionEngine):
 
     def _build_docker_command(self, context: JobContext) -> str:
         """Build docker run command.
-        
+
         Args:
             context: Task context.
-            
+
         Returns:
             Docker run command string.
         """
         cmd_parts = ['docker', 'run', '--rm']
-        
+
         # Add environment variables
         for key, value in self.environment.items():
             # Template substitution for environment values
@@ -887,14 +869,17 @@ class StackExecutionEngine(BaseExecutionEngine):
         layer.outputs = resolved_outputs
 
 
+# FIXME why is this needed? The only things only left out
+# are the workflow and branch contexts? Why are they not
+# part of the intended API?
 __all__ = [
-    'BranchContext',
-    'StageContext',
-    'JobContext',
-    'Template',
     'BaseExecutionEngine',
     'BashExecutionEngine',
-    'PythonExecutionEngine',
+    'BranchContext',
     'ContainerExecutionEngine',
+    'JobContext',
+    'PythonExecutionEngine',
     'StackExecutionEngine'
+    'StageContext',
+    'Template',
 ]

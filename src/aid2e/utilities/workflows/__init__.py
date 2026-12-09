@@ -1,99 +1,108 @@
-"""Workflow utilities for AID2E Framework"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from aid2e import __MAIN_VERSION__
 
-from .experimental_stack import (
-	AnaLayer,
-        ExperimentStack,
-	StackLayer,
+from aid2e.utilities.configurations.workflow_config import (
+    ArtifactSpec,
+    BranchDefinition,
+    JobDefinition,
+    JobFactory,
+    ParallelismPolicy,
+    StageDefinition,
+    WorkflowsConfiguration,
+    WorkflowDefinition,
+)
+from .dag_executor import (
+    create_executor_from_config,
+    DAGExecutor,
 )
 from .dag_types import (
-	DagDefinition,
-	DagNode,
-	DagEdge,
-	DagNodeType,
-	TopologicalOrder,
-	CycleDetectionResult,
-	DagValidator,
-	topological_sort,
-	detect_cycles,
-)
-# Workflow configuration is now in configurations package for architectural consistency
-from aid2e.utilities.configurations.workflow_config import (
-	WorkflowsConfiguration,
-	WorkflowDefinition,
-	BranchDefinition,
-	StageDefinition,
-	JobDefinition,
-	JobFactory,
-	ParallelismPolicy,
-	ArtifactSpec,
+    CycleDetectionResult,
+    DagDefinition,
+    DagEdge,
+    DagNode,
+    DagNodeType,
+    DagValidator,
+    detect_cycles,
+    TopologicalOrder,
+    topological_sort,
 )
 from .execution_utils import build_objective_call
 from .execution_engine import (
-	WorkflowSharedContext,
-	BranchContext,
-	StageContext,
-	JobContext,
-	BaseExecutionEngine,
-	BashExecutionEngine,
-	PythonExecutionEngine,
-	ContainerExecutionEngine,
-	StackExecutionEngine,
-	Template
+    BaseExecutionEngine,
+    BashExecutionEngine,
+    BranchContext,
+    ContainerExecutionEngine,
+    JobContext,
+    PythonExecutionEngine,
+    StackExecutionEngine,
+    StageContext,
+    Template,
+    WorkflowSharedContext,
 )
-from .dag_executor import (
-	DAGExecutor,
-	create_executor_from_config,
+from .experimental_stack import (
+    AnaLayer,
+    ExperimentStack,
+    StackLayer,
 )
 from .geometry_utils import modify_xml_files
 
 __version__ = __MAIN_VERSION__
 __all__ = [
-	# Experimental stack definitions
-	"AnaLayer",
-	"StackLayer",
-	"ExperimentStack",
-	# Workflow configuration (re-exported from configurations for backward compatibility)
-	"WorkflowsConfiguration",
-	"WorkflowDefinition",
-	"BranchDefinition",
-	"StageDefinition",
-	"JobDefinition",
-	"JobFactory",
-	"ParallelismPolicy",
-	"ArtifactSpec",
-	# Execution helpers
-	"build_objective_call",
-	# DAG structures and validation
-	"DagDefinition",
-	"DagNode",
-	"DagEdge",
-	"DagNodeType",
-	"TopologicalOrder",
-	"CycleDetectionResult",
-	"DagValidator",
-	"topological_sort",
-	"detect_cycles",
-	# ExecutionEngines and Contexts
-	"WorkflowSharedContext",
-	"BranchContext",
-	"StageContext",
-	"JobContext",
-	"BaseExecutionEngine",
-	"BashExecutionEngine",
-	"PythonExecutionEngine",
-	"ContainerExecutionEngine",
-        "StackExecutionEngine",
-	"Template",
-	# DAG Executor
-	"DAGExecutor",
-	"create_executor_from_config",
-	# Geometry utils
-	"modify_xml_files",
+
+    # dag_executor
+    "create_executor_from_config",
+    "DAGExecutor",
+
+    # dag_types
+    "CycleDetectionResult",
+    "DagDefinition",
+    "DagEdge",
+    "DagNode",
+    "DagNodeType",
+    "DagValidator",
+    "detect_cycles",
+    "TopologicalOrder",
+    "topological_sort",
+
+    # execution_engine
+    "BranchContext",
+    "ContainerExecutionEngine",
+    "BaseExecutionEngine",
+    "BashExecutionEngine",
+    "JobContext",
+    "PythonExecutionEngine",
+    "StackExecutionEngine",
+    "StageContext",
+    "Template",
+    "WorkflowSharedContext",
+
+    # execution_utils
+    "build_objective_call",
+
+    # experimental_stack
+    "AnaLayer",
+    "ExperimentStack",
+    "StackLayer",
+
+    # geometry_utils
+    "modify_xml_files",
+
+    # workflow_config (re-exported for backward compatibility)
+    # FIXME we have nothing to be backwards compatible with
+    "ArtifactSpec",
+    "BranchDefinition",
+    "JobDefinition",
+    "JobFactory",
+    "ParallelismPolicy",
+    "StageDefinition",
+    "WorkflowsConfiguration",
+    "WorkflowDefinition",
 ]
 
 # Backward compatibility aliases
+# FIXME we have nothing to be backwards compatible with
 BaseEvaluator = BaseExecutionEngine
 BashEvaluator = BashExecutionEngine
 PythonEvaluator = PythonExecutionEngine

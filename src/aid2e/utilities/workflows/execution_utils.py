@@ -1,14 +1,5 @@
-"""Helpers for invoking objective scripts in workflows.
-
-These utilities build language-agnostic command-line arguments and environment
-variables for passing design parameters and collecting objective outputs.
-
-Contract:
-- Flags: --design_params_file, --output_file
-- Env:   AID2E_PARAMS_FILE, AID2E_OUTPUT_FILE
-
-Use both for maximum compatibility with Python, bash/csh, or other executables.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 

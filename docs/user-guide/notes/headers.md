@@ -674,3 +674,183 @@ module.
 ```python
 """ePIC-specific utilities for AID2E Framework."""
 ```
+
+### `workflows/dag_executor.py`
+
+```python
+"""DAG Executor for orchestrating workflow execution with evaluators.
+
+The DAG Executor is the central orchestration engine that executes workflows
+using the evaluator framework. It handles:
+- Topological sorting of stages based on dependencies
+- Context hierarchy (Branch → Stage → Job)
+- Evaluator selection and execution
+- XCom data passing between jobs
+- Checkpoint logging and artifact collection
+- Objective computation from outputs
+
+Key workflow:
+    1. Build DAG from workflow definition
+    2. Topologically sort stages
+    3. For each layer (stages that can run in parallel):
+       - Create StageContext with parameters
+       - Expand jobs via job_factory
+       - For each job:
+         - Create JobContext with design point
+         - Select appropriate evaluator (Bash, Python, Container)
+         - Execute evaluator.execute(context)
+         - Log checkpoint
+    4. Compute objectives from collected outputs
+    5. Return objectives to optimizer
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `workflows/dag_types.py`
+
+```python
+"""DAG (Directed Acyclic Graph) types and validation for workflow execution.
+
+This module defines the core DAG structures used to represent workflow stages
+and their dependencies. It provides topological sorting and cycle detection
+to ensure workflows are executable.
+
+Inspired by multi-step execution patterns, the DAG supports:
+- Explicit stage dependencies (depends_on list)
+- Topological ordering for correct execution sequence
+- Cycle detection to prevent invalid workflows
+- Comprehensive validation with detailed error reporting
+
+Key concepts:
+    DagNode: A stage or job in the workflow DAG
+    DagEdge: A directed dependency edge between two nodes
+    DagDefinition: Complete DAG with nodes and edges
+    TopologicalOrder: Result of topological sort with validation
+    DagValidator: Helper for comprehensive DAG validation
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `workflows/execution_engine.py`
+
+```python
+"""ExecutionEngine for DAG-based workflow execution.
+ExecutionEngines are the smallest executable units in a workflow. They encapsulate
+the logic to execute a specific job type (bash command, Python function,
+Docker container, etc). Each execution engine runs within a JobContext and can
+exchange data via XCom.
+
+Inspired by Apache Airflow's operator model, execution engines provide:
+- Job execution logic
+- Parameter handling and templating
+- Context-aware execution (logs, XCom, artifacts)
+- Failure handling and retries
+
+Supported execution engines:
+    BaseExecutionEngine: Abstract base for all execution engines
+    BashExecutionEngine: Execute shell commands
+    PythonExecutionEngine: Execute Python functions
+    ContainerExecutionEngine: Execute Docker containers
+
+Context hierarchy:
+    JobContext: Execution context for a single job
+    StageContext: Parameters shared across all jobs in a stage
+    BranchContext: Parameters shared across all stages in a branch
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `workflows/execution_logger.py`
+
+```python
+"""Execution logging and checkpointing utilities for workflow jobs.
+
+Provides comprehensive logging with checkpoints, allowing jobs to be traced
+and debugged with detailed context at each execution stage.
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `workflows/execution_utils.py`
+
+```python
+"""Helpers for invoking objective scripts in workflows.
+
+These utilities build language-agnostic command-line arguments and environment
+variables for passing design parameters and collecting objective outputs.
+
+Contract:
+- Flags: --design_params_file, --output_file
+- Env:   AID2E_PARAMS_FILE, AID2E_OUTPUT_FILE
+
+Use both for maximum compatibility with Python, bash/csh, or other executables.
+"""
+```
+
+### `workflows/experimental_stack.py`
+
+```python
+"""Experimental software stack base classes
+
+This module defines a framework for interfacing with a generic experimental
+software stack. Components of the stack are represented as layers defined
+by a name, a command to be run, and a rule dictating how arguments are
+combined. These are layers are collected into a thin container, which
+represents the stack.
+
+Key Classes:
+    - StackLayer: Abstract base class representing a component of a stack
+    - ExperimentStack: Base container to hold layers representing the stack
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `workflows/geometry_utils.py`
+
+```python
+"""Helpers for modifying detector geometry in workflows.
+
+These utilities facilitate modifying detector geometries
+based on design parameters.
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+
+"""
+```
+
+### `workflows/__init__.py`
+
+```python
+"""Workflow utilities for AID2E Framework"""
+```
+
+### `workflows/rule_resolution.py`
+
+```python
+"""Rule resolution and payload validation for job execution.
+
+Implements template-based command construction and payload
+validation for conditional job execution.
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```

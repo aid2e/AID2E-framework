@@ -1,11 +1,12 @@
-"""Constraint integration tests across DesignConfig, SearchSpace, and Ax."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-import pytest
 from pydantic import ValidationError
+import pytest
 
+from aid2e.optimizers.ax import optimizer as ax_optimizer_module
 from aid2e.optimizers.ax.config import AxOptimizerConfig
 from aid2e.optimizers.ax.optimizer import AxOptimizer
-from aid2e.optimizers.ax import optimizer as ax_optimizer_module
 from aid2e.optimizers.base import SearchSpace
 from aid2e.utilities.configurations.design_config import DesignConfig, ParameterConstraint
 

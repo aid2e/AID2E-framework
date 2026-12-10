@@ -1,4 +1,5 @@
-"""Tests for Ax optimizer configuration parsing and validation."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import pytest
 

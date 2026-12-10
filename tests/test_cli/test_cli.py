@@ -1,7 +1,9 @@
-"""Tests for aid2e.cli CLI functionality."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-import pytest
 from click.testing import CliRunner
+import pytest
+
 from aid2e.cli.aid2e_cli import cli
 
 
@@ -32,7 +34,6 @@ def test_cli_version_subcommand(runner):
     """Test CLI version subcommand."""
     result = runner.invoke(cli, ['version'])
     assert result.exit_code == 0
-
 
 
 @pytest.mark.parametrize("override", [False, True])

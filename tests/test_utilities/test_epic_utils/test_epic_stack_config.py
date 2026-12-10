@@ -1,16 +1,18 @@
-"""Test ePIC stack/workflow configuration."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import yaml
 
 from aid2e.utilities.epic_utils.epic_stack_config import (
-    EpicLayerConfig,
-    EpicJobDefinition,
-    EpicStageDefinition,
     EpicBranchDefinition,
+    EpicJobDefinition,
+    EpicLayerConfig,
+    EpicStageDefinition,
     EpicWorkflowDefinition,
     EpicWorkflowsConfiguration,
 )
 from aid2e.utilities.workflows.dag_executor import DAGExecutor
+
 
 def _sample_epic_workflow_payload() -> dict:
     """Build ePIC workflow configuration."""
@@ -126,6 +128,7 @@ def _sample_epic_workflow_payload() -> dict:
        ]
    }
 
+
 def test_epic_workflows_validation(tmp_path):
     """Validate workflow model."""
     config_path = tmp_path / "epic_workflow.config"
@@ -162,6 +165,7 @@ def test_epic_workflows_validation(tmp_path):
     assert "epic" == config.workflows[0].branches[0].stages[1].jobs[0].payload["stack_type"]
     assert "rec" == config.workflows[0].branches[0].stages[2].jobs[0].layers[0].layer
     assert "-s 22" == config.workflows[0].branches[0].stages[2].jobs[0].layers[1].arguments[1]
+
 
 def test_epic_executor_from_config(tmp_path):
     """Create DAGExecutor from epic workflow."""

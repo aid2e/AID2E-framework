@@ -1,8 +1,9 @@
-"""Integration tests for BaseOptimizer and the strict Ax optimizer surface."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-import pytest
 from ax.adapter.registry import Generators
 from ax.generators.torch.botorch_modular.surrogate import SurrogateSpec
+import pytest
 
 from aid2e.optimizers import (
     AxOptimizer,

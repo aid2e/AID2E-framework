@@ -1,16 +1,17 @@
-"""Tests for canonical configuration loaders using DTLZ2-style fixtures."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-import json
 from pathlib import Path
+import json
 
 import pytest
 import yaml
 
 from aid2e.utilities.configurations import (
     DesignConfigLoader,
+    load_config,
     ProblemConfigLoader,
     SchedulerConfigLoader,
-    load_config,
     StackRegistry,
 )
 from aid2e.utilities.epic_utils import EpicEnvConfig
@@ -514,6 +515,7 @@ def test_full_config_rejects_init_env_and_init_env_file_together(tmp_path):
 
     with pytest.raises(ValueError, match="init_env.*init_env_file"):
         load_config(str(config_path))
+
 
 def test_full_config_adds_config_dir_for_workflow_callable_imports(tmp_path, monkeypatch):
     """Workflow callables beside the config should import without PYTHONPATH."""

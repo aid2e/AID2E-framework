@@ -1,35 +1,27 @@
-"""Unit tests for ExecutionEngine module.
-
-Tests cover:
-- JobContext (XCom push/pull, artifacts, logs)
-- Template (template substitution)
-- BashExecutionEngine (command execution, templating)
-- PythonExecutionEngine (function execution, arguments)
-- ContainerExecutionEngine (docker command building)
-
-Project: AID2E v0.0.0
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from pathlib import Path
 import json
 import operator
 import os
-import pytest
 import tempfile
 
-from aid2e.utilities.workflows.execution_engine import (
-    JobContext,
-    StageContext,
-    BranchContext,
-    WorkflowSharedContext,
-    BashExecutionEngine,
-    PythonExecutionEngine,
-    ContainerExecutionEngine,
-    StackExecutionEngine,
-    BaseExecutionEngine,
-    Template,
-)
+import pytest
+
 from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
+from aid2e.utilities.workflows.execution_engine import (
+    BaseExecutionEngine,
+    BashExecutionEngine,
+    BranchContext,
+    ContainerExecutionEngine,
+    PythonExecutionEngine,
+    JobContext,
+    StackExecutionEngine,
+    StageContext,
+    Template,
+    WorkflowSharedContext,
+)
 
 
 class TestJobContext:
@@ -252,7 +244,6 @@ class TestBashExecutionEngine:
         assert len(result['exceptions']) == 1
         assert operator.contains(result['exceptions'][0], 'Command failed')
 
-
     def test_bash_engine_template_substitution(self):
         """Test template variable substitution."""
         context = JobContext(
@@ -279,7 +270,7 @@ class TestBashExecutionEngine:
 
 class TestPythonExecutionEngine:
     """Test PythonExecutionEngine."""
-    
+
     def test_python_engine_init(self):
         """Test PythonExecutionEngine initialization."""
         def my_func(context):
@@ -369,7 +360,6 @@ class TestPythonExecutionEngine:
         assert len(result['exceptions']) == 1
         assert operator.contains(result['exceptions'][0], 'Test error')
 
-
     def test_python_engine_with_args_kwargs(self):
         """Test Python engine with positional and keyword arguments."""
         def multi_arg_func(context, a, b, c=10):
@@ -458,7 +448,7 @@ class TestContainerExecutionEngine:
         cmd = op._build_docker_command(context)
 
         assert '-e PARAM1=value1' in cmd
-    
+
     def test_container_engine_docker_with_volumes(self):
         """Test docker command with volume mounts."""
         context = JobContext(

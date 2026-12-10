@@ -854,3 +854,319 @@ Homepage: https://aid2e.github.io/aid2e-framework
 Repository: https://github.com/aid2e/AID2E-framework.git
 """
 ```
+---
+
+## `tests`
+
+### `conftest.py`
+
+```python
+"""Shared pytest fixtures for integration tests."""
+```
+
+### `__init__.py`
+
+```python
+"""Integration tests for AID2E Framework."""
+```
+
+### `test_example_configs_load.py`
+
+```python
+"""Smoke tests for canonical full configurations built in-memory."""
+```
+
+### `test_integration.py`
+
+```python
+"""Integration tests for aid2e package."""
+```
+
+---
+
+## `tests/integration`
+
+### `__init__.py`
+
+```python
+"""Integration tests for cross-package functionality."""
+```
+
+### `test_integration_example.py`
+
+```python
+"""Example integration test."""
+```
+
+---
+
+## `tests/test_cli`
+
+### `test_cli_module.py`
+
+```python
+"""Tests for aid2e.cli module."""
+```
+
+### `test_cli.py`
+
+```python
+"""Tests for aid2e.cli CLI functionality."""
+```
+
+### `test_helpers.py`
+
+```python
+"""
+Unit tests for CLI helper functions (_helpers.py).
+
+Tests config type detection, parameter counting, and formatting utilities.
+"""
+```
+
+### `test_modular_structure.py`
+
+```python
+"""
+Unit tests for modular CLI structure.
+
+Tests command registration, imports, and modular organization.
+"""
+```
+
+---
+
+## `tests/test_integration`
+
+### `test_full_example_config.py`
+
+```python
+"""Integration test for canonical full-config loading."""
+```
+
+---
+
+## `tests/test_optimizers`
+
+### `test_base_optimizer_integration.py`
+
+```python
+"""Integration tests for BaseOptimizer and the strict Ax optimizer surface."""
+```
+
+### `test_constraint_integration.py`
+
+```python
+"""Constraint integration tests across DesignConfig, SearchSpace, and Ax."""
+```
+
+### `test_optimizer_interface.py`
+
+```python
+"""Extensible test suite for optimizer implementations.
+
+This module provides an AbstractOptimizerTestSuite base class that any optimizer
+implementation should extend and pass. This ensures consistent interface compliance
+and behavior across all optimizer implementations.
+
+Usage:
+    >>> class TestMyOptimizer(AbstractOptimizerTestSuite):
+    ...     @staticmethod
+    ...     def create_optimizer(**kwargs):
+    ...         return MyOptimizer(**kwargs)
+    ...     
+    ...     @staticmethod
+    ...     def get_config_class():
+    ...         return MyOptimizerConfig
+    
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+Homepage: https://aid2e.github.io/aid2e-framework
+Repository: https://github.com/aid2e/AID2E-framework.git
+"""
+```
+
+### `test_optimizers_module.py`
+
+```python
+"""Tests for aid2e.optimizers module."""
+```
+
+### `test_pymoo_defaults.py`
+
+```python
+"""Regression tests for PyMOO default algorithm inference."""
+```
+
+---
+
+## `tests/test_schedulers`
+
+### `__init__.py`
+
+```python
+"""Tests for AID2E schedulers module."""
+```
+
+### `test_check_panda_jobs.py`
+
+```python
+"""Tests for the read-only PanDA/iDDS workflow inspection helper."""
+```
+
+### `test_joblib_scheduler.py`
+
+```python
+"""Tests for JobLibScheduler and scheduler registry.
+
+Tests cover:
+- JobLibScheduler job execution
+- Parallelism policy respect (max_concurrent, timeout, retry)
+- Artifact collection from job outputs
+- Registry registration and lookup
+- Status checking and cancellation
+"""
+```
+
+### `test_pandaidds_config.py`
+
+```python
+"""Tests for PanDAiDDS scheduler configuration."""
+```
+
+### `test_schedulers_module.py`
+
+```python
+"""Tests for aid2e.schedulers module."""
+```
+
+---
+
+## `tests/test_utilities`
+
+### `test_utilities_module.py`
+
+```python
+"""Tests for aid2e.utilities module."""
+```
+
+### `test_configurations/test_ax_config_loading.py`
+
+```python
+"""Tests for Ax optimizer configuration parsing and validation."""
+```
+
+### `test_configurations/test_config_file_loading.py`
+
+```python
+"""Tests for canonical configuration loaders using DTLZ2-style fixtures."""
+```
+
+### `test_configurations/test_configurations_module.py`
+
+```python
+"""Tests for aid2e.utilities.configurations module."""
+```
+
+### `test_configurations/test_optimizer_registry.py`
+
+```python
+"""Tests for the canonical optimizer config registry."""
+```
+
+### `test_epic_utils/test_epic_design_config.py`
+
+```python
+"""Tests for epic design configuration utilities."""
+```
+
+### `test_epic_utils/test_epic_env_config.py`
+
+```python
+"""Test ePIC environment configuration."""
+```
+
+### `test_epic_utils/test_epic_stack_config.py`
+
+```python
+"""Test ePIC stack/workflow configuration."""
+``` 
+
+### `test_epic_utils/test_epic_stack.py`
+
+```python
+"""Tests for epic stack utilities."""
+```
+
+### `test_epic_utils/test_epic_utils_module.py`
+
+```python
+"""Tests for aid2e.utilities.epic_utils module."""
+```
+
+### `test_workflows/test_dag_executor.py`
+
+```python
+"""Unit tests for DAG Executor.
+
+Tests the DAGExecutor orchestration engine including:
+- Workflow execution with design points
+- Branch and stage execution
+- Context hierarchy (Branch → Stage → Job)
+- Evaluator selection and execution
+- XCom data passing
+- Topological sorting
+- Checkpoint logging
+
+Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
+"""
+```
+
+### `test_workflows/test_dag_types.py`
+
+```python
+"""Tests for DAG types and validation."""
+```
+
+### `test_workflows/test_execution_engine.py`
+
+```python
+"""Unit tests for ExecutionEngine module.
+
+Tests cover:
+- JobContext (XCom push/pull, artifacts, logs)
+- Template (template substitution)
+- BashExecutionEngine (command execution, templating)
+- PythonExecutionEngine (function execution, arguments)
+- ContainerExecutionEngine (docker command building)
+
+Project: AID2E v0.0.0
+"""
+```
+
+### `test_workflows/test_experimental_stack.py`
+
+```python
+"""Tests for experimental stacks and layers."""
+```
+
+### `test_workflows/test_rule_resolution.py`
+
+```python
+"""Unit tests for rule resolution and payload validation.
+
+Tests cover:
+- Rule template resolution with various template formats
+- Payload template substitution (strings, dicts, lists)
+- Conditional execution via payload validation
+- Logging and checkpointing
+- Error handling
+
+Project: AID2E v0.0.0
+"""
+```
+
+### `test_workflows/test_workflows_module.py`
+
+```python
+"""Tests for aid2e.utilities.workflows module."""
+```

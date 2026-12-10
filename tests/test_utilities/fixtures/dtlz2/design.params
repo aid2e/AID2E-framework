@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
+
 design_space:
   design_parameters:
     DTLZ2_variables:

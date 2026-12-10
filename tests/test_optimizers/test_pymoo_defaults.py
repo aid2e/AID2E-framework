@@ -1,4 +1,5 @@
-"""Regression tests for PyMOO default algorithm inference."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 

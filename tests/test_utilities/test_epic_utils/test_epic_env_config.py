@@ -1,4 +1,5 @@
-"""Test ePIC environment configuration."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import yaml
 
@@ -6,6 +7,7 @@ from aid2e.utilities.epic_utils.epic_env_config import (
     EpicEnvConfig,
     EpicEnvConfigLoader,
 )
+
 
 def _sample_epic_env_payload() -> dict:
     """Build ePIC environment configuration."""
@@ -16,6 +18,7 @@ def _sample_epic_env_payload() -> dict:
             "epic_config": "epic_full", 
         }
     }
+
 
 def test_epic_env_config_loader(tmp_path):
     """Validate EpicEnvConfigLoader."""

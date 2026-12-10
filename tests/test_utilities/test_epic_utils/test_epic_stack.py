@@ -1,14 +1,15 @@
-"""Tests for epic stack utilities."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import subprocess
 
 import pytest
 
 from aid2e.utilities.epic_utils.epic_stack import (
-    EpicGeoLayer,
-    EpicSimLayer,
-    EpicRecLayer,
     EpicAnaLayer,
+    EpicGeoLayer,
+    EpicRecLayer,
+    EpicSimLayer,
     EpicStack
 )
 

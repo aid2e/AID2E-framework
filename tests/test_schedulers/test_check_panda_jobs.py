@@ -1,4 +1,5 @@
-"""Tests for the read-only PanDA/iDDS workflow inspection helper."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 

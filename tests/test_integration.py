@@ -1,4 +1,5 @@
-"""Integration tests for aid2e package."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import pytest
 
@@ -10,7 +11,7 @@ def test_all_modules_importable():
     import aid2e.schedulers
     import aid2e.utilities.configurations
     import aid2e.utilities.epic_utils
-    
+
     assert aid2e.cli is not None
     assert aid2e.optimizers is not None
     assert aid2e.schedulers is not None
@@ -30,7 +31,7 @@ def test_utilities_nested_import():
     """Test nested utilities imports work correctly."""
     from aid2e.utilities.configurations import load_config
     from aid2e.utilities.epic_utils import epic_design_config
-    
+
     assert callable(load_config)
     assert epic_design_config is not None
 
@@ -39,7 +40,7 @@ def test_namespace_consistency():
     """Test that namespace imports are consistent."""
     import aid2e.cli as cli1
     from aid2e import cli as cli2
-    
+
     # Both should reference the same module
     assert cli1.__name__ == cli2.__name__
     assert cli1 is cli2

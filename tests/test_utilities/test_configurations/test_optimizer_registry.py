@@ -1,12 +1,13 @@
-"""Tests for the canonical optimizer config registry."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import sys
 from importlib import import_module
+import sys
 
-import pytest
 from pydantic import BaseModel
+import pytest
 
 from aid2e.utilities.configurations.optimization_registry import (
     get,

@@ -1,7 +1,9 @@
-"""Tests for experimental stacks and layers."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from dataclasses import dataclass, field
-from typing import Dict, Any, List 
+from typing import Any, Dict, List
+
 from aid2e.utilities.workflows import (
     AnaLayer,
     ExperimentStack,

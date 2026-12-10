@@ -1,22 +1,23 @@
-"""Tests for PanDAiDDS scheduler configuration."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
+from unittest.mock import patch
 import os
 import pytest
-from unittest.mock import patch
 
 from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
 
 
 class TestPanDAiDDSRunnerConfig:
     """Test suite for PanDAiDDS configuration model."""
-    
+
     def test_name_auto_generation_from_system_username(self):
         """Test that name is auto-generated from system username."""
         with patch("getpass.getuser", return_value="testuser"):
             with patch.dict(os.environ, {"PANDA_USERNAME": "", "PANDA_SOURCE_DIR": ""}):
                 config = PanDAiDDSRunnerConfig()
                 assert config.name == "user.testuser.aid2e_job"
-    
+
     def test_name_auto_generation_from_env_variable(self):
         """Test that PANDA_USERNAME env variable overrides system username."""
         with patch.dict(os.environ, {"PANDA_USERNAME": "envuser"}):
@@ -27,36 +28,36 @@ class TestPanDAiDDSRunnerConfig:
         """Test that valid names starting with 'user.' are accepted."""
         config = PanDAiDDSRunnerConfig(name="user.myname.experiment")
         assert config.name == "user.myname.experiment"
-    
+
     def test_name_validation_invalid_prefix(self):
         """Test that names not starting with 'user.' are rejected."""
         with pytest.raises(ValueError, match="must start with 'user\\."):
             PanDAiDDSRunnerConfig(name="invalid.name")
-    
+
     def test_name_validation_empty_string(self):
         """Test that empty string triggers auto-generation."""
         config = PanDAiDDSRunnerConfig(name="")
         assert config.name.startswith("user.")
         assert ".aid2e_job" in config.name
-    
+
     def test_name_with_multiple_dots(self):
         """Test that names with multiple dots are accepted if prefix is valid."""
         config = PanDAiDDSRunnerConfig(name="user.john.doe.experiment.test")
         assert config.name == "user.john.doe.experiment.test"
-    
+
     def test_env_variable_takes_precedence_over_system(self):
         """Test that PANDA_USERNAME takes precedence over getpass.getuser()."""
         with patch("getpass.getuser", return_value="systemuser"):
             with patch.dict(os.environ, {"PANDA_USERNAME": "envuser"}):
                 config = PanDAiDDSRunnerConfig()
                 assert config.name == "user.envuser.aid2e_job"
-    
+
     def test_explicit_name_overrides_auto_generation(self):
         """Test that explicitly provided name overrides auto-generation."""
         with patch.dict(os.environ, {"PANDA_USERNAME": "envuser"}):
             config = PanDAiDDSRunnerConfig(name="user.explicit.name")
             assert config.name == "user.explicit.name"
-    
+
     def test_other_fields_defaults(self):
         """Test that other fields have expected defaults."""
         with patch.dict(os.environ, {"PANDA_USERNAME": "", "PANDA_SOURCE_DIR": ""}):
@@ -87,7 +88,7 @@ class TestPanDAiDDSRunnerConfig:
             == "source setup_aid2e.sh; source setup_panda.sh; "
             "curl -fsS https://example.test/setup.sh -o /tmp/setup.sh;"
         )
-    
+
     def test_source_dir_auto_set_to_project_root(self):
         """Test that source_dir defaults to the project root."""
         with patch.dict(os.environ, {"PANDA_USERNAME": "", "PANDA_SOURCE_DIR": ""}):
@@ -97,18 +98,18 @@ class TestPanDAiDDSRunnerConfig:
         )
         expected = os.path.join(repo_root, "src")
         assert config.source_dir == expected
-    
+
     def test_source_dir_from_env_variable(self):
         """Test that PANDA_SOURCE_DIR env variable overrides auto-setting."""
         with patch.dict(os.environ, {"PANDA_SOURCE_DIR": "/custom/source/dir"}):
             config = PanDAiDDSRunnerConfig()
             assert config.source_dir == "/custom/source/dir"
-    
+
     def test_source_dir_explicit_override(self):
         """Test that explicit source_dir overrides auto-setting."""
         config = PanDAiDDSRunnerConfig(source_dir="/explicit/path")
         assert config.source_dir == "/explicit/path"
-    
+
     def test_full_config_with_custom_name(self):
         """Test creating a full configuration with custom name."""
         config = PanDAiDDSRunnerConfig(

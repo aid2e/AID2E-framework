@@ -1,4 +1,5 @@
-"""Tests for aid2e.utilities.configurations module."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import pytest
 

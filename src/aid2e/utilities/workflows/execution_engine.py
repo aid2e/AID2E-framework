@@ -26,10 +26,8 @@ from aid2e.utilities.configurations.stack_registry import StackRegistry
 from .experimental_stack import ExperimentStack
 
 
-# FIXME why is this one named *Shared*? Branch and stage
-# contexts are also shared across jobs
 @dataclass
-class WorkflowSharedContext:
+class WorkflowContext:
     """Context shared across all jobs of one workflow execution.
 
     Attributes:
@@ -110,7 +108,7 @@ class JobContext:
     output_dir: Optional[str] = None
     stage_context: Optional[StageContext] = None
     problem_config: Optional[ProblemConfiguration] = None
-    workflow_context: Optional[WorkflowSharedContext] = None
+    workflow_context: Optional[WorkflowContext] = None
     job_index: Optional[int] = 0
 
     def xcom_key(self, key: str, task_id: str) -> str:

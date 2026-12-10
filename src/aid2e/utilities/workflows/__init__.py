@@ -39,7 +39,7 @@ from .execution_engine import (
     StackExecutionEngine,
     StageContext,
     Template,
-    WorkflowSharedContext,
+    WorkflowContext,
 )
 from .experimental_stack import (
     AnaLayer,
@@ -76,7 +76,7 @@ __all__ = [
     "StackExecutionEngine",
     "StageContext",
     "Template",
-    "WorkflowSharedContext",
+    "WorkflowContext",
 
     # execution_utils
     "build_objective_call",

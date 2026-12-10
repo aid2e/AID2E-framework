@@ -39,7 +39,7 @@ from .execution_engine import (
     PythonExecutionEngine,
     StageContext,
     StackExecutionEngine,
-    WorkflowSharedContext,
+    WorkflowContext,
 )
 from .execution_logger import ExecutionLogger
 from .execution_utils import build_objective_call, InvalidDesignError
@@ -228,7 +228,7 @@ class DAGExecutor:
             context={"design_point": design_point},
         )
 
-        self.workflow_context = WorkflowSharedContext(
+        self.workflow_context = WorkflowContext(
             workflow_id=self.workflow.name,
             parameters=dict(self.trial_metadata),
         )

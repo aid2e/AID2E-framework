@@ -36,7 +36,7 @@ from aid2e.utilities.workflows import (
     JobContext,
     modify_xml_files,
     Template,
-    WorkflowSharedContext,
+    WorkflowContext,
 )
 
 # constants
@@ -289,7 +289,7 @@ def example_make_configs_and_context():
         logs = [f"{CONST['test_dir']}/make_test_driver.log"],
         execution_dir =  f"{CONST['test_dir']}",
         problem_config = problem,
-        workflow_context = WorkflowSharedContext("workflow"),
+        workflow_context = WorkflowContext("workflow"),
     )
 
     print(f"  -- Created JobContext:\n    context = {context}")

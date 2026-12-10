@@ -95,7 +95,7 @@ def test_epic_rec_layer():
 def test_epic_stack(tmp_path, monkeypatch):
     """Validate EpicStack functionality"""
     from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
-    from aid2e.utilities.workflows.execution_engine import JobContext, WorkflowSharedContext
+    from aid2e.utilities.workflows.execution_engine import JobContext, WorkflowContext
 
     payload = _make_epic_stack_payload()
     epstack = EpicStack()
@@ -125,7 +125,7 @@ def test_epic_stack(tmp_path, monkeypatch):
     assert reccomm == "eicrecon -Pnthreads=8 -Pjana:global_loglevel=debug -Ppodio:output_file=rec_output.edm4eic.root sim_output.edm4hep.root"
 
     monkeypatch.setenv("EPIC_CONFIG", "test")
-    workflow = WorkflowSharedContext("test", parameters={"prepared_geometry_dir": str(tmp_path)})
+    workflow = WorkflowContext("test", parameters={"prepared_geometry_dir": str(tmp_path)})
     for layer in ("geo", "rec"):
         context = JobContext(task_id=layer, job_id=layer, stage_id="test", workflow_id="test", workflow_context=workflow)
         config = StackLayerConfig(layer=layer, inputs=["input"], outputs=["output"])

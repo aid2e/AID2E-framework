@@ -20,7 +20,7 @@ from aid2e.utilities.workflows.execution_engine import (
     StackExecutionEngine,
     StageContext,
     Template,
-    WorkflowSharedContext,
+    WorkflowContext,
 )
 
 
@@ -117,7 +117,7 @@ class TestTemplateSubstitutions:
         artifacts = {
             'objective': '/output/here/objective.json',
         }
-        workflow_context = WorkflowSharedContext(
+        workflow_context = WorkflowContext(
             workflow_id='workflow',
             parameters = {'prepared_geometry_dir': '/geo/here'},
         )

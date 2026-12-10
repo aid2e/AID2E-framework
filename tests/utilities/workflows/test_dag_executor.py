@@ -24,7 +24,7 @@ from aid2e.utilities.workflows import (
 )
 from aid2e.utilities.configurations import SchedulerConfiguration
 from aid2e.utilities.runtime_builders import build_workflow_executor_from_config
-from aid2e.utilities.workflows.execution_engine import WorkflowSharedContext
+from aid2e.utilities.workflows.execution_engine import WorkflowContext
 from aid2e.utilities.workflows.execution_utils import InvalidDesignError
 from tests.schedulers.test_pandaidds_runner import install_fake_idds
 
@@ -194,7 +194,7 @@ class TestStageExecution:
         # Test job expansion
         if factory_type == "payloads":
             stage.job_factory = JobFactory(type="payloads", params={"from": "example:payloads"})
-            executor.workflow_context = WorkflowSharedContext(workflow.name)
+            executor.workflow_context = WorkflowContext(workflow.name)
             monkeypatch.setattr(executor, "_resolve_callable", lambda _: lambda **kwargs: [{"job_name": "bic_sim_0"}, {}, {"job_name": "drich_sim_0"}])
         if factory_scope == "job":
             stage.jobs[0].job_factory = stage.job_factory

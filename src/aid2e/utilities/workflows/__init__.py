@@ -3,16 +3,6 @@
 
 from aid2e import __MAIN_VERSION__
 
-from aid2e.utilities.configurations.workflow_config import (
-    ArtifactSpec,
-    BranchDefinition,
-    JobDefinition,
-    JobFactory,
-    ParallelismPolicy,
-    StageDefinition,
-    WorkflowsConfiguration,
-    WorkflowDefinition,
-)
 from .dag_executor import (
     create_executor_from_config,
     DAGExecutor,
@@ -88,22 +78,4 @@ __all__ = [
 
     # geometry_utils
     "modify_xml_files",
-
-    # workflow_config (re-exported for backward compatibility)
-    # FIXME we have nothing to be backwards compatible with
-    "ArtifactSpec",
-    "BranchDefinition",
-    "JobDefinition",
-    "JobFactory",
-    "ParallelismPolicy",
-    "StageDefinition",
-    "WorkflowsConfiguration",
-    "WorkflowDefinition",
 ]
-
-# Backward compatibility aliases
-# FIXME we have nothing to be backwards compatible with
-BaseEvaluator = BaseExecutionEngine
-BashEvaluator = BashExecutionEngine
-PythonEvaluator = PythonExecutionEngine
-ContainerEvaluator = ContainerExecutionEngine

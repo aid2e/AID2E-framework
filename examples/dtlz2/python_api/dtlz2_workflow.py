@@ -4,7 +4,7 @@ Demonstrates how to use the DAG Executor to orchestrate workflows with:
 1. Simple sequential workflow
 2. Parallel job execution with job_factory
 3. Multi-stage workflow with dependencies
-4. Container-based evaluators
+4. Container-based execution engines
 5. Complete optimizer integration example
 
 Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
@@ -206,12 +206,12 @@ def example_3_multi_stage_workflow():
 
 
 def example_4_container_evaluators():
-    """Example 4: Using ContainerEvaluator for Docker-based jobs."""
+    """Example 4: Using ContainerExecutionEngine for Docker-based jobs."""
     print("\n" + "="*80)
-    print("Example 4: Container-Based Workflow (ContainerEvaluator)")
+    print("Example 4: Container-Based Workflow (ContainerExecutionEngine)")
     print("="*80)
     
-    # Job using ContainerEvaluator
+    # Job using ContainerExecutionEngine
     container_job = JobDefinition(
         name="docker_simulation",
         command="python /app/simulate.py",  # Command inside container

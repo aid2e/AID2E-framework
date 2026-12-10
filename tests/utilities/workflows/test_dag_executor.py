@@ -13,16 +13,18 @@ from aid2e.schedulers.PanDAiDDS import runner as panda_runner
 from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
 from aid2e.utilities.workflows import (
     DAGExecutor,
-    BashEvaluator,
-    BranchDefinition,
+    BashExecutionEngine,
     JobContext,
+)
+from aid2e.utilities.configurations import (
+    BranchDefinition,
     JobDefinition,
     JobFactory,
     ParallelismPolicy,
+    SchedulerConfiguration,
     StageDefinition,
     WorkflowDefinition,
 )
-from aid2e.utilities.configurations import SchedulerConfiguration
 from aid2e.utilities.runtime_builders import build_workflow_executor_from_config
 from aid2e.utilities.workflows.execution_engine import WorkflowContext
 from aid2e.utilities.workflows.execution_utils import InvalidDesignError
@@ -312,11 +314,11 @@ class TestStageExecution:
         assert resolved["branch_default"]["config"].n_jobs == 3
 
 
-class TestEvaluatorSelection:
+class TestExecutionEngineSelection:
     """Test evaluator selection logic."""
 
     def test_bash_evaluator_selection(self, tmp_path):
-        """Test that BashEvaluator is selected for bash jobs."""
+        """Test that BashExecutionEngine is selected for bash jobs."""
         job = JobDefinition(
             name="bash_job",
             command="echo 'test'",
@@ -330,13 +332,13 @@ class TestEvaluatorSelection:
 
         evaluator = executor._create_evaluator(job, "test_job_id")
 
-        assert isinstance(evaluator, BashEvaluator)
+        assert isinstance(evaluator, BashExecutionEngine)
         assert evaluator.engine_id == "test_job_id"
         assert evaluator.bash_command == "echo 'test'"
 
     def test_container_evaluator_selection(self, tmp_path):
-        """Test that ContainerEvaluator is selected for container jobs."""
-        from aid2e.utilities.workflows import ContainerEvaluator
+        """Test that ContainerExecutionEngine is selected for container jobs."""
+        from aid2e.utilities.workflows import ContainerExecutionEngine
 
         job = JobDefinition(
             name="container_job",
@@ -356,12 +358,12 @@ class TestEvaluatorSelection:
 
         evaluator = executor._create_evaluator(job, "container_job_id")
 
-        assert isinstance(evaluator, ContainerEvaluator)
+        assert isinstance(evaluator, ContainerExecutionEngine)
         assert evaluator.image == "python:3.9"
         assert evaluator.environment == {"ENV_VAR": "value"}
 
     def test_default_to_bash_evaluator(self, tmp_path):
-        """Test that jobs default to BashEvaluator if type not specified."""
+        """Test that jobs default to BashExecutionEngine if type not specified."""
         job = JobDefinition(
             name="default_job",
             command="ls -la",
@@ -375,7 +377,7 @@ class TestEvaluatorSelection:
 
         evaluator = executor._create_evaluator(job, "default_job_id")
 
-        assert isinstance(evaluator, BashEvaluator)
+        assert isinstance(evaluator, BashExecutionEngine)
 
 
 class TestContextHierarchy:

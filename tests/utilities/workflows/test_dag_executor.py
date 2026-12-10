@@ -26,7 +26,7 @@ from aid2e.utilities.configurations import SchedulerConfiguration
 from aid2e.utilities.runtime_builders import build_workflow_executor_from_config
 from aid2e.utilities.workflows.execution_engine import WorkflowSharedContext
 from aid2e.utilities.workflows.execution_utils import InvalidDesignError
-from tests.test_schedulers.test_pandaidds_runner import install_fake_idds
+from tests.schedulers.test_pandaidds_runner import install_fake_idds
 
 
 def panda_dag_test_evaluator(context=None, **kwargs):

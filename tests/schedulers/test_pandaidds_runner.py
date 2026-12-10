@@ -251,7 +251,7 @@ def test_run_stage_preserves_job_id_and_returns_idds_outputs(monkeypatch, tmp_pa
     assert context.pushed["results_details"] == {"attempt": 1}
     assert state["work_kwargs"]["func"] is _remote_python_callable_entrypoint
     assert state["work_params"]["callable_ref"] == (
-        "tests.test_schedulers.test_pandaidds_runner:panda_test_evaluator"
+        "tests.schedulers.test_pandaidds_runner:panda_test_evaluator"
     )
     assert state["work_params"]["op_kwargs"] == {"x": [0.5, 0.5, 0.5]}
     assert state["work_params"]["with_context"] is True
@@ -383,7 +383,7 @@ def test_cancel_job_finds_preserved_job_id(tmp_path):
 
 def test_remote_python_callable_entrypoint_runs_only_configured_callable():
     result = _remote_python_callable_entrypoint(
-        "tests.test_schedulers.test_pandaidds_runner:panda_adapter_test_evaluator",
+        "tests.schedulers.test_pandaidds_runner:panda_adapter_test_evaluator",
         {
             "task_id": "evaluate:dtlz2",
             "job_id": "dtlz2",
@@ -406,7 +406,7 @@ def test_remote_python_callable_entrypoint_runs_only_configured_callable():
 
 def test_remote_python_callable_entrypoint_accepts_idds_injected_kwargs():
     result = _remote_python_callable_entrypoint(
-        "tests.test_schedulers.test_pandaidds_runner:panda_adapter_test_evaluator",
+        "tests.schedulers.test_pandaidds_runner:panda_adapter_test_evaluator",
         {
             "task_id": "dtlz2",
             "job_id": "dtlz2",
@@ -440,7 +440,7 @@ def test_all2one_input_dataset_adapter_expands_and_restores_yaml_list():
     }
 
     result = _remote_python_callable_entrypoint(
-        "tests.test_schedulers.test_pandaidds_runner:panda_adapter_test_evaluator",
+        "tests.schedulers.test_pandaidds_runner:panda_adapter_test_evaluator",
         {
             "task_id": "dtlz2",
             "job_id": "dtlz2",
@@ -459,7 +459,7 @@ def test_all2one_input_dataset_adapter_expands_and_restores_yaml_list():
 
 def test_remote_python_callable_entrypoint_omits_unsupplied_context():
     result = _remote_python_callable_entrypoint(
-        "tests.test_schedulers.test_pandaidds_runner:panda_no_context_evaluator",
+        "tests.schedulers.test_pandaidds_runner:panda_no_context_evaluator",
         {
             "task_id": "trial",
             "job_id": "trial",
@@ -1034,14 +1034,14 @@ workflows:
                   command: ""
                   payload:
                     evaluator_type: "python"
-                    python_callable: "tests.test_schedulers.test_pandaidds_runner:panda_prepare_evaluator"
+                    python_callable: "tests.schedulers.test_pandaidds_runner:panda_prepare_evaluator"
                     output_file: "my_test.txt"
                     output_dataset: "user.test.trial.sim.a"
                 - name: "sim_b"
                   command: ""
                   payload:
                     evaluator_type: "python"
-                    python_callable: "tests.test_schedulers.test_pandaidds_runner:panda_prepare_evaluator"
+                    python_callable: "tests.schedulers.test_pandaidds_runner:panda_prepare_evaluator"
                     output_file: "my_test.txt"
                     output_dataset: "user.test.trial.sim.b"
             - name: "ana"
@@ -1050,7 +1050,7 @@ workflows:
                   command: ""
                   payload:
                     evaluator_type: "python"
-                    python_callable: "tests.test_schedulers.test_pandaidds_runner:panda_test_evaluator"
+                    python_callable: "tests.schedulers.test_pandaidds_runner:panda_test_evaluator"
                     depends_on: "simreco"
                     dep_type: "datasets"
                     dep_map: "all2one"
@@ -1068,7 +1068,7 @@ workflows:
                   command: ""
                   payload:
                     evaluator_type: "python"
-                    python_callable: "tests.test_schedulers.test_pandaidds_runner:panda_local_final_from_ana"
+                    python_callable: "tests.schedulers.test_pandaidds_runner:panda_local_final_from_ana"
                     depends_on: "ana"
                     dep_type: "results"
                     dep_map: "one2one"

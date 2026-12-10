@@ -867,19 +867,3 @@ class StackExecutionEngine(BaseExecutionEngine):
             else:
                 resolved_outputs.append(str(path))
         layer.outputs = resolved_outputs
-
-
-# FIXME why is this needed? The only things only left out
-# are the workflow and branch contexts? Why are they not
-# part of the intended API?
-__all__ = [
-    'BaseExecutionEngine',
-    'BashExecutionEngine',
-    'BranchContext',
-    'ContainerExecutionEngine',
-    'JobContext',
-    'PythonExecutionEngine',
-    'StackExecutionEngine'
-    'StageContext',
-    'Template',
-]

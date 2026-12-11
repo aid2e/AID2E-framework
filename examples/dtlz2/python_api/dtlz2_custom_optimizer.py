@@ -62,7 +62,7 @@ def create_single_branch_workflow(
         name="compute_objectives",
         command="python",  # Not used for PythonExecutionEngine
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_both_objectives_wrapper,
             "op_args": (),
             "op_kwargs": {},
@@ -121,7 +121,7 @@ def create_separate_branches_workflow(
         name="compute_f1",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_f1_wrapper,
             "op_args": (),
             "op_kwargs": {},
@@ -136,7 +136,7 @@ def create_separate_branches_workflow(
         name="compute_f2",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_f2_wrapper,
             "op_args": (),
             "op_kwargs": {},

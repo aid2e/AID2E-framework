@@ -90,7 +90,7 @@ def create_b0_workflow() -> WorkflowDefinition:
         name="compute_b0_objectives",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_b0_wrapper,
             "op_args": (),
             "op_kwargs": {},

@@ -175,7 +175,7 @@ def example_workflow_with_containers():
                                 name='dtlz2_container',
                                 command=command,
                                 payload={
-                                    'evaluator_type': 'container',
+                                    'engine_type': 'container',
                                     'image': 'python:3.11-slim',
                                     'container_command': ['/bin/sh', '-c', quote(command)],
                                     'volumes': {

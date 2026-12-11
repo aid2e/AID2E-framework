@@ -138,7 +138,7 @@ workflows:
                 - name: "geo_job"
 
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                     stack_type: "epic"
                     job_id: "geo"
 

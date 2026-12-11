@@ -9,7 +9,7 @@ import tempfile
 
 import pytest
 
-from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
+from aid2e.utilities.configurations.stack_config import StackLayerConfig
 from aid2e.utilities.workflows.execution_engine import (
     BaseExecutionEngine,
     BashExecutionEngine,

@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, fields, replace
 from typing import Any, Dict, List, Optional
 import pathlib
 
-from aid2e.utilities.configurations.experimental_stack_config import (
+from aid2e.utilities.configurations.stack_config import (
     StackLayerConfig
 )
 

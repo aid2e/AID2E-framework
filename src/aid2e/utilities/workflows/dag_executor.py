@@ -12,10 +12,10 @@ import re
 import sys
 import subprocess
 
-from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
 from aid2e.utilities.configurations.problem_config import (
     ProblemConfiguration,
 )
+from aid2e.utilities.configurations.stack_config import StackLayerConfig
 from aid2e.utilities.configurations.stack_registry import StackRegistry
 from aid2e.utilities.configurations.workflow_config import (
     BranchDefinition,

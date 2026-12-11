@@ -16,11 +16,11 @@ import sys
 import subprocess
 import warnings
 
-from aid2e.utilities.configurations.experimental_stack_config import (
-    StackLayerConfig,
-)
 from aid2e.utilities.configurations.problem_config import (
     ProblemConfiguration,
+)
+from aid2e.utilities.configurations.stack_config import (
+    StackLayerConfig,
 )
 from aid2e.utilities.configurations.stack_registry import StackRegistry
 from .experimental_stack import ExperimentStack

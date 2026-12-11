@@ -94,7 +94,7 @@ def test_epic_rec_layer():
 
 def test_epic_stack(tmp_path, monkeypatch):
     """Validate EpicStack functionality"""
-    from aid2e.utilities.configurations.experimental_stack_config import StackLayerConfig
+    from aid2e.utilities.configurations.stack_config import StackLayerConfig
     from aid2e.utilities.workflows.execution_engine import JobContext, WorkflowContext
 
     payload = _make_epic_stack_payload()

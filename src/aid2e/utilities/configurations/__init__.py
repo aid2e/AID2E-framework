@@ -23,14 +23,6 @@ from .env_config import (
     EnvironmentConfig,
     EnvironmentConfigLoader,
 )
-from .experimental_stack_config import (
-    StackBranchDefinition,
-    StackJobDefinition,
-    StackLayerConfig,
-    StackStageDefinition,
-    StackWorkflowDefinition,
-    StackWorkflowsConfiguration,
-)
 from .full_config import FullConfig, load_config
 from .loaders import (
     load_optimizer_config,
@@ -60,6 +52,14 @@ from .scheduler_config import (
     SchedulerConfiguration,
 )
 from .scheduler_registry import get, list_registered, register
+from .stack_config import (
+    StackBranchDefinition,
+    StackJobDefinition,
+    StackLayerConfig,
+    StackStageDefinition,
+    StackWorkflowDefinition,
+    StackWorkflowsConfiguration,
+)
 from .stack_registry import StackRegistry
 from .workflow_config import (
     ArtifactSpec,
@@ -94,14 +94,6 @@ __all__ = [
     "EnvironmentConfig",
     "EnvironmentConfigLoader",
 
-    # experimental_stack_config
-    "StackBranchDefinition",
-    "StackJobDefinition",
-    "StackLayerConfig",
-    "StackStageDefinition",
-    "StackWorkflowDefinition",
-    "StackWorkflowsConfiguration",
-
     # full_config
     "FullConfig",
     "load_config",
@@ -129,6 +121,14 @@ __all__ = [
     # problem_config
     "ProblemConfiguration",
     "ProblemConfigLoader",
+
+    # stack_config
+    "StackBranchDefinition",
+    "StackJobDefinition",
+    "StackLayerConfig",
+    "StackStageDefinition",
+    "StackWorkflowDefinition",
+    "StackWorkflowsConfiguration",
 
     # scheduler_cascade
     "create_scheduler_context",

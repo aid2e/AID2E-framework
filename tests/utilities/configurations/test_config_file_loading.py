@@ -98,7 +98,7 @@ def test_scheduler_config_loader_loads_scheduler_sections(tmp_path):
             assert config.parse_runner_params() is not None
 
 def test_problem_config_loader_stack_registry(tmp_path):
-    """Load problem config with stack_configurations and registry deserialization."""
+    """Load problem config with stack configurations and registry deserialization."""
     fixture_dir = _fixture_dir()
     design_dst = tmp_path / "design.params"
     design_dst.write_text((fixture_dir / "design.params").read_text())

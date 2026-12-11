@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from pydantic import Field, model_validator
 
-from aid2e.utilities.configurations.experimental_stack_config import (
+from aid2e.utilities.configurations.stack_config import (
     StackBranchDefinition,
     StackJobDefinition,
     StackLayerConfig,

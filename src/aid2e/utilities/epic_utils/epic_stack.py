@@ -7,9 +7,7 @@ import os
 import pathlib
 import shutil
 
-from aid2e.utilities.configurations.experimental_stack_config import (
-    StackLayerConfig
-)
+from aid2e.utilities.configurations.stack_config import StackLayerConfig
 from aid2e.utilities.configurations.stack_registry import StackRegistry
 from aid2e.utilities.epic_utils.epic_design_config import EpicDesignConfig, EpicDesignConfigLoader
 from aid2e.utilities.epic_utils.epic_env_config import EpicEnvConfig, EpicEnvConfigLoader

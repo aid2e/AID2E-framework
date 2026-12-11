@@ -9,18 +9,18 @@ import sys
 from pydantic import BaseModel
 import pytest
 
-from aid2e.utilities.configurations.optimization_registry import (
+from aid2e.utilities.configurations.optimizer_config import OptimizerConfiguration
+from aid2e.utilities.configurations.optimizer_registry import (
     get,
     list_registered,
     register,
 )
-from aid2e.utilities.configurations.optimizer_config import OptimizerConfiguration
 
 
 @pytest.fixture
 def clean_optimizer_registry(monkeypatch):
     """Reset registry state so lazy loading behavior is exercised explicitly."""
-    registry_module = import_module("aid2e.utilities.configurations.optimization_registry")
+    registry_module = import_module("aid2e.utilities.configurations.optimizer_registry")
     monkeypatch.setattr(registry_module, "_algorithm_configs", {})
 
     for module_name in [

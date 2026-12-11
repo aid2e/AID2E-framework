@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .optimization_registry import get
+from .optimizer_registry import get
 
 
 class OptimizerConfiguration(BaseModel):

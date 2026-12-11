@@ -4,7 +4,7 @@
 from pydantic import BaseModel, Field
 from typing import Literal, Optional
 
-from aid2e.utilities.configurations.optimization_registry import register
+from aid2e.utilities.configurations.optimizer_registry import register
 
 PyMOOAlgorithm = Literal["ga", "nsga2", "nsga3", "moead"]
 

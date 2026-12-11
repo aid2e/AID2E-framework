@@ -51,6 +51,7 @@ from .scheduler_config import (
     SchedulerConfigLoader,
     SchedulerConfiguration,
 )
+# FIXME why is this exported but not the optimizer registry?
 from .scheduler_registry import get, list_registered, register
 from .stack_config import (
     StackBranchDefinition,

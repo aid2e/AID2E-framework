@@ -6,11 +6,11 @@ import types
 
 import pytest
 
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
-from aid2e.schedulers.PanDAiDDS.multistage_graph import PanDAMultiStageGraphBuilder
-from aid2e.schedulers.PanDAiDDS.multistage import PanDAMultiStageJob, PanDAMultiStageSpec
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds.multistage_graph import PanDAMultiStageGraphBuilder
+from aid2e.schedulers.panda_idds.multistage import PanDAMultiStageJob, PanDAMultiStageSpec
 from aid2e.utilities.runtime_builders import run_trial_workflow
-from aid2e.schedulers.PanDAiDDS.runner import (
+from aid2e.schedulers.panda_idds.runner import (
     PanDAiDDSScheduler,
     _normalize_all2one_input_datasets,
     _remote_python_callable_entrypoint,

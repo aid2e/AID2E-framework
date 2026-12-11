@@ -50,7 +50,7 @@ from aid2e.utilities.configurations.objectives import (
 )
 from aid2e.optimizers.base import SearchSpace
 from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 
 
 # =============================================================================

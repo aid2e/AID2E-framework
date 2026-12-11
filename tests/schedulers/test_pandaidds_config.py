@@ -5,7 +5,7 @@ from unittest.mock import patch
 import os
 import pytest
 
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 
 
 class TestPanDAiDDSRunnerConfig:

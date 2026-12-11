@@ -113,7 +113,7 @@ def build_scheduler_runtime_config(
 
         cfg = SlurmRunnerConfig(**params)
     elif runner_type == "PanDAiDDSRunner":
-        from aid2e.schedulers.PanDAiDDS import PanDAiDDSRunnerConfig
+        from aid2e.schedulers.panda_idds import PanDAiDDSRunnerConfig
 
         cfg = PanDAiDDSRunnerConfig(**params)
     else:
@@ -145,7 +145,7 @@ def build_scheduler_from_config(scheduler_cfg: Optional[SchedulerConfiguration])
 
         return SlurmScheduler(config=cfg_obj)
     if runner_type == "PanDAiDDSRunner":
-        from aid2e.schedulers.PanDAiDDS import PanDAiDDSScheduler
+        from aid2e.schedulers.panda_idds import PanDAiDDSScheduler
 
         return PanDAiDDSScheduler(config=cfg_obj)
 

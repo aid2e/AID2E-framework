@@ -19,7 +19,7 @@ import time as _time
 import uuid
 
 from aid2e.schedulers.base import BaseScheduler, JobStatus, StageExecutionResult
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 from aid2e.utilities.workflows.execution_engine import JobContext
 
 
@@ -970,7 +970,7 @@ class PanDAiDDSScheduler(BaseScheduler):
         working_dir: Optional[str],
         poll_interval: float,
     ) -> Dict[str, Any]:
-        from aid2e.schedulers.PanDAiDDS.multistage import PanDAMultiStageJob
+        from aid2e.schedulers.panda_idds.multistage import PanDAMultiStageJob
 
         job = PanDAMultiStageJob(
             scheduler=self,
@@ -988,7 +988,7 @@ class PanDAiDDSScheduler(BaseScheduler):
         working_dir: Optional[str],
         poll_interval: float,
     ) -> Dict[str, Any]:
-        from aid2e.schedulers.PanDAiDDS.multistage_graph import PanDAMultiStageGraphBuilder
+        from aid2e.schedulers.panda_idds.multistage_graph import PanDAMultiStageGraphBuilder
 
         graph_job = PanDAMultiStageGraphBuilder().build_scheduler_job(job_definition)
         return self._run_multistage_job(stage_name, graph_job, working_dir, poll_interval)

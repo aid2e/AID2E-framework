@@ -9,8 +9,8 @@ import tempfile
 
 import pytest
 
-from aid2e.schedulers.PanDAiDDS import runner as panda_runner
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds import runner as panda_runner
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 from aid2e.utilities.workflows import (
     DAGExecutor,
     BashExecutionEngine,

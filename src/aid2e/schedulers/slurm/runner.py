@@ -15,7 +15,7 @@ import sys
 import time
 import uuid
 
-from aid2e.schedulers.Slurm.config import SlurmRunnerConfig
+from aid2e.schedulers.slurm.config import SlurmRunnerConfig
 from aid2e.schedulers.base import BaseScheduler, JobStatus, StageExecutionResult, StageStatus
 
 TERMINAL_STATUSES = {"completed", "failed", "cancelled"}

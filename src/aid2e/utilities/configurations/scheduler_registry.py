@@ -14,7 +14,7 @@ _runner_config_loaders: Dict[str, Callable[[], Type[BaseModel]]] = {
         "aid2e.schedulers.PanDAiDDS", fromlist=["PanDAiDDSRunnerConfig"]
     ).PanDAiDDSRunnerConfig,
     "SlurmRunner": lambda: __import__(
-        "aid2e.schedulers.Slurm", fromlist=["SlurmRunnerConfig"]
+        "aid2e.schedulers.slurm", fromlist=["SlurmRunnerConfig"]
     ).SlurmRunnerConfig,
 }
 

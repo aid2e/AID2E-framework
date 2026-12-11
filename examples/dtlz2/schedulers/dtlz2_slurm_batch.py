@@ -19,7 +19,7 @@ for candidate in (str(REPO_ROOT), str(SRC_ROOT)):
         sys.path.insert(0, candidate)
 
 from aid2e.optimizers.base import Trial
-from aid2e.schedulers.Slurm import SlurmRunnerConfig, SlurmScheduler
+from aid2e.schedulers.slurm import SlurmRunnerConfig, SlurmScheduler
 
 
 DEFAULT_SETUP_COMMANDS = [

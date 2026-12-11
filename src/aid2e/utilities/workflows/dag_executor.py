@@ -189,7 +189,7 @@ class DAGExecutor:
                 from aid2e.schedulers.PanDAiDDS.runner import PanDAiDDSScheduler
                 return PanDAiDDSScheduler(config=config)
             elif runner_type == "SlurmRunner":
-                from aid2e.schedulers.Slurm.runner import SlurmScheduler
+                from aid2e.schedulers.slurm.runner import SlurmScheduler
                 return SlurmScheduler(config=config)
             else:
                 raise ValueError(f"Unknown scheduler runner_type: {runner_type}")

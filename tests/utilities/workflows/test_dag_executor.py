@@ -35,15 +35,6 @@ def panda_dag_test_evaluator(context=None, **kwargs):
     return {"unused": True}
 
 
-def panda_dag_prepare_evaluator(context=None, **kwargs):
-    return {"prepared": 5}
-
-
-def panda_dag_evaluate_from_parent(context=None, **kwargs):
-    parent = kwargs["parent_results"]
-    return {"f1": parent["prepared"] + 0.1, "f2": parent["prepared"] + 0.2}
-
-
 class TestDAGExecutorBasics:
     """Test DAG Executor initialization and basic operations."""
 
@@ -108,7 +99,7 @@ class TestBranchExecution:
         job = JobDefinition(
             name="test_job",
             command="echo 'Hello from job'",
-            payload={"evaluator_type": "bash"},
+            payload={"engine_type": "bash"},
         )
 
         stage = StageDefinition(
@@ -155,7 +146,7 @@ class TestStageExecution:
         job = JobDefinition(
             name="failing_job",
             command=f"exit {exit_code}",
-            payload={"evaluator_type": "bash", "invalid_design_exit_codes": [9]},
+            payload={"engine_type": "bash", "invalid_design_exit_codes": [9]},
         )
 
         stage = StageDefinition(
@@ -179,7 +170,7 @@ class TestStageExecution:
         job = JobDefinition(
             name="parallel_job",
             command="echo 'Job execution'",
-            payload={"evaluator_type": "bash"},
+            payload={"engine_type": "bash"},
         )
 
         stage = StageDefinition(
@@ -269,7 +260,7 @@ class TestStageExecution:
                 JobDefinition(
                     name="job",
                     command="echo test",
-                    payload={"evaluator_type": "bash"},
+                    payload={"engine_type": "bash"},
                 )
             ],
         )
@@ -279,7 +270,7 @@ class TestStageExecution:
                 JobDefinition(
                     name="job",
                     command="echo test",
-                    payload={"evaluator_type": "bash"},
+                    payload={"engine_type": "bash"},
                 )
             ],
         )
@@ -315,14 +306,14 @@ class TestStageExecution:
 
 
 class TestExecutionEngineSelection:
-    """Test evaluator selection logic."""
+    """Test execution engine selection logic."""
 
-    def test_bash_evaluator_selection(self, tmp_path):
+    def test_bash_engine_selection(self, tmp_path):
         """Test that BashExecutionEngine is selected for bash jobs."""
         job = JobDefinition(
             name="bash_job",
             command="echo 'test'",
-            payload={"evaluator_type": "bash"},
+            payload={"engine_type": "bash"},
         )
 
         executor = DAGExecutor(
@@ -330,13 +321,13 @@ class TestExecutionEngineSelection:
             base_output_dir=str(tmp_path),
         )
 
-        evaluator = executor._create_evaluator(job, "test_job_id")
+        engine = executor._create_engine(job, "test_job_id")
 
-        assert isinstance(evaluator, BashExecutionEngine)
-        assert evaluator.engine_id == "test_job_id"
-        assert evaluator.bash_command == "echo 'test'"
+        assert isinstance(engine, BashExecutionEngine)
+        assert engine.engine_id == "test_job_id"
+        assert engine.bash_command == "echo 'test'"
 
-    def test_container_evaluator_selection(self, tmp_path):
+    def test_container_engine_selection(self, tmp_path):
         """Test that ContainerExecutionEngine is selected for container jobs."""
         from aid2e.utilities.workflows import ContainerExecutionEngine
 
@@ -344,7 +335,7 @@ class TestExecutionEngineSelection:
             name="container_job",
             command="python script.py",
             payload={
-                "evaluator_type": "container",
+                "engine_type": "container",
                 "image": "python:3.9",
                 "container_command": ["/bin/bash", "-c", "python script.py"],
                 "environment": {"ENV_VAR": "value"},
@@ -356,18 +347,18 @@ class TestExecutionEngineSelection:
             base_output_dir=str(tmp_path),
         )
 
-        evaluator = executor._create_evaluator(job, "container_job_id")
+        engine = executor._create_engine(job, "container_job_id")
 
-        assert isinstance(evaluator, ContainerExecutionEngine)
-        assert evaluator.image == "python:3.9"
-        assert evaluator.environment == {"ENV_VAR": "value"}
+        assert isinstance(engine, ContainerExecutionEngine)
+        assert engine.image == "python:3.9"
+        assert engine.environment == {"ENV_VAR": "value"}
 
-    def test_default_to_bash_evaluator(self, tmp_path):
+    def test_default_to_bash_engine(self, tmp_path):
         """Test that jobs default to BashExecutionEngine if type not specified."""
         job = JobDefinition(
             name="default_job",
             command="ls -la",
-            payload={},  # No evaluator_type specified
+            payload={},  # No engine_type specified
         )
 
         executor = DAGExecutor(
@@ -375,9 +366,9 @@ class TestExecutionEngineSelection:
             base_output_dir=str(tmp_path),
         )
 
-        evaluator = executor._create_evaluator(job, "default_job_id")
+        engine = executor._create_engine(job, "default_job_id")
 
-        assert isinstance(evaluator, BashExecutionEngine)
+        assert isinstance(engine, BashExecutionEngine)
 
 
 class TestContextHierarchy:
@@ -502,7 +493,7 @@ class TestEndToEndExecution:
         job = JobDefinition(
             name="eval_job",
             command="echo 'Evaluating design point'",
-            payload={"evaluator_type": "bash"},
+            payload={"engine_type": "bash"},
         )
 
         stage = StageDefinition(
@@ -549,7 +540,7 @@ class TestEndToEndExecution:
             name="dtlz2_eval",
             command="",
             payload={
-                "evaluator_type": "python",
+                "engine_type": "python",
                 "python_callable": panda_dag_test_evaluator,
                 "op_kwargs": {"label": "mocked-panda"},
             },

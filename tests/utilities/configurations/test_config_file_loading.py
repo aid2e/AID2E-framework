@@ -543,7 +543,7 @@ def test_full_config_adds_config_dir_for_workflow_callable_imports(tmp_path, mon
                                         "name": "score",
                                         "command": "",
                                         "payload": {
-                                            "evaluator_type": "python",
+                                            "engine_type": "python",
                                             "python_callable": "local_examples.evaluator:evaluate",
                                         },
                                     }

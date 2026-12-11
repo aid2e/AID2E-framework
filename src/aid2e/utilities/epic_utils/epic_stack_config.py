@@ -24,7 +24,7 @@ class EpicJobDefinition(StackJobDefinition):
     """
     Definition a job to run 1 or more ePIC stack
     layers. If no command provided, will set
-    default based on specified evaluator_type.
+    default based on specified engine_type.
     """
 
     layers: List[EpicLayerConfig] = Field(default_factory=list, description="Software stack layer configurations")

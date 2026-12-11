@@ -53,7 +53,7 @@ class DAGExecutor:
     - Building DAG from workflow definition
     - Topologically sorting stages for correct execution order
     - Creating hierarchical contexts (Branch → Stage → Job)
-    - Selecting and executing appropriate evaluators
+    - Selecting and executing appropriate execution engines
     - Managing XCom data flow between jobs
     - Logging execution checkpoints
     - Computing objectives from outputs
@@ -615,13 +615,13 @@ class DAGExecutor:
             Dict in scheduler format with keys: name, command, payload, outputs, etc.
         """
         runner_type = (scheduler_config or self.scheduler_config).get("runner_type")
-        evaluator_type = job.payload.get("evaluator_type", "bash")
+        engine_type = job.payload.get("engine_type", "bash")
         design_file = self._materialize_design_file(job_id, job_context)
-        if runner_type == "SlurmRunner" and evaluator_type == "python":
-            # TODO(slurm-python): support workflow Python evaluator jobs by translating
+        if runner_type == "SlurmRunner" and engine_type == "python":
+            # TODO(slurm-python): support workflow Python engine jobs by translating
             # them into a Slurm-safe command/file-based execution path.
             raise ValueError(
-                f"Job {job_id} uses evaluator_type='python', which SlurmScheduler v1 does not support."
+                f"Job {job_id} uses engine_type='python', which SlurmScheduler v1 does not support."
             )
 
         command = job.command
@@ -629,13 +629,13 @@ class DAGExecutor:
             output.model_dump() if hasattr(output, "model_dump") else output
             for output in job.outputs or []
         ]
-        if evaluator_type == "stack":
+        if engine_type == "stack":
             command, outputs = self._stack_scheduler_job_command(
                 job,
                 job_id,
                 job_context,
             )
-        elif evaluator_type != "python":
+        elif engine_type != "python":
             command = self._resolve_scheduler_job_command(
                 job,
                 job_id,
@@ -658,8 +658,8 @@ class DAGExecutor:
             "job_context": job_context,  # Pass context for potential XCom access in scheduler
         }
 
-        # For Python evaluators, add function reference to payload
-        if evaluator_type == "python":
+        # For Python engines, add function reference to payload
+        if engine_type == "python":
             python_callable = job.payload.get("python_callable")
             if python_callable:
                 # For schedulers that support function submission (e.g., PanDAiDDS)
@@ -692,7 +692,7 @@ class DAGExecutor:
         stack_type = job.payload.get("stack_type") or self.workflow.stack_type
         if not stack_type:
             raise ValueError(
-                f"Job {job_id} specifies evaluator_type='stack' but is missing 'stack_type'"
+                f"Job {job_id} specifies engine_type='stack' but is missing 'stack_type'"
             )
 
         layers = self._resolve_stack_layers(job, job_id)
@@ -729,7 +729,7 @@ class DAGExecutor:
         layers = list(getattr(job, "layers", []) or [])
         if not layers:
             raise RuntimeError(
-                f"Job {job_id} specifies evaluator_type='stack' but is missing layer configurations"
+                f"Job {job_id} specifies engine_type='stack' but is missing layer configurations"
             )
         return [
             layer if isinstance(layer, StackLayerConfig) else StackLayerConfig(**layer)
@@ -1024,7 +1024,7 @@ class DAGExecutor:
         stage_context: StageContext,
         design_point: Dict[str, Any],
     ) -> None:
-        """Execute a single job using the appropriate evaluator.
+        """Execute a single job using the appropriate execution engine.
 
         Args:
             job: Job definition to execute.
@@ -1060,8 +1060,8 @@ class DAGExecutor:
             job_index=job_idx,
         )
 
-        # Select and create evaluator
-        evaluator = self._create_evaluator(job, job_id)
+        # Select and create execution engine
+        engine = self._create_engine(job, job_id)
 
         try:
 
@@ -1071,7 +1071,7 @@ class DAGExecutor:
             success = False
             n_attempts = stage_context.parameters['retry_max'] + 1
             for attempt in range(0, n_attempts):
-                attempt_result = evaluator.execute(job_context)
+                attempt_result = engine.execute(job_context)
                 if attempt_result and not attempt_result['completed'] and attempt_result.get('return_value') in job_context.payload.get("invalid_design_exit_codes", []):
                     raise InvalidDesignError(f"Job {job_id}: invalid design")
                 if attempt_result is not None and attempt_result['completed']:
@@ -1109,7 +1109,7 @@ class DAGExecutor:
             )
             raise
 
-    def _create_evaluator(self, job: JobDefinition, job_id: str) -> BaseExecutionEngine:
+    def _create_engine(self, job: JobDefinition, job_id: str) -> BaseExecutionEngine:
         """Create appropriate execution engine for a job.
 
         Selects execution engine type based on job definition (command, payload, etc).
@@ -1121,10 +1121,10 @@ class DAGExecutor:
         Returns:
             BaseExecutionEngine instance (BashExecutionEngine, PythonExecutionEngine, or ContainerExecutionEngine).
         """
-        # Check for explicit evaluator_type in payload
-        evaluator_type = job.payload.get("evaluator_type", "bash")
+        # Check for explicit engine_type in payload
+        engine_type = job.payload.get("engine_type", "bash")
 
-        if evaluator_type == "container":
+        if engine_type == "container":
             # ContainerExecutionEngine
             return ContainerExecutionEngine(
                 engine_id=job_id,
@@ -1134,12 +1134,12 @@ class DAGExecutor:
                 volumes=job.payload.get("volumes", {}),
                 resources=job.resources,
             )
-        elif evaluator_type == "python":
+        elif engine_type == "python":
             # PythonExecutionEngine (requires python_callable in payload)
             python_callable = job.payload.get("python_callable")
             if not python_callable:
                 raise ValueError(
-                    f"Job {job_id} specifies evaluator_type='python' but missing 'python_callable'"
+                    f"Job {job_id} specifies engine_type='python' but missing 'python_callable'"
                 )
             return PythonExecutionEngine(
                 engine_id=job_id,
@@ -1147,12 +1147,12 @@ class DAGExecutor:
                 op_args=job.payload.get("op_args", ()),
                 op_kwargs=job.payload.get("op_kwargs", {}),
             )
-        elif evaluator_type == "stack":
+        elif engine_type == "stack":
             # StackExecutionEngine (requires stack_type in payload and layers in job)
             stack_type = job.payload.get("stack_type") or self.workflow.stack_type
             if not stack_type:
                 raise ValueError(
-                    f"Job {job_id} specifies evaluator_type='stack' but is missing 'stack_type'"
+                    f"Job {job_id} specifies engine_type='stack' but is missing 'stack_type'"
                 )
             return StackExecutionEngine(
                 engine_id=job_id,

@@ -911,7 +911,7 @@ class PanDAiDDSScheduler(BaseScheduler):
             "job_id": job_definition.get("job_id") or str(trial_index),
             "name": job_definition.get("name") or trial_name,
             "payload": {
-                "evaluator_type": "panda_multistage_graph",
+                "engine_type": "panda_multistage_graph",
                 "stage_records": stage_records,
                 "trial_index": trial_index,
                 "design_point": design_point,
@@ -949,7 +949,7 @@ class PanDAiDDSScheduler(BaseScheduler):
         for stage in stage_records:
             for job in stage.get("jobs", []):
                 payload = job.get("payload") or {}
-                if payload.get("evaluator_type") == "panda_multistage_graph":
+                if payload.get("engine_type") == "panda_multistage_graph":
                     return True
                 if graph_keys & set(payload):
                     return True
@@ -957,11 +957,11 @@ class PanDAiDDSScheduler(BaseScheduler):
 
     def _is_panda_multistage_job(self, job_definition: Dict[str, Any]) -> bool:
         payload = job_definition.get("payload") or {}
-        return payload.get("evaluator_type") == "panda_multistage"
+        return payload.get("engine_type") == "panda_multistage"
 
     def _is_panda_multistage_graph_job(self, job_definition: Dict[str, Any]) -> bool:
         payload = job_definition.get("payload") or {}
-        return payload.get("evaluator_type") == "panda_multistage_graph"
+        return payload.get("engine_type") == "panda_multistage_graph"
 
     def _run_multistage_job(
         self,

@@ -45,7 +45,7 @@ def _sample_epic_workflow_payload() -> dict:
                                            }
                                        ],
                                        "payload": {
-                                           "evaluator_type": "stack",
+                                           "engine_type": "stack",
                                            "stack_type": "epic",
                                            "job_id": "geo"
                                        }
@@ -70,7 +70,7 @@ def _sample_epic_workflow_payload() -> dict:
                                            }
                                        ],
                                        "payload": {
-                                           "evaluator_type": "stack",
+                                           "engine_type": "stack",
                                            "stack_type": "epic",
                                            "job_id": "sim"
                                        }
@@ -114,7 +114,7 @@ def _sample_epic_workflow_payload() -> dict:
                                            }
                                        ],
                                        "payload": {
-                                           "evaluator_type": "stack",
+                                           "engine_type": "stack",
                                            "stack_type": "epic",
                                            "job_id": "rec_ana"
                                        }

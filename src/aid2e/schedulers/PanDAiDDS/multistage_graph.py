@@ -69,7 +69,7 @@ class PanDAMultiStageGraphBuilder:
             raise ValueError("panda_multistage_graph requires at least one stage record")
 
         payload: Dict[str, Any] = {
-            "evaluator_type": "panda_multistage",
+            "engine_type": "panda_multistage",
             "stages": stages,
         }
         if final_stage:
@@ -80,7 +80,7 @@ class PanDAMultiStageGraphBuilder:
             payload["design_point"] = copy.deepcopy(design_point)
         if extra_payload:
             for key, value in extra_payload.items():
-                if key not in {"evaluator_type", "stages", "stage_records"}:
+                if key not in {"engine_type", "stages", "stage_records"}:
                     payload[key] = copy.deepcopy(value)
         return payload
 

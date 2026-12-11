@@ -556,8 +556,8 @@ def test_panda_multistage_jobs_run_concurrently_within_batch(monkeypatch, tmp_pa
     result = scheduler.run_stage(
         "optimizer_batch_1_trials",
         [
-            {"job_id": "0", "payload": {"evaluator_type": "panda_multistage"}},
-            {"job_id": "1", "payload": {"evaluator_type": "panda_multistage"}},
+            {"job_id": "0", "payload": {"engine_type": "panda_multistage"}},
+            {"job_id": "1", "payload": {"engine_type": "panda_multistage"}},
         ],
         parallelism_policy={"max_concurrent": 2, "poll_interval": 0},
         working_dir=str(tmp_path),
@@ -579,7 +579,7 @@ def test_panda_multistage_does_not_inject_implicit_stage_kwargs(tmp_path):
                 "job_id": "logical:strict",
                 "name": "strict_stage_job",
                 "payload": {
-                    "evaluator_type": "panda_multistage",
+                    "engine_type": "panda_multistage",
                     "stages": [
                         {
                             "name": "final",
@@ -617,7 +617,7 @@ def test_panda_multistage_dataset_dependency_is_managed_by_panda(monkeypatch, tm
                 "job_id": "logical:multistage",
                 "name": "dataset_stage_job",
                 "payload": {
-                    "evaluator_type": "panda_multistage",
+                    "engine_type": "panda_multistage",
                     "stages": [
                         {
                             "name": "simreco",
@@ -695,7 +695,7 @@ def test_panda_multistage_one2many_local_to_remote(monkeypatch, tmp_path):
                 "job_id": "logical:one2many",
                 "name": "one2many_stage_job",
                 "payload": {
-                    "evaluator_type": "panda_multistage",
+                    "engine_type": "panda_multistage",
                     "stages": [
                         {
                             "name": "prepare",
@@ -745,7 +745,7 @@ def test_panda_multistage_submits_remote_children_before_parent_completion(monke
             "job_id": "logical:submit-first",
             "name": "submit_first",
             "payload": {
-                "evaluator_type": "panda_multistage",
+                "engine_type": "panda_multistage",
                 "stages": [
                     {
                         "name": "simreco",
@@ -812,7 +812,7 @@ def test_panda_multistage_all2one_dataset_remote_to_remote(monkeypatch, tmp_path
                 "job_id": "logical:all2one",
                 "name": "all2one_stage_job",
                 "payload": {
-                    "evaluator_type": "panda_multistage",
+                    "engine_type": "panda_multistage",
                     "stages": [
                         {
                             "name": "simreco",
@@ -872,7 +872,7 @@ def test_panda_multistage_one2one_result_local_to_remote(monkeypatch, tmp_path):
                 "job_id": "logical:one2one-local-remote",
                 "name": "one2one_local_remote",
                 "payload": {
-                    "evaluator_type": "panda_multistage",
+                    "engine_type": "panda_multistage",
                     "stages": [
                         {
                             "name": "prepare",
@@ -952,7 +952,7 @@ def test_panda_multistage_graph_builder_builds_all2one_dataset_payload():
         trial_index=7,
     )
 
-    assert payload["evaluator_type"] == "panda_multistage"
+    assert payload["engine_type"] == "panda_multistage"
     assert payload["final_stage"] == "ana"
     assert payload["trial_index"] == 7
     assert [stage["name"] for stage in payload["stages"]] == ["simreco", "ana"]
@@ -1033,14 +1033,14 @@ workflows:
                 - name: "sim_a"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "tests.schedulers.test_pandaidds_runner:panda_prepare_evaluator"
                     output_file: "my_test.txt"
                     output_dataset: "user.test.trial.sim.a"
                 - name: "sim_b"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "tests.schedulers.test_pandaidds_runner:panda_prepare_evaluator"
                     output_file: "my_test.txt"
                     output_dataset: "user.test.trial.sim.b"
@@ -1049,7 +1049,7 @@ workflows:
                 - name: "ana_all"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "tests.schedulers.test_pandaidds_runner:panda_test_evaluator"
                     depends_on: "simreco"
                     dep_type: "datasets"
@@ -1067,7 +1067,7 @@ workflows:
                 - name: "final_objective"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "tests.schedulers.test_pandaidds_runner:panda_local_final_from_ana"
                     depends_on: "ana"
                     dep_type: "results"
@@ -1134,7 +1134,7 @@ def test_panda_multistage_graph_job_runs_stage_records(monkeypatch, tmp_path):
                 "job_id": "logical:graph",
                 "name": "graph_job",
                 "payload": {
-                    "evaluator_type": "panda_multistage_graph",
+                    "engine_type": "panda_multistage_graph",
                     "final_stage": "ana",
                     "stage_records": [
                         {

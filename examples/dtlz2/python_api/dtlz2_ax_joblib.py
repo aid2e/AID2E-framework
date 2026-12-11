@@ -28,7 +28,7 @@ if str(REPO_ROOT) not in sys.path:
 from aid2e.utilities.workflows import DAGExecutor
 from aid2e.optimizers.base import SearchSpace
 from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
-from aid2e.schedulers.JobLib.config import JobLibRunnerConfig
+from aid2e.schedulers.joblib.config import JobLibRunnerConfig
 
 
 from examples.dtlz2.python_api.dtlz2_custom_optimizer import (

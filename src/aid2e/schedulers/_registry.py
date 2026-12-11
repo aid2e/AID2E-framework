@@ -10,7 +10,7 @@ _scheduler_registry: Dict[str, Type[BaseScheduler]] = {}
 
 # Lazy loaders: map of name -> function that returns scheduler class
 _scheduler_loaders: Dict[str, Callable[[], Type[BaseScheduler]]] = {
-    "joblib": lambda: __import__("aid2e.schedulers.JobLib", fromlist=["JobLibScheduler"]).JobLibScheduler,
+    "joblib": lambda: __import__("aid2e.schedulers.joblib", fromlist=["JobLibScheduler"]).JobLibScheduler,
 }
 
 

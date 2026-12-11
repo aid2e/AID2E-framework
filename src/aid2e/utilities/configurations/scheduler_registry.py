@@ -8,7 +8,7 @@ from pydantic import BaseModel
 _runner_config_registry: Dict[str, Type[BaseModel]] = {}
 _runner_config_loaders: Dict[str, Callable[[], Type[BaseModel]]] = {
     "JobLibRunner": lambda: __import__(
-        "aid2e.schedulers.JobLib", fromlist=["JobLibRunnerConfig"]
+        "aid2e.schedulers.joblib", fromlist=["JobLibRunnerConfig"]
     ).JobLibRunnerConfig,
     "PanDAiDDSRunner": lambda: __import__(
         "aid2e.schedulers.PanDAiDDS", fromlist=["PanDAiDDSRunnerConfig"]

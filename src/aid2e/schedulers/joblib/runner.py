@@ -12,7 +12,7 @@ import subprocess
 import joblib
 
 from aid2e.schedulers.base import BaseScheduler, JobStatus, StageExecutionResult
-from aid2e.schedulers.JobLib.config import JobLibRunnerConfig
+from aid2e.schedulers.joblib.config import JobLibRunnerConfig
 
 
 class JobLibScheduler(BaseScheduler):

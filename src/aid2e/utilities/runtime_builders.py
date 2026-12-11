@@ -105,7 +105,7 @@ def build_scheduler_runtime_config(
             params = dict(payload.get("pandaidds") or payload.get("panda") or {})
 
     if runner_type == "JobLibRunner":
-        from aid2e.schedulers.JobLib import JobLibRunnerConfig
+        from aid2e.schedulers.joblib import JobLibRunnerConfig
 
         cfg = JobLibRunnerConfig(**params)
     elif runner_type == "SlurmRunner":
@@ -137,7 +137,7 @@ def build_scheduler_from_config(scheduler_cfg: Optional[SchedulerConfiguration])
     runner_type = runtime_cfg["runner_type"]
     cfg_obj = runtime_cfg["config"]
     if runner_type == "JobLibRunner":
-        from aid2e.schedulers.JobLib import JobLibScheduler
+        from aid2e.schedulers.joblib import JobLibScheduler
 
         return JobLibScheduler(config=cfg_obj)
     if runner_type == "SlurmRunner":

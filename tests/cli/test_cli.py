@@ -174,7 +174,7 @@ def test_optimize_saves_run_outputs(tmp_path, monkeypatch, optimization_config, 
 ])
 def test_failure_limit_preserves_batch_results(tmp_path, monkeypatch, optimization_config, policy, invalid):
     import json
-    from aid2e.schedulers.JobLib import JobLibScheduler
+    from aid2e.schedulers.joblib import JobLibScheduler
     from aid2e.schedulers.base import JobStatus, StageExecutionResult
     from aid2e.utilities import runtime_builders as runtime
 

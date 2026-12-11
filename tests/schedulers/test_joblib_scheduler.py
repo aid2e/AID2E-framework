@@ -17,7 +17,7 @@ from aid2e.schedulers import (
     register_scheduler,
     StageExecutionResult,
 )
-from aid2e.schedulers.JobLib import JobLibRunnerConfig
+from aid2e.schedulers.joblib import JobLibRunnerConfig
 
 
 class TestJobLibSchedulerBasics:

@@ -15,8 +15,6 @@ Configuration:
 - Total evaluations: 10 + (10 * 3) = 40 points
 - JobLib backend: loky (default)
 - Parallel workers: -1 (all available CPUs)
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import numpy as np

@@ -5,8 +5,6 @@ This example demonstrates:
 2. Multiple operators (Bash, Python, Container)
 3. Stage-specific scheduler overrides
 4. Task data flow via XCom
-
-Project: AID2E v0.0.0
 """
 
 import sys

@@ -124,4 +124,4 @@ scheduler:
 metadata:
   project: "EPIC Tracking Optimization"
   description: "Optimize tracking detector parameters using PanDA distributed execution"
-  version: "0.1.0"
+  version: "0.0.0"

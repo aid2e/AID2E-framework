@@ -124,10 +124,6 @@ class AxOptimizer(BaseOptimizer):
         This implementation defaults to a native Ax node-based generation
         strategy that transitions from an initializer node into
         ``Generators.BOTORCH_MODULAR``.
-
-        Project: AID2E v0.0.1 - AI assisted Detector Design for EIC
-        Homepage: https://aid2e.github.io/AID2E-framework
-        Repository: https://github.com/aid2e/AID2E-framework.git
     """
 
     def __init__(

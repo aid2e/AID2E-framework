@@ -6,8 +6,6 @@ Demonstrates how to use the DAG Executor to orchestrate workflows with:
 3. Multi-stage workflow with dependencies
 4. Container-based execution engines
 5. Complete optimizer integration example
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import sys

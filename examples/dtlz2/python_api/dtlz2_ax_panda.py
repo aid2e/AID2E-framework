@@ -18,8 +18,6 @@ Configuration:
 
 Environment Variables:
 - PANDA_USERNAME: Override system username for PanDA job names (optional)
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import numpy as np

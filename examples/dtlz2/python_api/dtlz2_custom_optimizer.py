@@ -9,8 +9,6 @@ The DTLZ2 problem is a standard multi-objective test problem with:
 - 3 decision variables (x1, x2, x3) in [0, 1]
 - 2 objectives (f1, f2) to minimize
 - Optimal Pareto front: x1 in [0, 1], x2 = x3 = 0.5
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import numpy as np

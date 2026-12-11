@@ -1,15 +1,5 @@
 # Header Graveyard
 
-```
-# SPDX-FileCopyrightText: 2026 AID(2)E
-# SPDX-License-Identifier: MIT
-```
-
-```
-# SPDX-FileCopyrightText: 2026 AID(2)E
-# SPDX-License-Identifier: 0BSD
-```
-
 This page collects all of the old headers in our source code from before PR#81.
 The idea is to hold these somewhere before removing them for good, since they
 might be useful raw material for further documentation.

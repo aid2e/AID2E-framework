@@ -182,4 +182,4 @@ metadata:
   project: "AID2E"
   detector: "ePIC B0 Far-Forward Tracker"
   description: "B0 geometry optimization using Ax and Slurm"
-  version: "0.0.1"
+  version: "0.0.0"

@@ -6,8 +6,6 @@ This low-level example demonstrates:
 2. Generate a driver script to run configured
    layers
 3. Run script as a stage in a worklow
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 from typing import List, Tuple

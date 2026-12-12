@@ -112,7 +112,7 @@ workflows:
               jobs:
                 - name: "drich_geo"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - layer: "geo"
                       inputs:
@@ -125,7 +125,7 @@ workflows:
               jobs:
                 - name: "drich_sim_rec"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - layer: "sim"
                       inputs: []
@@ -164,7 +164,7 @@ workflows:
               jobs:
                 - name: "drich_ana"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - layer: "ana"
                       inputs:

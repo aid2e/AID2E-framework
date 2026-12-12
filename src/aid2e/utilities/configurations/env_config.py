@@ -1,15 +1,10 @@
-"""Base environment configuration model
-
-Defines generic base model for configuring environment variables.
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
-from pydantic import BaseModel
 from typing import Any, Dict
+
+from pydantic import BaseModel
 
 
 class EnvironmentConfig(ABC, BaseModel):
@@ -26,6 +21,7 @@ class EnvironmentConfig(ABC, BaseModel):
         ...         os.environ['GEOMETRY_INSTALL'] = self.geometry_install
         ...         print(f"[INFO] Set $GEOMETRY_INSTALL to {self.geometry_install}")
     """
+
     @property
     @abstractmethod
     def key(self) -> str:

@@ -1,26 +1,27 @@
-"""Runtime builder helpers for config-driven AID2E execution."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import importlib
-import json
-import shlex
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Dict, Optional, Union
+import importlib
+import json
+import shlex
 
-from aid2e.utilities.workflows.execution_logger import ExecutionLogger
-from aid2e.utilities.workflows.execution_utils import InvalidDesignError
 from aid2e.utilities.configurations.full_config import FullConfig
 from aid2e.utilities.configurations.optimizer_config import OptimizerConfiguration
 from aid2e.utilities.configurations.problem_config import ProblemConfiguration
-from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
 from aid2e.utilities.configurations.scheduler_cascade import resolve_scheduler_cascade
+from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
 from aid2e.utilities.configurations.workflow_config import (
-    WorkflowDefinition,
     WorkflowsConfiguration,
+    WorkflowDefinition,
 )
+from aid2e.utilities.workflows.execution_logger import ExecutionLogger
+from aid2e.utilities.workflows.execution_utils import InvalidDesignError
 
 
 def infer_optimizer_backend(optimizer_cfg: OptimizerConfiguration) -> str:
@@ -104,15 +105,15 @@ def build_scheduler_runtime_config(
             params = dict(payload.get("pandaidds") or payload.get("panda") or {})
 
     if runner_type == "JobLibRunner":
-        from aid2e.schedulers.JobLib import JobLibRunnerConfig
+        from aid2e.schedulers.joblib import JobLibRunnerConfig
 
         cfg = JobLibRunnerConfig(**params)
     elif runner_type == "SlurmRunner":
-        from aid2e.schedulers.Slurm import SlurmRunnerConfig
+        from aid2e.schedulers.slurm import SlurmRunnerConfig
 
         cfg = SlurmRunnerConfig(**params)
     elif runner_type == "PanDAiDDSRunner":
-        from aid2e.schedulers.PanDAiDDS import PanDAiDDSRunnerConfig
+        from aid2e.schedulers.panda_idds import PanDAiDDSRunnerConfig
 
         cfg = PanDAiDDSRunnerConfig(**params)
     else:
@@ -123,7 +124,7 @@ def build_scheduler_runtime_config(
         "max_retries": max_retries,
         "output_location": output_location,
         "monitor_interval": monitor_interval,
-        "config": cfg
+        "config": cfg,
     }
 
 
@@ -136,15 +137,15 @@ def build_scheduler_from_config(scheduler_cfg: Optional[SchedulerConfiguration])
     runner_type = runtime_cfg["runner_type"]
     cfg_obj = runtime_cfg["config"]
     if runner_type == "JobLibRunner":
-        from aid2e.schedulers.JobLib import JobLibScheduler
+        from aid2e.schedulers.joblib import JobLibScheduler
 
         return JobLibScheduler(config=cfg_obj)
     if runner_type == "SlurmRunner":
-        from aid2e.schedulers.Slurm import SlurmScheduler
+        from aid2e.schedulers.slurm import SlurmScheduler
 
         return SlurmScheduler(config=cfg_obj)
     if runner_type == "PanDAiDDSRunner":
-        from aid2e.schedulers.PanDAiDDS import PanDAiDDSScheduler
+        from aid2e.schedulers.panda_idds import PanDAiDDSScheduler
 
         return PanDAiDDSScheduler(config=cfg_obj)
 

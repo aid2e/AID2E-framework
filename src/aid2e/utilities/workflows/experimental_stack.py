@@ -1,26 +1,12 @@
-"""Experimental software stack base classes
-
-This module defines a framework for interfacing with a generic experimental
-software stack. Components of the stack are represented as layers defined
-by a name, a command to be run, and a rule dictating how arguments are
-combined. These are layers are collected into a thin container, which
-represents the stack.
-
-Key Classes:
-    - StackLayer: Abstract base class representing a component of a stack
-    - ExperimentStack: Base container to hold layers representing the stack
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, fields, field, replace
+from dataclasses import dataclass, field, fields, replace
 from typing import Any, Dict, List, Optional
 import pathlib
 
-from aid2e.utilities.configurations.experimental_stack_config import (
+from aid2e.utilities.configurations.stack_config import (
     StackLayerConfig
 )
 
@@ -51,6 +37,7 @@ class StackLayer(ABC):
         ...     arguments
         ... )
     """
+
     @property
     @abstractmethod
     def name(self):
@@ -142,6 +129,7 @@ class StackLayer(ABC):
         # stray double spaces
         return command.replace('  ', ' ')
 
+
 class AnaLayer(StackLayer):
     """Represents a generic analysis layer of a software stack
 
@@ -159,6 +147,7 @@ class AnaLayer(StackLayer):
         ...     arguments
         ... )
     """
+
     name = "ana"
     command = ""
     rule = ''
@@ -201,6 +190,7 @@ class ExperimentStack(ABC):
         ...     arguments
         ... )
     """
+
     layers: Dict[str, StackLayer] = field(init = False, repr = False)
 
     def __post_init__(self):
@@ -284,7 +274,6 @@ class ExperimentStack(ABC):
         Returns the prepared geometry directory.
         """
         return workflow_dir
-
 
     def make_driver_script(
         self,

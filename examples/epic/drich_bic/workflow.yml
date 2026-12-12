@@ -90,7 +90,7 @@ workflows:
               jobs:
                 - name: "geo_job"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - layer: "geo"
                       inputs:
@@ -104,7 +104,7 @@ workflows:
 
                 - name: "bic_sim"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - name: "bic_sim"
                       layer: "sim"
@@ -122,7 +122,7 @@ workflows:
 
                 - name: "drich_sim"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - name: "drich_sim"
                       layer: "sim"
@@ -148,7 +148,7 @@ workflows:
               jobs:
                 - name: "bic_rec"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - name: "bic_rec"
                       layer: "rec"
@@ -168,7 +168,7 @@ workflows:
 
                 - name: "drich_rec"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - name: "drich_rec"
                       layer: "rec"
@@ -189,7 +189,7 @@ workflows:
               jobs:
                 - name: "bic_ana"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - name: "bic_ana"
                       layer: "ana"
@@ -208,7 +208,7 @@ workflows:
 
                 - name: "drich_ana"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - name: "drich_ana"
                       layer: "ana"

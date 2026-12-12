@@ -1,12 +1,15 @@
-"""Ax-based Bayesian optimizer for AID2E framework."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from copy import deepcopy
-import pickle
-import cloudpickle
-from typing import List, Dict, Any, Optional, TYPE_CHECKING, Union
-import logging, sys
-import numpy as np
 from pathlib import Path
+from typing import List, Dict, Any, Optional, TYPE_CHECKING, Union
+import logging
+import pickle
+import sys
+
+import cloudpickle
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -31,9 +34,9 @@ try:
     from ax.generation_strategy.generation_strategy import GenerationStrategy
     try:
         from ax.generation_strategy.center_generation_node import CenterGenerationNode
-        from ax.generation_strategy.transition_criterion import MinTrials
         from ax.generation_strategy.generation_node import GenerationNode
         from ax.generation_strategy.generator_spec import GeneratorSpec
+        from ax.generation_strategy.transition_criterion import MinTrials
         # Treat successful imports as the compatibility gate. In the Ax build
         # shipped in env_AID2E, the node-based APIs exist and work even though
         # `GenerationStrategy` does not expose `nodes` as a class attribute.
@@ -52,13 +55,13 @@ except ImportError as e:
     # Create type stubs when Ax is not available
     if TYPE_CHECKING:
         from ax.core.experiment import Experiment
-        from ax.core.search_space import SearchSpace as AxSearchSpace
         from ax.core.optimization_config import OptimizationConfig
-        from ax.generation_strategy.generation_strategy import GenerationStrategy
         from ax.core.parameter_constraint import (
             ParameterConstraint as AxParameterConstraint,
             SumConstraint as AxSumConstraint,
         )
+        from ax.core.search_space import SearchSpace as AxSearchSpace
+        from ax.generation_strategy.generation_strategy import GenerationStrategy
     else:
         AxSearchSpace = None
         OptimizationConfig = None
@@ -89,16 +92,16 @@ from .config import AxOptimizerConfig
 
 class AxOptimizer(BaseOptimizer):
     """Ax-based Bayesian optimization for multi-objective optimization.
-    
+
     This optimizer uses the Ax platform for Bayesian optimization with
     support for multiple objectives and native Ax Modular BoTorch generation.
-    
+
     Attributes:
         config: AxOptimizerConfig instance with strategy settings.
         objective_names: List of objective metric names.
         experiment: Ax Experiment object managing trials.
         generation_strategy: Ax GenerationStrategy for candidate generation.
-    
+
     Examples:
         >>> from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
         >>> search_space = SearchSpace(
@@ -116,17 +119,13 @@ class AxOptimizer(BaseOptimizer):
         ...     config=config,
         ...     objective_names=["loss", "time"]
         ... )
-    
+
     Notes:
         This implementation defaults to a native Ax node-based generation
         strategy that transitions from an initializer node into
         ``Generators.BOTORCH_MODULAR``.
-        
-        Project: AID2E v0.0.1 - AI assisted Detector Design for EIC
-        Homepage: https://aid2e.github.io/AID2E-framework
-        Repository: https://github.com/aid2e/AID2E-framework.git
     """
-    
+
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],
@@ -136,17 +135,17 @@ class AxOptimizer(BaseOptimizer):
         objective_directions: Optional[Dict[str, Any]] = None,
     ):
         """Initialize the Ax optimizer.
-        
+
         Args:
             search_space: Parameter search space definition.
             config: AxOptimizerConfig instance with strategy settings.
             objective_names: List of objective metric names to optimize.
             seed: Random seed for reproducibility (overrides config.seed if provided).
-        
+
         Raises:
             ImportError: If Ax is not installed.
             ValueError: If search_space is empty or config is invalid.
-        
+
         Notes:
             The optimizer is initialized but not yet ready to suggest candidates.
             Ax Experiment and GenerationStrategy are created lazily on first use.
@@ -163,7 +162,7 @@ class AxOptimizer(BaseOptimizer):
                 "that provides CenterGenerationNode, GenerationNode, "
                 "GeneratorSpec, and MinTrials."
             )
-        
+
         # Initialize base class (handles DesignConfig → SearchSpace conversion)
         super().__init__(
             search_space=search_space,
@@ -175,38 +174,37 @@ class AxOptimizer(BaseOptimizer):
         self.config = config
         self._model_history = None
         # self.objective_names and self.n_objectives are inherited from BaseOptimizer
-        
+
         # TODO Version check removed for now, re-enable when ready
-        
+
         # Create Ax search space
         self.ax_search_space = self._create_ax_search_space()
-        
+
         # Create optimization config
         self.optimization_config = self._create_optimization_config()
-        
+
         # Create Ax experiment
         self.experiment = Experiment(
             name=f"aid2e_optimization",
             search_space=self.ax_search_space,
             optimization_config=self.optimization_config
         )
-        
+
         # Create generation strategy
         self.generation_strategy = self._create_generation_strategy()
-        
+
         if config.warm_start_path is not None:
             self._warm_start_from_ax_snapshot(config.warm_start_path)
-            
+
         # Track trials
         # self._trials and self._trial_counter are owned by BaseOptimizer
-        
+
         logger.info(
             f"AxOptimizer initialized: {len(self.search_space.parameters)} params, "
             f"{len(objective_names)} objectives, strategy={config.initialization_strategy}, "
             f"generator={config.generator}"
         )
-    
-    
+
     def save_ax_client_snapshot(self, output_dir: str | Path) -> Path:
         """Save the current Ax experiment and generation strategy as a JSON snapshot."""
         output_dir = Path(output_dir)
@@ -227,7 +225,7 @@ class AxOptimizer(BaseOptimizer):
         client.save_to_json_file(filepath=str(snapshot_path))
 
         return snapshot_path
-    
+
     def save_optimization_results(self, output_path, *, errors_by_trial=None):
         outputs = super().save_optimization_results(
             output_path,
@@ -253,13 +251,13 @@ class AxOptimizer(BaseOptimizer):
             outputs["ax_model_history"] = history_path
             self._model_history = None
         return outputs
-    
+
     def _warm_start_from_ax_snapshot(self, warm_start_path: str) -> None:
         """Seed this new AID2E Ax experiment from an Ax Client JSON snapshot."""
         path = Path(warm_start_path)
         if not path.is_absolute():
             path = (Path.cwd()/path).resolve()
-            
+
         if not path.is_file():
             raise FileNotFoundError(f"Ax warm-start JSON file does not exist: {path}")
 
@@ -273,11 +271,11 @@ class AxOptimizer(BaseOptimizer):
             old_experiment=old_experiment,
             trial_statuses_to_copy=[TrialStatus.COMPLETED],
             search_space_check_membership_raise_error=True)
-        
+
         self._restore_aid2e_trials_from_ax(copied_trials)
         logger.info("warm-started Ax optimization from %s with %d copied trials(s).", 
                     path, len(copied_trials))
-        
+
     @staticmethod
     def _load_ax_client_snapshot(path: Path) -> Any:
         """Load an Ax 1.3+ Client JSON snapshot."""
@@ -291,12 +289,12 @@ class AxOptimizer(BaseOptimizer):
     def _get_client_experiment(client:Any) -> Any:
         """Return the experiment restored by an Ax Client snapshot."""
         return client._experiment
-    
+
     def _validate_warm_start_compatibility(self, old_experiment: Any) -> None:
         """Reject a snapshot whose search space or objectives conflict with AID2E."""
         old_parameters = old_experiment.search_space.parameters
         new_parameters = self.experiment.search_space.parameters
-        
+
         if set(old_parameters) != set(new_parameters):
           raise ValueError(
             "Warm-start search-space parameter names do not match the current "
@@ -307,7 +305,7 @@ class AxOptimizer(BaseOptimizer):
             old_parameter = old_parameters[name]
             if type(old_parameter) is not type(new_parameter):
                 raise ValueError(f"Warm-start parameter '{name}' has a different Ax parameter type.")
-    
+
             if isinstance(new_parameter, AxRangeParameter):
                 if (old_parameter.lower != new_parameter.lower
                     or old_parameter.upper != new_parameter.upper
@@ -315,13 +313,13 @@ class AxOptimizer(BaseOptimizer):
                 ):
                     raise ValueError(f"Warm-start range parameter '{name}' has different bounds "
                         "or a different value type.")
-                    
+
             elif isinstance(new_parameter, AxChoiceParameter):
                 if (list(old_parameter.values) != list(new_parameter.values)
                     or old_parameter.parameter_type != new_parameter.parameter_type):
                     raise ValueError(f"Warm-start choice parameter '{name}' has different values "
                         "or a different value type.")
-                    
+
         old_optimization_config = old_experiment.optimization_config
         if old_optimization_config is None:
             raise ValueError("Warm-start Ax experiment has no optimization configuration.")
@@ -349,7 +347,7 @@ class AxOptimizer(BaseOptimizer):
 
             else:
                 raise ValueError(f"Cannot read metric name and direction from saved Ax objective: {objective!r}")
-                
+
         current_directions = {name: (str(getattr(
                 self.objective_directions.get(name, "minimize"), "value",
                 self.objective_directions.get(name, "minimize"))).lower()
@@ -360,8 +358,7 @@ class AxOptimizer(BaseOptimizer):
                 "Warm-start objectives or objective directions do not match. "
                 f"Saved={old_directions}, current={current_directions}."
             )
-            
-    
+
     def _restore_aid2e_trials_from_ax(self, ax_trials: List[Any]) -> None:
         """Mirror imported Ax trials in AID2E's shared trial ledger.""" 
         status_map = {
@@ -374,7 +371,7 @@ class AxOptimizer(BaseOptimizer):
             "EARLY_STOPPED": "aborted",
             "STALE": "cancelled",
         }   
-        
+
         data_frame = self.experiment.lookup_data().df
         self._trials = []
         for ax_trial in ax_trials:
@@ -388,7 +385,7 @@ class AxOptimizer(BaseOptimizer):
 
             metrics = {metric_name: float(metric_rows.iloc[-1]["mean"])
                 for metric_name, metric_rows in rows.groupby("metric_name")}
-            
+
             status = status_map.get(ax_trial.status.name, "pending")
             saved_metadata = dict(
                 (getattr(ax_trial, "run_metadata", {}) or {}).get(
@@ -407,65 +404,64 @@ class AxOptimizer(BaseOptimizer):
 
         self._trial_counter = (max((trial.index for trial in ax_trials), default=-1) + 1)
 
-                
     def _parse_constraint_to_ax(
         self, constraint
     ) -> Optional[Any]:
         """Parse a ParameterConstraint rule to an Ax constraint object.
-        
+
         Args:
             constraint: The ParameterConstraint from design_config.
-            
+
         Returns:
             Ax constraint object (ParameterConstraint or SumConstraint), or None if parsing fails.
-            
+
         Notes:
             Ax ParameterConstraint supports linear constraints of the form:
                 sum(w_i * param_i) <= bound
-            
+
             This method attempts to parse simple sum constraints like "x + y <= 1.5"
             into Ax's format. More complex expressions may not be supported.
         """
         import re
-        
+
         rule = constraint.rule
-        
+
         # Try to parse sum constraints: "param1 + param2 + ... <= bound" or "param1 + param2 + ... < bound"
         # Also handle >= and > by negating
-        
+
         # Pattern: captures parameters, operator, and bound
         # Example: "DTLZ2.x1 + DTLZ2.x2 <= 1.5"
         pattern = r'^([^<>=]+)\s*([<>]=?)\s*([\d.]+)$'
         match = re.match(pattern, rule.strip())
-        
+
         if not match:
             logger.warning(
                 f"Constraint '{constraint.name}' has unsupported format: {rule}. "
                 "Only simple sum constraints are supported (e.g., 'x + y <= 1.5')."
             )
             return None
-        
+
         lhs, operator, bound_str = match.groups()
         bound = float(bound_str)
-        
+
         # Parse left-hand side to extract parameters and coefficients
         # For now, only handle simple addition with coefficient 1
         # Pattern: param_name optionally preceded by + or -
         param_pattern = r'([+-]?)\s*([a-zA-Z_][a-zA-Z0-9_.]*)'
         terms = re.findall(param_pattern, lhs)
-        
+
         if not terms:
             logger.warning(
                 f"Constraint '{constraint.name}': Could not parse parameters from: {lhs}"
             )
             return None
-        
+
         # Build constraint_dict: {param_name: coefficient}
         constraint_dict = {}
         for sign, param_name in terms:
             coeff = 1.0 if sign != '-' else -1.0
             constraint_dict[param_name.strip()] = coeff
-        
+
         strict_epsilon = sys.float_info.epsilon # this is the smallest representable positive number such that 1.0 + eps != 1.0, used to convert strict inequalities to non-strict
 
         # Determine if upper or lower bound based on operator
@@ -485,7 +481,7 @@ class AxOptimizer(BaseOptimizer):
         else:
             logger.warning(f"Unsupported operator in constraint: {operator}")
             return None
-        
+
         # Check if all coefficients are the same (typically 1.0 for sum constraints)
         coeffs = list(constraint_dict.values())
         if all(c == coeffs[0] for c in coeffs) and coeffs[0] == 1.0:
@@ -493,7 +489,7 @@ class AxOptimizer(BaseOptimizer):
             # Note: SumConstraint requires Parameter objects, not just names
             # We'll use ParameterConstraint instead which takes names
             pass
-        
+
         try:
             terms_rendered = []
             for param_name, coeff in constraint_dict.items():
@@ -517,7 +513,7 @@ class AxOptimizer(BaseOptimizer):
                 f"Failed to create Ax constraint for '{constraint.name}': {e}"
             )
             return None
-    
+
     def _create_ax_search_space(self) -> AxSearchSpace:
         """Create an Ax SearchSpace from the typed SearchSpace parameters.
 
@@ -570,10 +566,10 @@ class AxOptimizer(BaseOptimizer):
             parameters=ax_params,
             parameter_constraints=ax_constraints if ax_constraints else None
         )
-    
+
     def _create_optimization_config(self):
         """Create Ax optimization configuration for multi-objective optimization.
-        
+
         Returns:
             Ax OptimizationConfig or None for single objective.
         """
@@ -629,14 +625,14 @@ class AxOptimizer(BaseOptimizer):
                 objective=MultiObjective(objectives=objectives),
                 objective_thresholds=objective_thresholds,
             )
-    
+
     def _create_generation_strategy(self):
         """Create Ax GenerationStrategy based on config.
-        
+
         Returns:
             Ax GenerationStrategy configured with chosen initialization +
             model-based optimization backend.
-        
+
         Notes:
             Strategy uses the required node-based Ax API and transitions from
             initialization into the configured model-based generator.
@@ -877,7 +873,7 @@ class AxOptimizer(BaseOptimizer):
             metadata["ax_node_name"] = str(node_name)
 
         return metadata
-    
+
     def suggest_candidates(self, n_candidates: int = 1) -> List[Dict[str, Any]]:
         """Suggest the next batch of parameter configurations to evaluate.
 
@@ -890,17 +886,16 @@ class AxOptimizer(BaseOptimizer):
         Notes:
             Constraints are handled natively by Ax when present in search_space.
             Ax enforces constraints during candidate generation automatically.
-            
+
             IMPLEMENTATION NOTE: This method generates the requested batch in a
             single Ax call whenever possible, then splits the resulting batch
             into individual AID2E trial records so the rest of the framework can
             keep using single-trial ``update_with_results`` semantics.
-            
+
             The GenerationStrategy still properly tracks progress: after
             n_initial_samples Sobol or uniform trials complete with observations
             (including penalties), it automatically switches to BO.
         """
-
         candidates = []
         trial_indices = []
         model_keys: List[str] = []
@@ -977,7 +972,7 @@ class AxOptimizer(BaseOptimizer):
             strategy_ref,
         )
         return candidates
-    
+
     def update_with_results(
         self,
         trial_index: int,
@@ -987,13 +982,13 @@ class AxOptimizer(BaseOptimizer):
         uncertainties: Optional[Dict[str, float]] = None,
     ) -> None:
         """Update optimizer with evaluation results from a trial.
-        
+
         Args:
             trial_index: Unique identifier for the trial.
             parameters: Parameter values that were evaluated.
             metrics: Objective values obtained from evaluation.
             uncertainties: Standard errors by objective name; omitted errors are unknown.
-        
+
         Examples:
             >>> optimizer.update_with_results(
             ...     trial_index=0,
@@ -1010,14 +1005,14 @@ class AxOptimizer(BaseOptimizer):
         # Get the trial from experiment
         if trial_index < len(self.experiment.trials):
             trial = self.experiment.trials[trial_index]
-            
+
             # Complete the trial with data
             trial.mark_completed()
-            
+
             # Attach data to experiment
             from ax.core.data import Data
             import pandas as pd
-            
+
             data_rows = []
             for metric_name, metric_value in metrics.items():
                 if metric_name in self.objective_names:
@@ -1029,12 +1024,12 @@ class AxOptimizer(BaseOptimizer):
                         'mean': float(metric_value),
                         'sem': uncertainties.get(metric_name, np.nan),
                     })
-            
+
             if data_rows:
                 df = pd.DataFrame(data_rows)
                 data = Data(df=df)
                 self.experiment.attach_data(data)
-        
+
         # Update internal trial tracking through the base API
         self.set_trial_status(
             trial_index=trial_index,
@@ -1043,7 +1038,7 @@ class AxOptimizer(BaseOptimizer):
             metrics={k: float(v) for k, v in metrics.items()},
             metadata={"uncertainties": uncertainties},
         )
-        
+
         logger.debug(
             f"Updated trial {trial_index} with {len(metrics)} metrics"
         )
@@ -1063,13 +1058,13 @@ class AxOptimizer(BaseOptimizer):
             parameters=parameters,
             reason=reason,
         )
-    
+
     def serialize_state(self) -> Dict[str, Any]:
         """Serialize optimizer state for distributed execution.
         
         Returns:
             Dictionary containing all necessary state to reconstruct the optimizer.
-        
+
         Examples:
             >>> state = optimizer.serialize_state()
             >>> json.dumps(state)  # Should be JSON-serializable
@@ -1121,16 +1116,16 @@ class AxOptimizer(BaseOptimizer):
             ],
             "trial_counter": self._trial_counter
         }
-    
+
     def load_state(self, state: Dict[str, Any]) -> None:
         """Load optimizer state from serialized form.
-        
+
         Args:
             state: Dictionary containing serialized optimizer state.
-        
+
         Raises:
             ValueError: If state is invalid or incompatible.
-        
+
         Notes:
             This recreates the Ax experiment and generation strategy,
             then replays all trials to restore the optimizer state.
@@ -1164,7 +1159,7 @@ class AxOptimizer(BaseOptimizer):
             optimization_config=self.optimization_config,
         )
         self.generation_strategy = self._create_generation_strategy()
-        
+
         # Restore trials
         self._trials = []
         for trial_data in state["trials"]:
@@ -1175,17 +1170,17 @@ class AxOptimizer(BaseOptimizer):
                 status=trial_data.get("status", "pending"),
                 metadata=trial_data.get("metadata", {})
             )
-            
+
             while len(self._trials) <= trial.index:
                 self._trials.append(None)
             self._trials[trial.index] = trial
-            
+
             # Replay trial in Ax experiment if completed
             if trial.status == "completed" and trial.metrics:
                 # Create trial in Ax
                 ax_trial = self.experiment.new_trial()
                 ax_trial.mark_running(no_runner_required=True)
-                
+
                 # Update with results
                 self.update_with_results(
                     trial_index=trial.index,
@@ -1193,15 +1188,15 @@ class AxOptimizer(BaseOptimizer):
                     metrics=trial.metrics,
                     uncertainties=(trial.metadata or {}).get("uncertainties"),
                 )
-        
+
         self._trial_counter = state.get("trial_counter", len(self._trials))
         self._trial_counter = max(self._trial_counter, len(self.experiment.trials))
-        
+
         logger.info(f"Loaded optimizer state with {len(self._trials)} trials")
-    
+
     def __repr__(self) -> str:
         """Return string representation of the optimizer.
-        
+
         Returns:
             String describing the optimizer configuration.
         """

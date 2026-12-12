@@ -246,7 +246,7 @@ workflows:
                 # run are set in the "payload" block
                 - name: "geo_job"
                   payload:
-                    evaluator_type: "stack" # FIXME this should be default
+                    engine_type: "stack" # FIXME this should be default
                     stack_type: "epic" # FIXME this should be default
                     job_id: "geo"
 
@@ -281,7 +281,7 @@ workflows:
                 # NOTE: anything in {{ }} will be substituted during execution
                 - name: "sim_job"
                   payload:
-                    evaluator_type: "stack" # FIXME this should be default
+                    engine_type: "stack" # FIXME this should be default
                     stack_type: "epic" # FIXME this should be default
                     job_id: "sim"
                   layers:
@@ -316,7 +316,7 @@ workflows:
               jobs:
                 - name: "merge_rec_ana_job"
                   payload:
-                    evaluator_type: "stack" # FIXME this should be default
+                    engine_type: "stack" # FIXME this should be default
                     stack_type: "epic" # FIXME this should be default
                     job_id: "merge_rec_ana"
 

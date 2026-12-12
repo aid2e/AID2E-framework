@@ -1,27 +1,20 @@
-"""Execution logging and checkpointing utilities for workflow jobs.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Provides comprehensive logging with checkpoints, allowing jobs to be traced
-and debugged with detailed context at each execution stage.
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
-
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional
 import json
 import logging
 import sys
 import time
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Dict, Optional
-from dataclasses import dataclass, asdict
 
 
 @dataclass
 class Checkpoint:
     """Represents a checkpoint in job execution.
-    
+
     Attributes:
         stage: Execution stage name (e.g., "rule_resolution", "payload_validation")
         status: Status code ("start", "success", "warning", "error", "skipped")
@@ -30,13 +23,14 @@ class Checkpoint:
         context: Contextual data (job_id, payload, resolved values, etc.)
         details: Additional details (error messages, stack traces, etc.)
     """
+
     stage: str
     status: str
     timestamp: str
     message: str
     context: Dict[str, Any]
     details: Optional[Dict[str, Any]] = None
-    
+
     def to_dict(self) -> Dict[str, Any]:
         """Convert checkpoint to dict for JSON serialization."""
         return asdict(self)
@@ -44,14 +38,14 @@ class Checkpoint:
 
 class ExecutionLogger:
     """Comprehensive logger for job execution with checkpoints.
-    
+
     Features:
     - Structured logging (JSON-compatible)
     - Checkpoint tracking at each execution stage
     - Context preservation across stages
     - File-based logging with rotation
     - Console logging with color formatting
-    
+
     Example:
         >>> logger = ExecutionLogger(
         ...     job_name="dtlz2_evaluate",
@@ -63,7 +57,7 @@ class ExecutionLogger:
         >>> logger.checkpoint("rule_resolution", "success", "Rule resolved")
         >>> checkpoint = logger.get_last_checkpoint()
     """
-    
+
     def __init__(
         self,
         job_name: str,
@@ -73,7 +67,7 @@ class ExecutionLogger:
         enable_checkpoint_file: bool = True
     ):
         """Initialize execution logger.
-        
+
         Args:
             job_name: Name of the job being executed
             output_dir: Directory for log files
@@ -86,15 +80,15 @@ class ExecutionLogger:
         self.log_level = getattr(logging, log_level.upper(), logging.INFO)
         self.enable_file_logging = enable_file_logging
         self.enable_checkpoint_file = enable_checkpoint_file
-        
+
         # Ensure output directory exists
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Initialize logger
         self.logger = logging.getLogger(f"aid2e.{job_name}")
         self.logger.setLevel(self.log_level)
         self.logger.handlers.clear()
-        
+
         # Console handler (always enabled)
         console_handler = logging.StreamHandler(sys.stdout)
         console_handler.setLevel(self.log_level)
@@ -104,7 +98,7 @@ class ExecutionLogger:
         formatter.converter = time.gmtime
         console_handler.setFormatter(formatter)
         self.logger.addHandler(console_handler)
-        
+
         # File handler (if enabled)
         if enable_file_logging:
             log_file = self.output_dir / f"{job_name}_execution.log"
@@ -115,11 +109,11 @@ class ExecutionLogger:
             self.log_file = log_file
         else:
             self.log_file = None
-        
+
         # Checkpoint tracking
         self.checkpoints: list[Checkpoint] = []
         self.checkpoint_file = self.output_dir / f"{job_name}_checkpoints.json"
-        
+
         # Initial checkpoint: execution started
         self.checkpoint(
             stage="initialization",
@@ -127,7 +121,7 @@ class ExecutionLogger:
             message=f"Job execution started: {job_name}",
             context={"job_name": job_name, "output_dir": str(self.output_dir)}
         )
-    
+
     def checkpoint(
         self,
         stage: str,
@@ -137,14 +131,14 @@ class ExecutionLogger:
         details: Optional[Dict[str, Any]] = None
     ) -> Checkpoint:
         """Record a checkpoint at current execution stage.
-        
+
         Args:
             stage: Stage name (e.g., "rule_resolution", "payload_validation")
             status: Status code ("start", "success", "warning", "error", "skipped")
             message: Human-readable message
             context: Contextual data (optional)
             details: Additional details (optional)
-        
+
         Returns:
             Checkpoint object created
         """
@@ -156,14 +150,14 @@ class ExecutionLogger:
             context=context or {},
             details=details
         )
-        
+
         self.checkpoints.append(checkpoint)
-        
+
         # Log checkpoint
         log_msg = f"[{stage}:{status}] {message}"
         if context:
             log_msg += f" | context: {json.dumps(context, default=str, indent=0)}"
-        
+
         if status == "error":
             self.logger.error(log_msg)
         elif status == "warning":
@@ -172,49 +166,49 @@ class ExecutionLogger:
             self.logger.info(f"[SKIP] {log_msg}")
         else:
             self.logger.info(log_msg)
-        
+
         # Save checkpoints to file
         if self.enable_checkpoint_file:
             self._save_checkpoints()
-        
+
         return checkpoint
-    
+
     def log_debug(self, message: str, context: Optional[Dict[str, Any]] = None):
         """Log debug message with optional context."""
         if context:
             message += f" | {json.dumps(context, default=str, indent=0)}"
         self.logger.debug(message)
-    
+
     def log_info(self, message: str, context: Optional[Dict[str, Any]] = None):
         """Log info message with optional context."""
         if context:
             message += f" | {json.dumps(context, default=str, indent=0)}"
         self.logger.info(message)
-    
+
     def log_warning(self, message: str, context: Optional[Dict[str, Any]] = None):
         """Log warning message with optional context."""
         if context:
             message += f" | {json.dumps(context, default=str, indent=0)}"
         self.logger.warning(message)
-    
+
     def log_error(self, message: str, context: Optional[Dict[str, Any]] = None):
         """Log error message with optional context."""
         if context:
             message += f" | {json.dumps(context, default=str, indent=0)}"
         self.logger.error(message)
-    
+
     def get_last_checkpoint(self) -> Optional[Checkpoint]:
         """Get the most recent checkpoint."""
         return self.checkpoints[-1] if self.checkpoints else None
-    
+
     def get_checkpoint_by_stage(self, stage: str) -> list[Checkpoint]:
         """Get all checkpoints for a given stage."""
         return [cp for cp in self.checkpoints if cp.stage == stage]
-    
+
     def get_checkpoints_by_status(self, status: str) -> list[Checkpoint]:
         """Get all checkpoints with a given status."""
         return [cp for cp in self.checkpoints if cp.status == status]
-    
+
     def _save_checkpoints(self):
         """Save all checkpoints to JSON file."""
         try:
@@ -225,15 +219,15 @@ class ExecutionLogger:
                 "execution_end": self.checkpoints[-1].timestamp if self.checkpoints else None,
                 "checkpoints": [cp.to_dict() for cp in self.checkpoints]
             }
-            
+
             with open(self.checkpoint_file, "w") as f:
                 json.dump(checkpoint_data, f, indent=2, default=str)
         except Exception as e:
             self.logger.error(f"Failed to save checkpoints: {e}")
-    
+
     def execution_summary(self) -> Dict[str, Any]:
         """Generate execution summary from checkpoints.
-        
+
         Returns:
             Dict with execution summary (total stages, errors, warnings, etc.)
         """
@@ -261,12 +255,12 @@ def create_job_logger(
     log_level: str = "INFO"
 ) -> ExecutionLogger:
     """Convenience function to create job logger.
-    
+
     Args:
         job_name: Name of the job
         output_dir: Output directory for logs
         log_level: Logging level
-    
+
     Returns:
         ExecutionLogger instance
     """

@@ -1,1 +1,2 @@
-"""Integration tests for AID2E Framework."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT

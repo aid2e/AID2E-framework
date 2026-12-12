@@ -70,7 +70,7 @@ workflows:
                 - name: "eta_0p1_pi"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "examples.dtlz2.dtlz2_panda_evaluator:panda_stage_simreco"
                     output_file: "my_test.txt"
                     output_dataset: "{panda_scope}.aid2e.dtlz2.file_smoke.{submission_id}.{workflow_id}.{stage_id}.{job_id}"
@@ -89,7 +89,7 @@ workflows:
                 - name: "eta_0p1_pi"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "examples.dtlz2.dtlz2_panda_evaluator:panda_stage_ana"
                     depends_on:
                       stage: "simreco"

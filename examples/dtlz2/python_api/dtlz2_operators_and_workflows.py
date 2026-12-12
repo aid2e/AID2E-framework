@@ -5,8 +5,6 @@ This example demonstrates:
 2. Multiple operators (Bash, Python, Container)
 3. Stage-specific scheduler overrides
 4. Task data flow via XCom
-
-Project: AID2E v0.0.0
 """
 
 import sys
@@ -26,8 +24,8 @@ from aid2e.utilities.workflows import (
     ParallelismPolicy,
     ArtifactSpec,
     JobContext,
-    BashEvaluator,
-    PythonEvaluator,
+    BashExecutionEngine,
+    PythonExecutionEngine,
 )
 from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
 from aid2e.utilities.configurations.objectives import ObjectiveDefinition
@@ -55,21 +53,21 @@ def example_operators_direct():
         execution_dir=str(work_dir)
     )
     
-    # Example 1: BashEvaluator
-    bash_op = BashEvaluator(
+    # Example 1: BashExecutionEngine
+    bash_op = BashExecutionEngine(
         engine_id='prepare_params',
         bash_command='echo "Preparing with x1={{design_point.x1}}, x2={{design_point.x2}}" > params.txt'
     )
     result = bash_op.execute(context)
-    print(f"BashEvaluator result: {result}")
+    print(f"BashExecutionEngine result: {result}")
     
-    # Example 2: PythonEvaluator
-    python_op = PythonEvaluator(
+    # Example 2: PythonExecutionEngine
+    python_op = PythonExecutionEngine(
         engine_id='compute',
         python_callable=evaluate_both_objectives_wrapper,
     )
     result = python_op.execute(context)
-    print(f"PythonEvaluator result: {result}")
+    print(f"PythonExecutionEngine result: {result}")
     print(f"XCom objectives: {context.xcom_pull(context.task_id, 'objectives')}")
 
 
@@ -145,7 +143,7 @@ def example_workflow_definition():
 
 
 # ============================================================================
-# Example 3: Workflow with ContainerEvaluator
+# Example 3: Workflow with ContainerExecutionEngine
 # ============================================================================
 
 def example_workflow_with_containers():
@@ -175,7 +173,7 @@ def example_workflow_with_containers():
                                 name='dtlz2_container',
                                 command=command,
                                 payload={
-                                    'evaluator_type': 'container',
+                                    'engine_type': 'container',
                                     'image': 'python:3.11-slim',
                                     'container_command': ['/bin/sh', '-c', quote(command)],
                                     'volumes': {

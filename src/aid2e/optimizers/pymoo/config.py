@@ -1,25 +1,10 @@
-"""Pydantic configuration model for PyMOO-based optimizers.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Supported algorithms and their best use cases:
-
-- ``ga``: Single-objective Genetic Algorithm.
-- ``nsga2``: NSGA-II — fast, well-tested, good for 2-3 objectives.
-- ``nsga3``: NSGA-III — structured reference directions, 3+ objectives.
-- ``moead``: MOEA/D — weight-decomposition, highly customisable, 3+ objectives.
-
-Auto-registration with the canonical optimizer config registry happens at
-import time so configuration utilities can resolve ``"pymoo"`` lazily.
-
-Project: AID2E v0.0.0 — AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/AID2E-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
-
-from typing import Literal, Optional
 from pydantic import BaseModel, Field
+from typing import Literal, Optional
 
-from aid2e.utilities.configurations.optimization_registry import register
-
+from aid2e.utilities.configurations.optimizer_registry import register
 
 PyMOOAlgorithm = Literal["ga", "nsga2", "nsga3", "moead"]
 

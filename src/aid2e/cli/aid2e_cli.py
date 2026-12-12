@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""
-AID2E Command Line Interface.
-
-Main CLI entry point that coordinates all command modules:
-- Config commands: describe, inspect, validate (config_commands.py)
-- Workflow commands: optimize, run (workflow_commands.py)
-- Utility commands: list, version (utility_commands.py)
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import click
 import importlib.metadata
@@ -24,21 +18,21 @@ from .utility_commands import list_resources, version
 def cli():
     """
     AID2E - AI assisted Detector Design for EIC.
-    
+
     A framework for optimization of detector designs and other complex systems.
-    
+
     Commands are organized into categories:
-    
+
     \b
     Configuration Inspection:
       describe   - Quick summary of config files (auto-detects type)
       inspect    - Detailed configuration view with section filtering
       validate   - Validate configuration syntax and structure
-    
+
     \b
     Workflow Execution:
       optimize   - Run optimization from configuration
-    
+
     \b
     Utilities:
       list       - Show available optimizers/templates/problems
@@ -53,7 +47,7 @@ def _load_plugin_commands(group: click.Group):
 
     Uses the `aid2e.commands` entry point group. Each entry point must
     resolve to a Click command object.
-    
+
     Args:
         group: Click command group to register plugins to
     """

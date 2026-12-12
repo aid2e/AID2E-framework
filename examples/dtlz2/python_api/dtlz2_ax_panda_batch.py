@@ -18,8 +18,6 @@ Configuration:
 
 Environment Variables:
 - PANDA_USERNAME: Override system username for PanDA job names (optional)
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import numpy as np
@@ -53,8 +51,8 @@ from aid2e.utilities.configurations.objectives import (
 )
 from aid2e.optimizers.base import SearchSpace
 from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
-from aid2e.schedulers.PanDAiDDS.runner import PanDAiDDSScheduler
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds.runner import PanDAiDDSScheduler
 
 
 # =============================================================================
@@ -74,7 +72,7 @@ def create_single_branch_workflow() -> WorkflowDefinition:
         name="compute_objectives",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_both_objectives_wrapper,
             "op_args": (),
             "op_kwargs": {},
@@ -104,7 +102,7 @@ def create_separate_branches_workflow() -> WorkflowDefinition:
         name="compute_f1",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_f1_wrapper,
             "op_args": (),
             "op_kwargs": {},
@@ -118,7 +116,7 @@ def create_separate_branches_workflow() -> WorkflowDefinition:
         name="compute_f2",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_f2_wrapper,
             "op_args": (),
             "op_kwargs": {},

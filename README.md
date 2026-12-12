@@ -93,4 +93,4 @@ To deploy, enable GitHub Pages in the repository settings and run:
 
 ## License
 
-MIT
+AID2E-framework is licensed under the [MIT license](./LICENSE)

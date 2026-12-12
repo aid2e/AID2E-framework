@@ -1,8 +1,5 @@
-"""
-ePIC software stack definitions. Define concrete classes inheriting
-from abstract base StackLayer and ExperimentStack from the workflows
-module.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -10,9 +7,7 @@ import os
 import pathlib
 import shutil
 
-from aid2e.utilities.configurations.experimental_stack_config import (
-    StackLayerConfig
-)
+from aid2e.utilities.configurations.stack_config import StackLayerConfig
 from aid2e.utilities.configurations.stack_registry import StackRegistry
 from aid2e.utilities.epic_utils.epic_design_config import EpicDesignConfig, EpicDesignConfigLoader
 from aid2e.utilities.epic_utils.epic_env_config import EpicEnvConfig, EpicEnvConfigLoader
@@ -29,6 +24,7 @@ from aid2e.utilities.workflows.geometry_utils import modify_xml_files
 
 class EpicGeoLayer(StackLayer):
     """Geometry layer of ePIC stack"""
+
     name = "geo"
     command = "checkOverlaps"
     rule = '{{command}} {{arguments}} -c {{inputs}} {{outputs}}'
@@ -70,6 +66,7 @@ class EpicGeoLayer(StackLayer):
 
 class EpicSimLayer(StackLayer):
     """Simulation layer of ePIC stack"""
+
     name = "sim"
     command = "npsim"
     rule = '{{command}} --compactFile $DETECTOR_PATH/$DETECTOR_CONFIG.xml {{arguments}} {{inputs}} {{outputs}}'
@@ -110,6 +107,7 @@ class EpicSimLayer(StackLayer):
 
 class EpicRecLayer(StackLayer):
     """Reconstruction layer of ePIC stack"""
+
     name = "rec"
     command = "eicrecon"
     rule = '{{command}} {{arguments}} {{outputs}} {{inputs}}'
@@ -141,6 +139,7 @@ class EpicAnaLayer(AnaLayer):
 @dataclass
 class EpicStack(ExperimentStack):
     """The ePIC software stack"""
+
     geo: EpicGeoLayer = field(default_factory = EpicGeoLayer)
     sim: EpicSimLayer = field(default_factory = EpicSimLayer)
     rec: EpicRecLayer = field(default_factory = EpicRecLayer)

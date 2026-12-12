@@ -6,8 +6,6 @@ This low-level example demonstrates:
 2. Generate a driver script to run configured
    layers
 3. Run script as a stage in a worklow
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 from typing import List, Tuple
@@ -36,7 +34,7 @@ from aid2e.utilities.workflows import (
     JobContext,
     modify_xml_files,
     Template,
-    WorkflowSharedContext,
+    WorkflowContext,
 )
 
 # constants
@@ -289,7 +287,7 @@ def example_make_configs_and_context():
         logs = [f"{CONST['test_dir']}/make_test_driver.log"],
         execution_dir =  f"{CONST['test_dir']}",
         problem_config = problem,
-        workflow_context = WorkflowSharedContext("workflow"),
+        workflow_context = WorkflowContext("workflow"),
     )
 
     print(f"  -- Created JobContext:\n    context = {context}")
@@ -398,7 +396,7 @@ def example_run_script(layers: List[EpicLayerConfig], configs: Tuple[ProblemConf
         name = "geo_job",
         layers = [layers[0]],
         payload = {
-            "evaluator_type": "stack",  # FIXME this should be set by default
+            "engine_type": "stack",  # FIXME this should be set by default
             "stack_type": "epic",  # FIXME this should be set by default
             "job_id": "geo",
         },
@@ -418,7 +416,7 @@ def example_run_script(layers: List[EpicLayerConfig], configs: Tuple[ProblemConf
         name = "sim_job_0",
         layers = [layers[1]],
         payload = {
-            "evaluator_type": "stack", # FIXME this should be set by default
+            "engine_type": "stack", # FIXME this should be set by default
             "stack_type": "epic",  # FIXME this should be set by default
             "job_id": "sim_0",
         },
@@ -428,7 +426,7 @@ def example_run_script(layers: List[EpicLayerConfig], configs: Tuple[ProblemConf
         name = "sim_job_1",
         layers = [layers[2]],
         payload = {
-            "evaluator_type": "stack", # FIXME this should be set by default
+            "engine_type": "stack", # FIXME this should be set by default
             "stack_type": "epic", # FIXME this should be set by default
             "job_id": "sim_1",
         },
@@ -437,7 +435,7 @@ def example_run_script(layers: List[EpicLayerConfig], configs: Tuple[ProblemConf
         name = "sim_job_2",
         layers = [layers[3]],
         payload = {
-            "evaluator_type": "stack", # FIXME this should be set by default
+            "engine_type": "stack", # FIXME this should be set by default
             "stack_type": "epic", # FIXME this should be set by default
             "job_id": "sim_2",
         },
@@ -457,7 +455,7 @@ def example_run_script(layers: List[EpicLayerConfig], configs: Tuple[ProblemConf
         name = "merge_rec_ana_job",
         layers = [layers[4], layers[5], layers[6]],
         payload = {
-            "evaluator_type": "stack",  # FIXME this should be set by default
+            "engine_type": "stack",  # FIXME this should be set by default
             "stack_type": "epic",  # FIXME this should be set by default
             "job_id": "merge_rec_ana",
         },

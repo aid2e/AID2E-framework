@@ -10,10 +10,6 @@ This script shows how to:
 
 DTLZ2 is a multi-objective test problem with a known Pareto front.
 For 2 objectives and M variables, the optimal solutions lie on the unit sphere.
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
 """
 
 import os

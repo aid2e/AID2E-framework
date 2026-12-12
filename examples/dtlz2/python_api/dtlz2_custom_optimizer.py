@@ -9,8 +9,6 @@ The DTLZ2 problem is a standard multi-objective test problem with:
 - 3 decision variables (x1, x2, x3) in [0, 1]
 - 2 objectives (f1, f2) to minimize
 - Optimal Pareto front: x1 in [0, 1], x2 = x3 = 0.5
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import numpy as np
@@ -54,15 +52,15 @@ def create_single_branch_workflow(
     Workflow structure:
         Branch: main
             Stage: evaluate
-                Job: compute_objectives (PythonEvaluator)
+                Job: compute_objectives (PythonExecutionEngine)
                     → Computes both f1 and f2 in one function
     """
-    # Job using PythonEvaluator to compute both objectives
+    # Job using PythonExecutionEngine to compute both objectives
     compute_job = JobDefinition(
         name="compute_objectives",
-        command="python",  # Not used for PythonEvaluator
+        command="python",  # Not used for PythonExecutionEngine
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_both_objectives_wrapper,
             "op_args": (),
             "op_kwargs": {},
@@ -108,12 +106,12 @@ def create_separate_branches_workflow(
     Workflow structure:
         Branch: f1_branch
             Stage: evaluate_f1
-                Job: compute_f1 (PythonEvaluator)
+                Job: compute_f1 (PythonExecutionEgine)
                     → Computes only f1
         
         Branch: f2_branch
             Stage: evaluate_f2
-                Job: compute_f2 (PythonEvaluator)
+                Job: compute_f2 (PythonExecutionEngine)
                     → Computes only f2
     """
     # Branch 1: Compute f1
@@ -121,7 +119,7 @@ def create_separate_branches_workflow(
         name="compute_f1",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_f1_wrapper,
             "op_args": (),
             "op_kwargs": {},
@@ -136,7 +134,7 @@ def create_separate_branches_workflow(
         name="compute_f2",
         command="python",
         payload={
-            "evaluator_type": "python",
+            "engine_type": "python",
             "python_callable": evaluate_f2_wrapper,
             "op_args": (),
             "op_kwargs": {},

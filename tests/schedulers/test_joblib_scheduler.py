@@ -7,17 +7,20 @@ import os
 import pytest
 import tempfile
 
+from pydantic import BaseModel
+
 from aid2e.schedulers import (
     BaseScheduler,
-    get_scheduler,
-    is_scheduler_registered,
+    JobLibRunnerConfig,
     JobLibScheduler,
     JobStatus,
-    list_registered_schedulers,
-    register_scheduler,
     StageExecutionResult,
 )
-from aid2e.schedulers.joblib import JobLibRunnerConfig
+from aid2e.utilities.configurations.scheduler_registry import (
+    get,
+    list_registered,
+    register,
+)
 
 
 class TestJobLibSchedulerBasics:
@@ -228,59 +231,28 @@ class TestJobLibSchedulerParallelismPolicy:
 class TestSchedulerRegistry:
     """Test scheduler registry and factory."""
 
-    def test_joblib_registered_by_default(self):
-        """Test that JobLibScheduler is registered by default."""
-        assert is_scheduler_registered('joblib') is True
-        assert get_scheduler('joblib') is JobLibScheduler
-
     def test_list_registered_schedulers(self):
         """Test listing all registered schedulers."""
-        schedulers = list_registered_schedulers()
-        assert 'joblib' in schedulers
-        assert schedulers['joblib'] is JobLibScheduler
+        schedulers = list_registered()
+        assert 'JobLibRunner' in schedulers
+        assert schedulers['JobLibRunner'] is JobLibRunnerConfig
 
     def test_get_unregistered_scheduler_raises(self):
-        """Test that getting unregistered scheduler raises KeyError."""
-        with pytest.raises(KeyError):
-            get_scheduler('nonexistent_scheduler')
+        """Test that getting unregistered scheduler returns None."""
+        assert get('nonexistent_scheduler') is None
 
     def test_register_new_scheduler(self):
         """Test registering a new mock scheduler."""
-        # Create a simple mock scheduler
-        class MockScheduler(BaseScheduler):
-            def run_stage(self, stage_name, job_definitions, parallelism_policy=None, working_dir=None):
-                return StageExecutionResult(
-                    stage_name=stage_name,
-                    job_statuses=[],
-                    artifacts={},
-                    success=True,
-                )
-
-            def check_status(self, job_id):
-                return JobStatus(job_id=job_id, status='completed', return_code=0)
-
-            def cancel_job(self, job_id):
-                return False
-
-        # Register it
-        register_scheduler('mock', MockScheduler)
-
-        # Verify registration
-        assert is_scheduler_registered('mock') is True
-        assert get_scheduler('mock') is MockScheduler
-
-    def test_register_duplicate_raises(self):
-        """Test that registering duplicate scheduler name raises ValueError."""
-        with pytest.raises(ValueError):
-            register_scheduler('joblib', JobLibScheduler)
-
-    def test_register_invalid_class_raises(self):
-        """Test that registering non-BaseScheduler class raises ValueError."""
-        class NotAScheduler:
+        # Create a simple mock scheduler config
+        class MockRunnerConfig(BaseModel):
             pass
 
-        with pytest.raises(ValueError):
-            register_scheduler('invalid', NotAScheduler)
+        # Register it
+        register('MockRunner', MockRunnerConfig)
+
+        # Verify registration
+        assert 'MockRunner' in list_registered()
+        assert get('MockRunner') is MockRunnerConfig
 
 
 class TestJobLibSchedulerStatusAndCancel:

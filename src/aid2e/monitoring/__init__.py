@@ -9,6 +9,12 @@ from aid2e.monitoring.events import (
     EventType,
     OptimizationEvent,
 )
+from aid2e.monitoring.evidence import (
+    EventEvidence,
+    EvidenceKind,
+    discover_event_evidence,
+)
+from aid2e.monitoring.reader import RunEventReader
 
 __all__ = [
     "BackendIdentifiers",
@@ -18,4 +24,8 @@ __all__ = [
     "EventSource",
     "EventType",
     "OptimizationEvent",
+    "EventEvidence",
+    "EvidenceKind",
+    "discover_event_evidence",
+    "RunEventReader",
 ]

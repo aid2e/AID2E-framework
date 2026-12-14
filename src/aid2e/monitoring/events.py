@@ -22,6 +22,8 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
+from .evidence import EventEvidence, discover_event_evidence
+
 
 class EventEntity(str, Enum):
     """Object whose lifecycle changed."""
@@ -118,6 +120,7 @@ class OptimizationEvent(BaseModel):
     backend_ids: BackendIdentifiers | None = None
     message: str | None = None
     error: EventError | None = None
+    evidence: list[EventEvidence] = Field(default_factory=list)
     data: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -150,11 +153,23 @@ class EventJournal:
         backend_ids: BackendIdentifiers | None = None,
         message: str | None = None,
         error: EventError | None = None,
+        evidence: list[EventEvidence] | None = None,
         data: dict[str, Any] | None = None,
     ) -> OptimizationEvent:
         """Validate, append, flush, and fsync one event."""
 
         with self._lock:
+            resolved_evidence = (
+                list(evidence)
+                if evidence is not None
+                else discover_event_evidence(
+                    journal_path=self.path,
+                    event_type=event_type.value,
+                    trial_index=trial_index,
+                    sequence=self._next_sequence,
+                    snapshot_mutable=True,
+                )
+            )
             event = OptimizationEvent(
                 sequence=self._next_sequence,
                 event_type=event_type,
@@ -171,6 +186,7 @@ class EventJournal:
                 backend_ids=backend_ids,
                 message=message,
                 error=error,
+                evidence=resolved_evidence,
                 data=data or {},
             )
 

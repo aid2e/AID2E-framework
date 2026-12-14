@@ -9,7 +9,7 @@ from aid2e import __MAIN_VERSION__
 
 # Import commands from modular files
 from .config_commands import describe, inspect, validate
-from .workflow_commands import optimize
+from .workflow_commands import dryrun, optimize
 from .utility_commands import list_resources, version
 
 
@@ -18,25 +18,17 @@ from .utility_commands import list_resources, version
 def cli():
     """
     AID2E - AI assisted Detector Design for EIC.
-
-    A framework for optimization of detector designs and other complex systems.
-
-    Commands are organized into categories:
-
-    \b
-    Configuration Inspection:
-      describe   - Quick summary of config files (auto-detects type)
-      inspect    - Detailed configuration view with section filtering
-      validate   - Validate configuration syntax and structure
+    
+    Check YAML syntax, execute one workflow evaluation, then run the
+    full optimization.
 
     \b
-    Workflow Execution:
-      optimize   - Run optimization from configuration
+    Getting started:
+      aid2e optimize config.yml --validate-only
+      aid2e dryrun config.yml
+      aid2e optimize config.yml
 
-    \b
-    Utilities:
-      list       - Show available optimizers/templates/problems
-      version    - Display version information
+    Use aid2e COMMAND --help for command options and outputs.
     """
     pass
 
@@ -75,6 +67,7 @@ def _load_plugin_commands(group: click.Group):
 cli.add_command(describe)
 cli.add_command(inspect)
 cli.add_command(validate)
+cli.add_command(dryrun)
 cli.add_command(optimize)
 cli.add_command(list_resources, name="list")
 cli.add_command(version)

@@ -112,14 +112,14 @@ def inspect(config_file: str, section: str):
         sys.exit(1)
 
 
-@click.command()
+@click.command(short_help="Check configuration syntax and structure.")
 @click.argument("config_file", type=click.Path(exists=True))
 def validate(config_file: str):
-    """
-    Validate a configuration file without loading full context.
+    """Validate a configuration file using its model when recognized.
 
-    Checks syntax, required fields, and structural correctness.
-
+    Supports full optimization, problem, design, and optimizer files.
+    Unrecognized files receive a YAML syntax check.
+    
     Examples:
         aid2e validate config.yml
         aid2e validate design.params

@@ -8,47 +8,33 @@ import click
 from aid2e import __MAIN_VERSION__
 
 
-@click.command()
-@click.argument(
-    "item_type",
-    type=click.Choice(["optimizers", "templates", "problems"]),
-    required=False,
-)
+@click.command(short_help="List built-in optimizers and repository examples.")
+@click.argument("item_type", type=click.Choice(["optimizers", "templates", "problems"]), required=False)
 def list_resources(item_type: Optional[str]):
-    """
-    List available optimizers, templates, or problem types.
+    """List built-in optimizer backends and repository examples.
 
-    Examples:
-        aid2e list optimizers
-        aid2e list templates
-        aid2e list problems
-        aid2e list  # Shows all categories
+    Choose optimizers for backend names, templates for example YAML paths
+    relative to the repository root, or problems for example problem_type values.
+    Omit ITEM_TYPE to show all three.
     """
     if item_type is None or item_type == "optimizers":
-        click.echo(click.style("Available Optimizers:", fg="cyan", bold=True))
-        click.echo("  • ax (Bayesian Optimization)")
-        click.echo("    - Initialization: Sobol quasi-random")
-        click.echo("    - Surrogate: SAASBO (Sparse Axis-Aligned Subspace BO)")
-        click.echo("    - Acquisition: qNEHVI (Noisy Expected Hypervolume Improvement)")
-        click.echo(
-            "    - Use case: Multi-objective optimization, continuous parameters"
-        )
+        click.echo(click.style("Built-in Optimizers", fg="cyan", bold=True))
+        click.echo("  ax     Bayesian optimization")
+        click.echo("  pymoo  Evolutionary optimization")
         click.echo()
 
     if item_type is None or item_type == "templates":
-        click.echo(click.style("Available Templates:", fg="cyan", bold=True))
-        click.echo(
-            "  • dtlz2 - Multi-objective test problem (2 objectives, 10 variables)"
-        )
-        click.echo("  • basic - Minimal configuration template")
-        click.echo("  • epic_tracking - EPIC detector tracking optimization")
+        click.echo(click.style("Example Templates in the Repository", fg="cyan", bold=True))
+        click.echo("  examples/dtlz2/configurations/dtlz2_ax_joblib.yml")
+        click.echo("  examples/dtlz2/configurations/dtlz2_pymoo_joblib.yml")
+        click.echo("  examples/epic/drich_bic/workflow.yml")
         click.echo()
 
     if item_type is None or item_type == "problems":
-        click.echo(click.style("Supported Problem Types:", fg="cyan", bold=True))
-        click.echo("  • toy - Benchmark test problems (DTLZ2, ZDT, etc.)")
-        click.echo("  • epic_tracking - EPIC detector tracking system")
-        click.echo("  • custom - User-defined evaluation functions")
+        click.echo(click.style("Example Problem Types", fg="cyan", bold=True))
+        click.echo("  DTLZ2           Multi-objective benchmark")
+        click.echo("  EPIC_dRICH_BIC  Joint ePIC dRICH and BIC optimization")
+        click.echo("  Set problem.problem_type to describe your own problem.")
         click.echo()
 
 

@@ -47,7 +47,9 @@ See the [documentation](https://aid2e.github.io/AID2E-framework) for installatio
 
 **CLI optimization**
 
-  - `aid2e optimize` loads and validates `FullConfig`
+  - `aid2e optimize CONFIG.yml --validate-only` checks YAML syntax
+  - `aid2e dryrun CONFIG.yml` evaluates the configured design once
+  - `aid2e optimize CONFIG.yml` loads and validates the full configuration and runs the optimization
   - Optimizer candidates are submitted as scheduler-backed trial batches
   - Each trial executes one complete configured workflow
   - Objective results update the optimizer before the next batch
@@ -60,7 +62,7 @@ See the [documentation](https://aid2e.github.io/AID2E-framework) for installatio
 
 ## Future Enhancements
 
-  - Planned CLI workflow and utility commands (`run`, `resume`, `status`, `stop`, `clean`, `init`, and `graph`)
+  - Planned CLI workflow and utility commands (`resume`, `status`, `stop`, `clean`, `init`, and `graph`)
   - Expanded plugin support for custom optimizers
   - Native PyMOO design-constraint enforcement and expanded constraint support, constraint simplification
   - Mixed stack types within a workflow collection

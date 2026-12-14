@@ -1,8 +1,12 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
+import json
+from pathlib import Path
+
 from click.testing import CliRunner
 import pytest
+import yaml
 
 from aid2e.cli.aid2e_cli import cli
 
@@ -17,10 +21,16 @@ def test_cli_help(runner):
     """Test CLI help command."""
     result = runner.invoke(cli, ["--help"])
     assert result.exit_code == 0
-    assert "AID2E" in result.output
-    assert "Usage:" in result.output
-    help_text = runner.invoke(cli, ["optimize", "--help"]).output
-    assert "--output" in help_text and "--log" not in help_text
+    assert 'AID2E' in result.output
+    assert 'Usage:' in result.output
+    assert "aid2e optimize config.yml --validate-only" in result.output
+    assert "aid2e dryrun config.yml" in result.output
+    help_text = runner.invoke(cli, ['optimize', '--help']).output
+    assert '--output' in help_text and '--log' not in help_text
+    assert "--workflow" in help_text
+    dryrun_help = runner.invoke(cli, ["dryrun", "--help"]).output
+    assert "--workflow" in dryrun_help
+    assert "submits real jobs" in dryrun_help
 
 
 def test_cli_version(runner):
@@ -71,6 +81,8 @@ optimizer:
     n_initial_samples: 1
     n_iterations: 1
     batch_size: 1
+scheduler:
+  runner_type: JobLibRunner
 workflows:
   workflows:
     - name: generic_eval
@@ -115,6 +127,138 @@ workflows:
     assert calls[0][2]["output_dir"] == str(run_output)
     assert (run_output / "run-1/run.log").is_file()
     assert calls[0][0].problem.work_location == str(work_dir)
+
+
+@pytest.fixture
+def example_yaml(tmp_path):
+    example = Path(__file__).parents[2] / "examples/dtlz2/configurations/dtlz2_ax_joblib.yml"
+    data = yaml.safe_load(example.read_text())
+    data["problem"].update(
+        design_parameters_file=str(example.parent.parent / "dtlz2_design.params"),
+        output_location=str(tmp_path / "output"),
+        work_location=str(tmp_path / "work"),
+    )
+    data["optimizer"]["parameters"].update(n_iterations=2, n_initial_samples=2, batch_size=2)
+    return tmp_path / "example.yml", data
+
+
+def test_validate_only_dryrun_and_optimize(runner, tmp_path, example_yaml):
+    config_path, data = example_yaml
+    data["workflows"]["workflows"].insert(0, {"name": "other", "branches": []})
+    config_path.write_text(yaml.safe_dump(data))
+    args = [str(config_path), "--workflow", "dtlz2_eval"]
+
+    result = runner.invoke(cli, ["optimize", *args, "--validate-only"])
+    assert result.exit_code == 0, result.output
+    assert "YAML syntax is valid" in result.output
+    assert not (tmp_path / "output").exists()
+    assert not (tmp_path / "work").exists()
+
+    result = runner.invoke(cli, ["dryrun", *args, "--run-id", "smoke", "--output", str(tmp_path / "smoke-output")])
+    assert result.exit_code == 0, result.output
+    assert "Workflow: dtlz2_eval" in result.output
+    assert "Scheduler: JobLibRunner" in result.output
+    for metric in ["f1", "f2"]:
+        line = next(line for line in result.output.splitlines() if line.startswith(f"  {metric}:"))
+        assert float(line.split(":")[1]) == pytest.approx(2 ** -0.5)
+
+    smoke_dir = tmp_path / "smoke-output/smoke"
+    assert (smoke_dir / "run.log").is_file()
+    trials = list((smoke_dir / "trials").iterdir())
+    assert [trial.name for trial in trials] == ["trial_0"]
+    checkpoints_file = next((trials[0] / "log").glob("*_checkpoints.json"))
+    checkpoints = json.loads(checkpoints_file.read_text())["checkpoints"]
+    starts = [cp for cp in checkpoints if cp["stage"] == "workflow_start"]
+    assert len(starts) == 1
+    assert set(starts[0]["context"]["design_point"].values()) == {0.5}
+    assert not (smoke_dir / "optimization_results.json").exists()
+
+    result = runner.invoke(cli, ["optimize", *args, "--run-id", "opt"])
+    assert result.exit_code == 0, result.output
+    opt_dir = tmp_path / "output/opt"
+    records = json.loads((opt_dir / "optimization_results.json").read_text())
+    assert len(records["trials"]) == 2
+    assert (opt_dir / "pareto_front.json").is_file()
+
+
+@pytest.mark.parametrize("case, message", [
+    ("missing_scheduler", "'scheduler'"),
+    ("unknown_workflow", "Workflow 'wrong' not found"),
+    ("bad_optimizer", "batch_size"),
+])
+def test_optimize_rejects_invalid_configuration_before_creating_run_directories(
+    runner, tmp_path, example_yaml, case, message,
+):
+    config_path, data = example_yaml
+    args = [str(config_path)]
+    if case == "missing_scheduler":
+        del data["scheduler"]
+    elif case == "unknown_workflow":
+        args.extend(["--workflow", "wrong"])
+    elif case == "bad_optimizer":
+        data["optimizer"]["parameters"]["batch_size"] = -1
+    config_path.write_text(yaml.safe_dump(data))
+    result = runner.invoke(cli, ["optimize", *args])
+    assert result.exit_code == 1, result.output
+    assert message in result.output
+    assert not (tmp_path / "output").exists()
+    assert not (tmp_path / "work").exists()
+
+
+@pytest.mark.parametrize("content, exit_code, message", [
+    ("problem: [x", 1, "while parsing"),
+    ("problem: {design_parameters_file: missing.params}\n", 0, "YAML syntax is valid"),
+    ("[one, two]", 0, "YAML syntax is valid"),
+])
+def test_validate_only_parses_yaml_without_loading_runtime_config(
+    runner, tmp_path, monkeypatch, content, exit_code, message,
+):
+    config_path = tmp_path / "config.yml"
+    config_path.write_text(content)
+
+    def unexpected_load(*args, **kwargs):
+        pytest.fail("The syntax check loaded the runtime configuration")
+
+    monkeypatch.setattr("aid2e.cli.workflow_commands.load_config", unexpected_load)
+    result = runner.invoke(cli, [
+        "optimize", str(config_path), "--validate-only", "--workflow", "unknown",
+        "--output", str(tmp_path / "output"),
+    ])
+    assert result.exit_code == exit_code, result.output
+    assert message in result.output
+    assert not (tmp_path / "output").exists()
+
+
+@pytest.mark.parametrize("status, outputs, message", [
+    ("failed", {}, "worker failed"),
+    ("completed", {"invalid_design": True, "reason": "invalid geometry"}, "invalid geometry"),
+    ("completed", {"f1": 1.0}, "Missing objective: f2"),
+])
+def test_dryrun_reports_trial_failure(runner, monkeypatch, example_yaml, status, outputs, message):
+    from aid2e.schedulers.joblib import JobLibScheduler
+    from aid2e.schedulers.base import JobStatus, StageExecutionResult
+
+    config_path, data = example_yaml
+    data["problem"]["evaluation_config"] = {
+        "trial_failure_policy": "penalty",
+        "penalty_objectives": {"f1": 100, "f2": 100},
+    }
+    config_path.write_text(yaml.safe_dump(data))
+
+    def run_stage(self, stage_name, jobs, **kwargs):
+        assert len(jobs) == 1
+        return StageExecutionResult(
+            stage_name=stage_name, success=status == "completed", artifacts={},
+            job_statuses=[JobStatus(job_id="0", status=status, outputs=outputs, stderr="worker failed")],
+        )
+
+    monkeypatch.setattr(JobLibScheduler, "run_stage", run_stage)
+    result = runner.invoke(cli, ["dryrun", str(config_path), "--run-id", "failed"])
+    assert result.exit_code == 1, result.output
+    assert message in result.output
+    assert "Dry run completed" not in result.output
+    log = config_path.parent / "output/failed/run.log"
+    assert str(log) in result.output and message in log.read_text()
 
 
 @pytest.fixture

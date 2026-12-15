@@ -143,3 +143,14 @@ Ax saves the latest fitted model as `ax_model.pkl`. With `save_model_history: tr
 `--validate-only` checks configuration loading; it does not execute jobs or verify the external software environment. Saved results do not provide automatic CLI resume.
 
 See the [CLI and runtime notes](notes/cli.md) for module structure, planned commands, and runtime responsibilities.
+
+## CLI Design Principles
+
+The CLI follows these design principles:
+
+1. **Auto-detection**: Commands should detect config type automatically.
+2. **Consistency**: Similar output formats across commands.
+3. **Composability**: JSON and YAML output formats for scripting.
+4. **Clear errors**: Specific, actionable error messages.
+5. **Progressive disclosure**: Compact by default, detailed on demand.
+6. **Exit codes**: `0` for success, `1` for command failures, and `2` for invalid CLI usage.

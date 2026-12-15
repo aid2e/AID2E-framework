@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 
 class DagNodeType(str, Enum):
     """Type of node in the DAG."""
+
     STAGE = "stage"
     JOB = "job"
 
@@ -25,9 +26,12 @@ class DagEdge(BaseModel):
         dst_id: Unique identifier of the destination node.
         edge_type: Type of dependency (results, datasets, etc).
     """
+
     src_id: str = Field(..., description="Source node ID")
     dst_id: str = Field(..., description="Destination node ID")
-    edge_type: str = Field(default="results", description="Dependency type (results, datasets, etc)")
+    edge_type: str = Field(
+        default="results", description="Dependency type (results, datasets, etc)"
+    )
 
 
 class DagNode(BaseModel):
@@ -42,9 +46,12 @@ class DagNode(BaseModel):
         depends_on: List of upstream node IDs this node depends on.
         description: Optional human-readable description.
     """
+
     node_id: str = Field(..., description="Unique node identifier")
     node_type: DagNodeType = Field(..., description="Type of node (STAGE or JOB)")
-    depends_on: List[str] = Field(default_factory=list, description="Upstream node dependencies")
+    depends_on: List[str] = Field(
+        default_factory=list, description="Upstream node dependencies"
+    )
     description: Optional[str] = Field(default=None, description="Node description")
 
 
@@ -60,9 +67,12 @@ class DagDefinition(BaseModel):
         nodes: List of all nodes in the DAG.
         edges: Optional explicit edge list (can be inferred from depends_on).
     """
+
     name: str = Field(..., description="DAG name")
     nodes: List[DagNode] = Field(..., min_items=1, description="DAG nodes")
-    edges: List[DagEdge] = Field(default_factory=list, description="Explicit edges (optional)")
+    edges: List[DagEdge] = Field(
+        default_factory=list, description="Explicit edges (optional)"
+    )
 
     @model_validator(mode="after")
     def build_edges_from_depends_on(self) -> "DagDefinition":
@@ -101,12 +111,14 @@ class TopologicalOrder(BaseModel):
         sorted_node_ids: Just the IDs in topological order.
         layers: Nodes grouped by execution layer (all nodes in layer N can run in parallel).
     """
+
     sorted_nodes: List[DagNode]
     sorted_node_ids: List[str]
     layers: List[List[DagNode]]
 
     class Config:
         """Pydantic config."""
+
         arbitrary_types_allowed = True
 
 
@@ -118,6 +130,7 @@ class CycleDetectionResult(BaseModel):
         cycle_nodes: If cycle found, the nodes forming the cycle.
         cycle_edges: If cycle found, the edges in the cycle.
     """
+
     has_cycle: bool
     cycle_nodes: Optional[List[str]] = None
     cycle_edges: Optional[List[Tuple[str, str]]] = None

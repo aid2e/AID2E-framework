@@ -22,6 +22,7 @@ def test_all_modules_importable():
 def test_from_aid2e_import():
     """Test importing modules from aid2e package."""
     from aid2e import cli, optimizers, schedulers
+
     assert cli is not None
     assert optimizers is not None
     assert schedulers is not None

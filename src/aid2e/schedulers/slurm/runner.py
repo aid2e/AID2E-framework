@@ -16,7 +16,12 @@ import time
 import uuid
 
 from aid2e.schedulers.slurm.config import SlurmRunnerConfig
-from aid2e.schedulers.base import BaseScheduler, JobStatus, StageExecutionResult, StageStatus
+from aid2e.schedulers.base import (
+    BaseScheduler,
+    JobStatus,
+    StageExecutionResult,
+    StageStatus,
+)
 
 TERMINAL_STATUSES = {"completed", "failed", "cancelled"}
 
@@ -70,8 +75,12 @@ class SlurmScheduler(BaseScheduler):
     ) -> StageExecutionResult:
         """Submit a stage and block until it reaches a terminal state."""
 
-        stage_id = self.submit_stage(stage_name, job_definitions, parallelism_policy, working_dir)
-        poll_interval = int((parallelism_policy or {}).get("poll_interval", self.config.poll_interval))
+        stage_id = self.submit_stage(
+            stage_name, job_definitions, parallelism_policy, working_dir
+        )
+        poll_interval = int(
+            (parallelism_policy or {}).get("poll_interval", self.config.poll_interval)
+        )
 
         while True:
             status = self.check_stage_status(stage_id)
@@ -116,8 +125,12 @@ class SlurmScheduler(BaseScheduler):
             output_dir = self._resolve_output_dir(job_def, job_root)
             runtime_dir.mkdir(parents=True, exist_ok=True)
             output_dir.mkdir(parents=True, exist_ok=True)
-            stdout_path = output_dir / "stdout.log" if self.config.capture_stdout else None
-            stderr_path = output_dir / "stderr.log" if self.config.capture_stderr else None
+            stdout_path = (
+                output_dir / "stdout.log" if self.config.capture_stdout else None
+            )
+            stderr_path = (
+                output_dir / "stderr.log" if self.config.capture_stderr else None
+            )
 
             script_text = self._build_batch_script(
                 job_id=job_id,
@@ -164,8 +177,13 @@ class SlurmScheduler(BaseScheduler):
 
         self._refresh_stage_status(stage_id)
         stage_state = self.stages[stage_id]
-        job_statuses = [self._job_status_from_state(self.jobs[job_id]) for job_id in stage_state["job_ids"]]
-        completed_jobs = sum(1 for status in job_statuses if status.status in TERMINAL_STATUSES)
+        job_statuses = [
+            self._job_status_from_state(self.jobs[job_id])
+            for job_id in stage_state["job_ids"]
+        ]
+        completed_jobs = sum(
+            1 for status in job_statuses if status.status in TERMINAL_STATUSES
+        )
         total_jobs = len(job_statuses)
         progress = float(completed_jobs) / float(total_jobs) if total_jobs else 1.0
 
@@ -187,18 +205,25 @@ class SlurmScheduler(BaseScheduler):
         self._refresh_stage_status(stage_id)
         stage_state = self.stages[stage_id]
         if stage_state["status"] not in TERMINAL_STATUSES:
-            raise RuntimeError(f"Stage {stage_id} is not yet finished (status={stage_state['status']})")
+            raise RuntimeError(
+                f"Stage {stage_id} is not yet finished (status={stage_state['status']})"
+            )
 
         missing_accounting = [
-            self.jobs[job_id] for job_id in stage_state["job_ids"]
-            if self.jobs[job_id]["status"] in TERMINAL_STATUSES and not self.jobs[job_id]["accounting"]
+            self.jobs[job_id]
+            for job_id in stage_state["job_ids"]
+            if self.jobs[job_id]["status"] in TERMINAL_STATUSES
+            and not self.jobs[job_id]["accounting"]
         ]
         if missing_accounting:
             time.sleep(self.config.sacct_poll_interval)
             for job_state in missing_accounting:
                 self._refresh_job_state(job_state)
                 if not job_state["accounting"]:
-                    self.logger.warning("Slurm accounting unavailable for job %s", job_state["slurm_job_id"])
+                    self.logger.warning(
+                        "Slurm accounting unavailable for job %s",
+                        job_state["slurm_job_id"],
+                    )
 
         cached = stage_state.get("result")
         if cached is not None:
@@ -230,7 +255,11 @@ class SlurmScheduler(BaseScheduler):
             job_statuses=job_statuses,
             artifacts=artifacts,
             success=stage_success,
-            error_message=None if stage_success else f"Some jobs failed in stage '{stage_state['stage_name']}'",
+            error_message=(
+                None
+                if stage_success
+                else f"Some jobs failed in stage '{stage_state['stage_name']}'"
+            ),
         )
         stage_state["result"] = result
         return result
@@ -259,7 +288,12 @@ class SlurmScheduler(BaseScheduler):
             check=False,
         )
         if proc.returncode != 0:
-            self.logger.warning("scancel failed for job %s (%s): %s", job_id, slurm_job_id, proc.stderr.strip())
+            self.logger.warning(
+                "scancel failed for job %s (%s): %s",
+                job_id,
+                slurm_job_id,
+                proc.stderr.strip(),
+            )
             return False
 
         job_state["status"] = "cancelled"
@@ -268,7 +302,9 @@ class SlurmScheduler(BaseScheduler):
         self._refresh_stage_status(job_state["stage_id"])
         return True
 
-    def _prepare_job_definition(self, job_def: Dict[str, Any], job_root: Path) -> Dict[str, Any]:
+    def _prepare_job_definition(
+        self, job_def: Dict[str, Any], job_root: Path
+    ) -> Dict[str, Any]:
         python_callable = job_def.get("function")
         if python_callable is None:
             command = str(job_def.get("command", "")).strip()
@@ -303,7 +339,11 @@ class SlurmScheduler(BaseScheduler):
             {"path": str(result_path), "format": "json"},
         ]
         return {
-            **{key: value for key, value in job_def.items() if key not in {"function", "params"}},
+            **{
+                key: value
+                for key, value in job_def.items()
+                if key not in {"function", "params"}
+            },
             "command": " ".join(shlex.quote(part) for part in command),
             "outputs": outputs,
         }
@@ -312,7 +352,9 @@ class SlurmScheduler(BaseScheduler):
         submit_root = self.config.submit_working_dir or working_dir or str(Path.cwd())
         return Path(submit_root).expanduser().resolve()
 
-    def _resolve_runtime_dir(self, job_def: Dict[str, Any], default_job_root: Path) -> Path:
+    def _resolve_runtime_dir(
+        self, job_def: Dict[str, Any], default_job_root: Path
+    ) -> Path:
         if self.config.runtime_working_dir:
             return Path(self.config.runtime_working_dir).expanduser().resolve()
 
@@ -323,7 +365,9 @@ class SlurmScheduler(BaseScheduler):
 
         return default_job_root.resolve()
 
-    def _resolve_output_dir(self, job_def: Dict[str, Any], default_job_root: Path) -> Path:
+    def _resolve_output_dir(
+        self, job_def: Dict[str, Any], default_job_root: Path
+    ) -> Path:
         payload = job_def.get("payload") or {}
         output_dir = payload.get("output_dir")
         if output_dir:
@@ -331,7 +375,9 @@ class SlurmScheduler(BaseScheduler):
         return default_job_root.resolve()
 
     def _resolve_job_resources(self, job_def: Dict[str, Any]) -> Dict[str, Any]:
-        resolved: Dict[str, Any] = {key: getattr(self.config, key) for key in RESOURCE_KEYS}
+        resolved: Dict[str, Any] = {
+            key: getattr(self.config, key) for key in RESOURCE_KEYS
+        }
         for key, value in (job_def.get("resources") or {}).items():
             if key in RESOURCE_KEYS and value is not None:
                 resolved[key] = value
@@ -380,7 +426,12 @@ class SlurmScheduler(BaseScheduler):
         return "\n".join(lines)
 
     def _submit_script(self, script_path: Path, submit_root: Path) -> str:
-        command = ["sbatch", "--parsable", *self.config.sbatch_extra_args, str(script_path)]
+        command = [
+            "sbatch",
+            "--parsable",
+            *self.config.sbatch_extra_args,
+            str(script_path),
+        ]
         proc = subprocess.run(
             command,
             cwd=str(submit_root),
@@ -396,7 +447,9 @@ class SlurmScheduler(BaseScheduler):
         stdout = proc.stdout.strip()
         job_id = stdout.split(";", 1)[0].strip()
         if not job_id:
-            raise RuntimeError(f"Could not parse Slurm job id from sbatch output: {stdout!r}")
+            raise RuntimeError(
+                f"Could not parse Slurm job id from sbatch output: {stdout!r}"
+            )
         return job_id
 
     def _refresh_stage_status(self, stage_id: str) -> None:
@@ -439,7 +492,9 @@ class SlurmScheduler(BaseScheduler):
         if not terminal:
             job_state["raw_state"] = account_state["state"]
             job_state["status"] = self._normalize_state(account_state["state"])
-        job_state["return_code"] = self._parse_exit_code(account_state.get("exit_code"), job_state["status"])
+        job_state["return_code"] = self._parse_exit_code(
+            account_state.get("exit_code"), job_state["status"]
+        )
         job_state["accounting"] = account_state["accounting"]
         job_state["last_update"] = time.time()
         self.stages[job_state["stage_id"]]["result"] = None
@@ -452,7 +507,9 @@ class SlurmScheduler(BaseScheduler):
             check=False,
         )
         if proc.returncode != 0:
-            self.logger.debug("squeue failed for %s: %s", slurm_job_id, proc.stderr.strip())
+            self.logger.debug(
+                "squeue failed for %s: %s", slurm_job_id, proc.stderr.strip()
+            )
             return None
 
         for line in proc.stdout.splitlines():
@@ -466,15 +523,23 @@ class SlurmScheduler(BaseScheduler):
 
     def _query_sacct_state(self, slurm_job_id: str) -> Optional[Dict[str, Any]]:
         proc = subprocess.run(
-            ["sacct", "-n", "-P", "-j", str(slurm_job_id),
-             "--format=JobIDRaw,State,ExitCode,Submit,Eligible,Start,End,AllocCPUS,NNodes"],
+            [
+                "sacct",
+                "-n",
+                "-P",
+                "-j",
+                str(slurm_job_id),
+                "--format=JobIDRaw,State,ExitCode,Submit,Eligible,Start,End,AllocCPUS,NNodes",
+            ],
             capture_output=True,
             text=True,
             check=False,
             env={**os.environ, "TZ": "UTC", "SLURM_TIME_FORMAT": "%Y-%m-%dT%H:%M:%S"},
         )
         if proc.returncode != 0:
-            self.logger.debug("sacct failed for %s: %s", slurm_job_id, proc.stderr.strip())
+            self.logger.debug(
+                "sacct failed for %s: %s", slurm_job_id, proc.stderr.strip()
+            )
             return None
 
         best_match: Optional[Dict[str, Any]] = None
@@ -485,22 +550,48 @@ class SlurmScheduler(BaseScheduler):
             parts = line.split("|")
             if len(parts) < 3:
                 continue
-            job_id_raw, state, exit_code = parts[0].strip(), parts[1].strip(), parts[2].strip()
+            job_id_raw, state, exit_code = (
+                parts[0].strip(),
+                parts[1].strip(),
+                parts[2].strip(),
+            )
             if job_id_raw == str(slurm_job_id):
                 accounting = {}
-                for index, key in enumerate(("submitted_at", "eligible_at", "started_at", "finished_at"), start=3):
+                for index, key in enumerate(
+                    ("submitted_at", "eligible_at", "started_at", "finished_at"),
+                    start=3,
+                ):
                     value = parts[index].strip() if index < len(parts) else ""
-                    accounting[key] = None if value in {"", "Unknown", "N/A", "None"} else f"{value}+00:00"
-                for index, key in enumerate(("allocated_cpus", "allocated_nodes"), start=7):
+                    accounting[key] = (
+                        None
+                        if value in {"", "Unknown", "N/A", "None"}
+                        else f"{value}+00:00"
+                    )
+                for index, key in enumerate(
+                    ("allocated_cpus", "allocated_nodes"), start=7
+                ):
                     value = parts[index].strip() if index < len(parts) else ""
-                    accounting[key] = None if value in {"", "Unknown", "N/A", "None"} else int(value)
-                submitted, started = accounting["submitted_at"], accounting["started_at"]
+                    accounting[key] = (
+                        None if value in {"", "Unknown", "N/A", "None"} else int(value)
+                    )
+                submitted, started = (
+                    accounting["submitted_at"],
+                    accounting["started_at"],
+                )
                 # Submission-to-start includes dependency and hold time.
                 accounting["queue_seconds"] = (
-                    (datetime.fromisoformat(started) - datetime.fromisoformat(submitted)).total_seconds()
-                    if submitted and started else None
+                    (
+                        datetime.fromisoformat(started)
+                        - datetime.fromisoformat(submitted)
+                    ).total_seconds()
+                    if submitted and started
+                    else None
                 )
-                best_match = {"state": state, "exit_code": exit_code, "accounting": accounting}
+                best_match = {
+                    "state": state,
+                    "exit_code": exit_code,
+                    "accounting": accounting,
+                }
                 break
         return best_match
 
@@ -510,7 +601,9 @@ class SlurmScheduler(BaseScheduler):
         token = raw_state.strip().upper().split()[0].rstrip("+")
         return STATE_MAP.get(token, "unknown")
 
-    def _parse_exit_code(self, exit_code: Optional[str], normalized_status: str) -> Optional[int]:
+    def _parse_exit_code(
+        self, exit_code: Optional[str], normalized_status: str
+    ) -> Optional[int]:
         if normalized_status == "completed":
             return 0
         if not exit_code:
@@ -557,7 +650,11 @@ class SlurmScheduler(BaseScheduler):
             path_obj = Path(str(output_path))
             full_path = path_obj if path_obj.is_absolute() else output_dir / path_obj
             if not full_path.exists():
-                self.logger.warning("Expected output artifact missing for %s: %s", job_state["job_id"], full_path)
+                self.logger.warning(
+                    "Expected output artifact missing for %s: %s",
+                    job_state["job_id"],
+                    full_path,
+                )
                 continue
 
             fmt = str(self._get_output_spec_value(output_spec, "format") or "").lower()

@@ -6,9 +6,7 @@ from dataclasses import dataclass, field, fields, replace
 from typing import Any, Dict, List, Optional
 import pathlib
 
-from aid2e.utilities.configurations.stack_config import (
-    StackLayerConfig
-)
+from aid2e.utilities.configurations.stack_config import StackLayerConfig
 
 
 @dataclass
@@ -41,22 +39,19 @@ class StackLayer(ABC):
     @property
     @abstractmethod
     def name(self):
-        """Name of this layer (e.g. Sim)
-        """
+        """Name of this layer (e.g. Sim)"""
         pass
 
     @property
     @abstractmethod
     def command(self):
-        """Command to be run (e.g. npsim)
-        """
+        """Command to be run (e.g. npsim)"""
         pass
 
     @property
     @abstractmethod
     def rule(self):
-        """Recipe for combining command and arguments
-        """
+        """Recipe for combining command and arguments"""
         pass
 
     @abstractmethod
@@ -98,9 +93,9 @@ class StackLayer(ABC):
         Returns:
             String of formatted arguments
         """
-        return ' '.join(arguments)
+        return " ".join(arguments)
 
-    def make_command(self, inputs: str, outputs: str, arguments:str = None) -> str:
+    def make_command(self, inputs: str, outputs: str, arguments: str = None) -> str:
         """Make command
 
         Returns command to run with all inputs outputs, and arguments formatted
@@ -114,20 +109,20 @@ class StackLayer(ABC):
         # format and sub in inputs/outputs
         in_arg = self._make_input_arg(inputs)
         out_arg = self._make_output_arg(outputs)
-        command = self.rule.replace('{{command}}', self.command)
-        command = command.replace('{{inputs}}', in_arg)
-        command = command.replace('{{outputs}}', out_arg)
+        command = self.rule.replace("{{command}}", self.command)
+        command = command.replace("{{inputs}}", in_arg)
+        command = command.replace("{{outputs}}", out_arg)
 
         # if needed, sub in any other arguments
         if arguments != None:
             other_arg = self._make_other_arg(arguments)
-            command = command.replace('{{arguments}}', other_arg)
+            command = command.replace("{{arguments}}", other_arg)
         else:
-            command = command.replace('{{arguments}}', '')
+            command = command.replace("{{arguments}}", "")
 
         # return formatted command without any
         # stray double spaces
-        return command.replace('  ', ' ')
+        return command.replace("  ", " ")
 
 
 class AnaLayer(StackLayer):
@@ -147,21 +142,22 @@ class AnaLayer(StackLayer):
         ...     arguments
         ... )
     """
+
     name = "ana"
     command = ""
-    rule = ''
+    rule = ""
 
     # FIXME should allow for users to specify how to
     # handle multiple inputs
     def _make_input_arg(self, inputs: List[str]) -> str:
         """Formats inputs for generic analysis layer"""
-        return ' '.join(inputs)
+        return " ".join(inputs)
 
     # FIXME should allow for users to specify how to
     # handle multiple outputs
     def _make_output_arg(self, outputs: List[str]) -> str:
         """Formats outputs for generic analysis layer"""
-        return ' '.join(outputs)
+        return " ".join(outputs)
 
 
 @dataclass
@@ -189,7 +185,8 @@ class ExperimentStack(ABC):
         ...     arguments
         ... )
     """
-    layers: Dict[str, StackLayer] = field(init = False, repr = False)
+
+    layers: Dict[str, StackLayer] = field(init=False, repr=False)
 
     def __post_init__(self):
         """
@@ -217,16 +214,16 @@ class ExperimentStack(ABC):
             appropriate shebang (e.g. '#!/bin/bash')
         """
         extension = pathlib.Path(script).suffix
-        shebang   = ''
+        shebang = ""
         match extension:
             case ".csh":
-                shebang = '#!/bin/csh'
+                shebang = "#!/bin/csh"
             case ".py":
-                shebang = '#!/usr/bin/env python'
+                shebang = "#!/usr/bin/env python"
             case ".sh":
-                shebang = '#!/bin/bash'
+                shebang = "#!/bin/bash"
             case _:
-                shebang = '#!/bin/sh'
+                shebang = "#!/bin/sh"
         return shebang
 
     def _make_commands(self, configs: List[StackLayerConfig]) -> List[str]:
@@ -236,16 +233,16 @@ class ExperimentStack(ABC):
         """
         commands = []
         for config in configs:
-             layer = replace(self[config.layer]) # clone layer to avoid rule/command overrides sticking
-             if config.command is not None:
-                 layer.command = config.command
-             if config.rule is not None:
-                 layer.rule = config.rule
-             commands.append(
-                 layer.make_command(
-                     config.inputs, config.outputs, config.arguments
-                  )
-             )
+            layer = replace(
+                self[config.layer]
+            )  # clone layer to avoid rule/command overrides sticking
+            if config.command is not None:
+                layer.command = config.command
+            if config.rule is not None:
+                layer.rule = config.rule
+            commands.append(
+                layer.make_command(config.inputs, config.outputs, config.arguments)
+            )
         return commands
 
     def prepare_for_execution(**kwargs) -> Optional[str]:
@@ -278,7 +275,7 @@ class ExperimentStack(ABC):
         script: str,
         configs: List[StackLayerConfig],
         preparations: str = None,
-        **kwargs
+        **kwargs,
     ) -> None:
         """Make driver script
 
@@ -296,7 +293,7 @@ class ExperimentStack(ABC):
         commands.insert(0, self._determine_shebang(script))
 
         text = "\n\n".join(commands)
-        with open(script, 'w') as driver:
+        with open(script, "w") as driver:
             driver.write(text)
 
     @abstractmethod

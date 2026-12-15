@@ -30,6 +30,7 @@ class ParameterGroup(BaseModel):
         ...     'pitch': RangeParameter(value=25, bounds=[10, 50])
         ... })
     """
+
     parameters: Dict[str, Parameter]
 
 
@@ -57,10 +58,11 @@ class ParameterConstraint(BaseModel):
         >>> constraint.validate_syntax(['tracker.cost', 'magnet.cost'])
         (True, None)
     """
+
     name: str
     description: Optional[str] = None
     rule: str  # Mathematical expression like "x1 + x2 < 10"
-    key: ClassVar[str] = 'parameter_constraints'
+    key: ClassVar[str] = "parameter_constraints"
 
     def extract_parameter_names(self) -> Set[str]:
         """Extract parameter names referenced in the constraint rule.
@@ -81,10 +83,12 @@ class ParameterConstraint(BaseModel):
             ['detector.limit', 'magnet.y', 'tracker.x']
         """
         # Find all qualified parameter names (e.g., "group.param")
-        pattern = r'\b([a-zA-Z_][a-zA-Z0-9_]*\.[a-zA-Z_][a-zA-Z0-9_]*)\b'
+        pattern = r"\b([a-zA-Z_][a-zA-Z0-9_]*\.[a-zA-Z_][a-zA-Z0-9_]*)\b"
         return set(re.findall(pattern, self.rule))
 
-    def validate_syntax(self, valid_param_names: List[str]) -> Tuple[bool, Optional[str]]:
+    def validate_syntax(
+        self, valid_param_names: List[str]
+    ) -> Tuple[bool, Optional[str]]:
         """Validate constraint syntax and parameter references.
 
         Checks that:
@@ -115,7 +119,7 @@ class ParameterConstraint(BaseModel):
         """
         # 1. Check if rule is parseable Python syntax
         try:
-            ast.parse(self.rule, mode='eval')
+            ast.parse(self.rule, mode="eval")
         except SyntaxError as e:
             return False, f"Invalid syntax in constraint rule: {e}"
 
@@ -125,7 +129,10 @@ class ParameterConstraint(BaseModel):
         unknown_params = referenced_params - valid_set
 
         if unknown_params:
-            return False, f"Unknown parameters in constraint: {', '.join(sorted(unknown_params))}"
+            return (
+                False,
+                f"Unknown parameters in constraint: {', '.join(sorted(unknown_params))}",
+            )
 
         return True, None
 
@@ -169,7 +176,7 @@ class ParameterConstraint(BaseModel):
         expr = self.rule
         for param_name, value in param_values.items():
             # Use word boundaries to avoid partial matches
-            expr = re.sub(rf'\b{re.escape(param_name)}\b', str(value), expr)
+            expr = re.sub(rf"\b{re.escape(param_name)}\b", str(value), expr)
 
         try:
             # Evaluate the expression
@@ -202,7 +209,8 @@ class DesignParameters(RootModel[Dict[str, ParameterGroup]]):
         - Qualified names are injected at validation time.
         - Parameter uniqueness is enforced through qualified naming.
     """
-    key: ClassVar[str] = 'design_parameters'
+
+    key: ClassVar[str] = "design_parameters"
 
     @model_validator(mode="before")
     @classmethod
@@ -259,12 +267,15 @@ class DesignConfig(BaseModel):
         >>> # Constraints are already syntax-validated
         >>> search_space = SearchSpace.from_design_config(config)
     """
-    design_parameters: DesignParameters
-    parameter_constraints: Optional[List[ParameterConstraint]] = Field(default_factory=list)
-    optimization_groups: Optional[Dict[str, List[str]]] = Field(default_factory=dict)
-    key: ClassVar[str] = 'design_space'
 
-    @model_validator(mode='after')
+    design_parameters: DesignParameters
+    parameter_constraints: Optional[List[ParameterConstraint]] = Field(
+        default_factory=list
+    )
+    optimization_groups: Optional[Dict[str, List[str]]] = Field(default_factory=dict)
+    key: ClassVar[str] = "design_space"
+
+    @model_validator(mode="after")
     def validate_constraints_syntax(self) -> "DesignConfig":
         """Validate all constraint syntax and parameter references.
 
@@ -291,9 +302,7 @@ class DesignConfig(BaseModel):
         for constraint in self.parameter_constraints:
             is_valid, error_msg = constraint.validate_syntax(valid_param_names)
             if not is_valid:
-                raise ValueError(
-                    f"Invalid constraint '{constraint.name}': {error_msg}"
-                )
+                raise ValueError(f"Invalid constraint '{constraint.name}': {error_msg}")
 
         return self
 
@@ -357,7 +366,7 @@ class DesignConfig(BaseModel):
         """
         flat = self.get_flat_parameters()
         param = flat.get(param_name)
-        if param and hasattr(param, 'bounds'):
+        if param and hasattr(param, "bounds"):
             return param.bounds
         return None
 
@@ -381,7 +390,7 @@ class DesignConfig(BaseModel):
         """
         flat = self.get_flat_parameters()
         param = flat.get(param_name)
-        if param and hasattr(param, 'choices'):
+        if param and hasattr(param, "choices"):
             return param.choices
         return None
 
@@ -394,7 +403,11 @@ class DesignConfig(BaseModel):
         Returns:
             List of parameters in group
         """
-        return self.optimization_groups.get(group_name) if self.optimization_groups else None
+        return (
+            self.optimization_groups.get(group_name)
+            if self.optimization_groups
+            else None
+        )
 
     def get_all_optimization_groups(self) -> Dict[str, List[str]]:
         """Get all optimization groups.
@@ -404,7 +417,9 @@ class DesignConfig(BaseModel):
         """
         return self.optimization_groups or {}
 
-    def check_constraints(self, param_values: Dict[str, float]) -> Tuple[bool, List[str]]:
+    def check_constraints(
+        self, param_values: Dict[str, float]
+    ) -> Tuple[bool, List[str]]:
         """Check all constraints against provided parameter values at runtime.
 
         Evaluates each constraint rule with the given parameter values.
@@ -481,6 +496,7 @@ class DesignConfigLoader:
         >>> }
         >>> config = DesignConfigLoader.load(yaml)
     """
+
     space_key = DesignConfig.key
     param_key = DesignParameters.key
     constrain_key = ParameterConstraint.key
@@ -488,7 +504,7 @@ class DesignConfigLoader:
     @classmethod
     def _extract_design_space_payload(cls, raw: Dict[str, Any]) -> Dict[str, Any]:
         """Extract canonical design space payload from loaded data.
-        
+
         Args:
             raw: Dictionary loaded from YAML file or inline config.
 
@@ -506,7 +522,9 @@ class DesignConfigLoader:
         if not isinstance(payload, dict):
             raise ValueError(f"{cls.space_key} must be a mapping.")
         if cls.param_key not in payload:
-            raise KeyError(f"Required block {cls.param_key} not found in {cls.space_key}")
+            raise KeyError(
+                f"Required block {cls.param_key} not found in {cls.space_key}"
+            )
 
         # throw errors if any legacy configurations are being used
         if "design_constraints" in payload or "design_constraints" in raw:
@@ -546,13 +564,15 @@ class DesignConfigLoader:
             raise FileNotFoundError(f"Design parameters file not found: {file_path}")
 
         payload = None
-        with open(file_path, 'r') as f:
+        with open(file_path, "r") as f:
             loaded_data = yaml.safe_load(f)
             payload = cls._extract_design_space_payload(loaded_data)
         return payload
 
     @classmethod
-    def _process_inputs(cls, file_path: str = None, design_data: Dict[str, Any] = None) -> Dict[str, Any]:
+    def _process_inputs(
+        cls, file_path: str = None, design_data: Dict[str, Any] = None
+    ) -> Dict[str, Any]:
         """Process inputs to load
 
         Either loads a configuration file and extracts design space config,
@@ -585,7 +605,9 @@ class DesignConfigLoader:
         is_data_provided = design_data is not None
         is_file_provided = file_path is not None
         if is_data_provided and is_file_provided:
-            raise RuntimeWarning(f"Both data and a file path ({file_path}) were provided. Defaulting to data.")
+            raise RuntimeWarning(
+                f"Both data and a file path ({file_path}) were provided. Defaulting to data."
+            )
 
         payload = None
         if is_data_provided:
@@ -593,17 +615,21 @@ class DesignConfigLoader:
         elif is_file_provided:
             payload = cls._resolve_design_space(file_path=file_path)
         else:
-            raise RuntimeError("Provide either data as a dictionary or a path to a file")
+            raise RuntimeError(
+                "Provide either data as a dictionary or a path to a file"
+            )
 
         data = {cls.param_key: payload[cls.param_key]}
         if cls.constrain_key in payload:
             data[cls.constrain_key] = payload[cls.constrain_key]
-        if 'optimization_groups' in payload:
-            data['optimization_groups'] = payload['optimization_groups']
+        if "optimization_groups" in payload:
+            data["optimization_groups"] = payload["optimization_groups"]
         return data
 
     @staticmethod
-    def load(file_path: str = None, design_data: Dict[str, Any] = None) -> "DesignConfig":
+    def load(
+        file_path: str = None, design_data: Dict[str, Any] = None
+    ) -> "DesignConfig":
         """Load design configuration.
 
         Args:

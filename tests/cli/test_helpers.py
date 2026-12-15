@@ -15,10 +15,7 @@ class TestConfigTypeDetection:
 
     def test_detect_full_config(self):
         """Full config has both problem and optimizer."""
-        data = {
-            "problem": {"name": "test"},
-            "optimizer": {"name": "test"}
-        }
+        data = {"problem": {"name": "test"}, "optimizer": {"name": "test"}}
         assert detect_config_type(data) == "full"
 
     def test_detect_problem_only(self):
@@ -58,47 +55,34 @@ class TestParameterCounting:
     def test_count_single_group(self):
         """Count parameters in single group."""
         params = {
-            "group1": {
-                "parameters": {
-                    "x1": {"value": 0.5},
-                    "x2": {"value": 1.0}
-                }
-            }
+            "group1": {"parameters": {"x1": {"value": 0.5}, "x2": {"value": 1.0}}}
         }
         assert count_parameters(params) == 2
 
     def test_count_multiple_groups(self):
         """Count parameters across multiple groups."""
         params = {
-            "group1": {
-                "parameters": {
-                    "x1": {"value": 0.5},
-                    "x2": {"value": 1.0}
-                }
-            },
+            "group1": {"parameters": {"x1": {"value": 0.5}, "x2": {"value": 1.0}}},
             "group2": {
                 "parameters": {
                     "y1": {"value": 2.0},
                     "y2": {"value": 3.0},
-                    "y3": {"value": 4.0}
+                    "y3": {"value": 4.0},
                 }
-            }
+            },
         }
         assert count_parameters(params) == 5
 
     def test_count_empty_groups(self):
         """Count zero when groups have no parameters."""
-        params = {
-            "group1": {"parameters": {}},
-            "group2": {"parameters": {}}
-        }
+        params = {"group1": {"parameters": {}}, "group2": {"parameters": {}}}
         assert count_parameters(params) == 0
 
     def test_count_missing_parameters_key(self):
         """Handle groups without 'parameters' key."""
         params = {
             "group1": {"parameters": {"x1": {}}},
-            "group2": {"other_key": "value"}  # Missing parameters key
+            "group2": {"other_key": "value"},  # Missing parameters key
         }
         assert count_parameters(params) == 1
 
@@ -116,12 +100,9 @@ class TestDescriptionExtraction:
             "problem": {
                 "name": "Test Problem",
                 "type": "toy",
-                "objectives": [{"name": "f1"}, {"name": "f2"}]
+                "objectives": [{"name": "f1"}, {"name": "f2"}],
             },
-            "optimizer": {
-                "name": "ax",
-                "parameters": {"n_iterations": 50}
-            }
+            "optimizer": {"name": "ax", "parameters": {"n_iterations": 50}},
         }
         result = extract_description_data(data, "full")
 
@@ -138,7 +119,7 @@ class TestDescriptionExtraction:
             "problem": {
                 "name": "Test Problem",
                 "type": "custom",
-                "objectives": [{"name": "f1"}]
+                "objectives": [{"name": "f1"}],
             }
         }
         result = extract_description_data(data, "problem")
@@ -154,7 +135,7 @@ class TestDescriptionExtraction:
             "optimizer": {
                 "name": "ax",
                 "type": "Bayesian",
-                "parameters": {"n_iterations": 100}
+                "parameters": {"n_iterations": 100},
             }
         }
         result = extract_description_data(data, "optimizer")
@@ -169,17 +150,10 @@ class TestDescriptionExtraction:
         data = {
             "design_space": {
                 "design_parameters": {
-                    "group1": {
-                        "parameters": {"x1": {}, "x2": {}}
-                    },
-                    "group2": {
-                        "parameters": {"y1": {}}
-                    }
+                    "group1": {"parameters": {"x1": {}, "x2": {}}},
+                    "group2": {"parameters": {"y1": {}}},
                 },
-                "parameter_constraints": [
-                    {"name": "c1"},
-                    {"name": "c2"}
-                ]
+                "parameter_constraints": [{"name": "c1"}, {"name": "c2"}],
             }
         }
         result = extract_description_data(data, "design")
@@ -193,10 +167,8 @@ class TestDescriptionExtraction:
         """Handle canonical parameter_constraints key."""
         data = {
             "design_space": {
-                "design_parameters": {
-                    "group1": {"parameters": {"x1": {}}}
-                },
-                "parameter_constraints": [{"name": "c1"}]
+                "design_parameters": {"group1": {"parameters": {"x1": {}}}},
+                "parameter_constraints": [{"name": "c1"}],
             }
         }
         result = extract_description_data(data, "design")

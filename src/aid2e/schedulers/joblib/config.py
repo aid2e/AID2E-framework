@@ -5,7 +5,9 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from aid2e.utilities.configurations.scheduler_registry import register as register_runner_config
+from aid2e.utilities.configurations.scheduler_registry import (
+    register as register_runner_config,
+)
 
 
 class JobLibRunnerConfig(BaseModel):
@@ -17,6 +19,7 @@ class JobLibRunnerConfig(BaseModel):
         timeout: Optional per-job timeout in seconds.
         verbose: JobLib verbosity level (0-11).
     """
+
     n_jobs: int = Field(
         default=-1,
         description="Number of jobs for parallel execution. -1 means use all processors",

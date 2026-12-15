@@ -122,8 +122,14 @@ class DAGExecutor:
         else:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             if self.problem_config is not None:
-                work_root = Path(self.problem_config.work_location) / workflow.name / timestamp
-                output_root = Path(self.problem_config.output_location) / workflow.name / timestamp
+                work_root = (
+                    Path(self.problem_config.work_location) / workflow.name / timestamp
+                )
+                output_root = (
+                    Path(self.problem_config.output_location)
+                    / workflow.name
+                    / timestamp
+                )
             else:
                 output_root = self.base_output_dir / workflow.name / timestamp
                 work_root = output_root
@@ -184,12 +190,15 @@ class DAGExecutor:
         try:
             if runner_type == "JobLibRunner":
                 from aid2e.schedulers.joblib.runner import JobLibScheduler
+
                 return JobLibScheduler(config=config)
             elif runner_type == "PanDAiDDSRunner":
                 from aid2e.schedulers.panda_idds.runner import PanDAiDDSScheduler
+
                 return PanDAiDDSScheduler(config=config)
             elif runner_type == "SlurmRunner":
                 from aid2e.schedulers.slurm.runner import SlurmScheduler
+
                 return SlurmScheduler(config=config)
             else:
                 raise ValueError(f"Unknown scheduler runner_type: {runner_type}")
@@ -244,7 +253,9 @@ class DAGExecutor:
             {name: str(directory) for name, directory in workflow_dirs.items()}
         )
         if self.config_dir is not None:
-            self.workflow_context.parameters.setdefault("config_dir", str(self.config_dir))
+            self.workflow_context.parameters.setdefault(
+                "config_dir", str(self.config_dir)
+            )
 
         try:
             if (
@@ -252,18 +263,28 @@ class DAGExecutor:
                 and self.problem_config.design_config is not None
                 and self.workflow.stack_type is not None
             ):
-                stack_class = StackRegistry.get_experimental_stack(self.workflow.stack_type)
+                stack_class = StackRegistry.get_experimental_stack(
+                    self.workflow.stack_type
+                )
                 stack = stack_class()
-                self.logger.checkpoint("geometry_prepare_start", "start", "Preparing workflow geometry")
+                self.logger.checkpoint(
+                    "geometry_prepare_start", "start", "Preparing workflow geometry"
+                )
                 prepared_geometry_dir = stack.prepare_workflow_geometry(
                     workflow_dir=str(self.output_dir),
                     design_point=design_point,
                     problem_config=self.problem_config,
                     workflow_id=self.workflow.name,
                 )
-                self.logger.checkpoint("geometry_prepare_complete", "success", "Workflow geometry prepared")
-                self.workflow_context.parameters["prepared_geometry_dir"] = prepared_geometry_dir
-                self.logger.log_info(f"Prepared geometry once at: {prepared_geometry_dir}")
+                self.logger.checkpoint(
+                    "geometry_prepare_complete", "success", "Workflow geometry prepared"
+                )
+                self.workflow_context.parameters["prepared_geometry_dir"] = (
+                    prepared_geometry_dir
+                )
+                self.logger.log_info(
+                    f"Prepared geometry once at: {prepared_geometry_dir}"
+                )
 
             for branch in self._get_branches():
                 self._execute_branch(branch, design_point)
@@ -302,7 +323,9 @@ class DAGExecutor:
             # This can be extended to support legacy workflows with direct stages
             return []
 
-    def _execute_branch(self, branch: BranchDefinition, design_point: Dict[str, Any]) -> None:
+    def _execute_branch(
+        self, branch: BranchDefinition, design_point: Dict[str, Any]
+    ) -> None:
         """Execute a single branch.
 
         Args:
@@ -356,8 +379,13 @@ class DAGExecutor:
                         self._execute_stage(stage, branch, branch_context, design_point)
                     except Exception as error:
                         self.logger.checkpoint(
-                            "stage_error", "error", str(error),
-                            context={"stage_name": stage.name, "branch_name": branch.name},
+                            "stage_error",
+                            "error",
+                            str(error),
+                            context={
+                                "stage_name": stage.name,
+                                "branch_name": branch.name,
+                            },
                         )
                         raise
 
@@ -468,7 +496,9 @@ class DAGExecutor:
                     job_id = job_id + f"_{n_seen - 1}"
                     job.name = job_id
                 task_id = f"{stage.name}:{job_id}"
-                self._execute_job(job, n_seen, job_id, task_id, stage_context, design_point)
+                self._execute_job(
+                    job, n_seen, job_id, task_id, stage_context, design_point
+                )
 
         if stage.objective_plan is not None:
             payload = self._execute_objective_plan(
@@ -552,7 +582,9 @@ class DAGExecutor:
         # Prepare parallelism policy from stage config
         retry_max = stage.parallelism.retry_max
         if "max_retries" in self.scheduler_config:
-            retry_max = min(stage.parallelism.retry_max, self.scheduler_config["max_retries"])
+            retry_max = min(
+                stage.parallelism.retry_max, self.scheduler_config["max_retries"]
+            )
 
         parallelism_policy = {
             "max_concurrent": stage.parallelism.max_concurrent,
@@ -577,16 +609,24 @@ class DAGExecutor:
             self._process_scheduler_results(result, jobs, stage.name)
 
             if not result.success:
-                failed = [status for status in result.job_statuses if status.status != "completed"]
-                invalid_codes = {job["job_id"]: job["job_context"].payload.get("invalid_design_exit_codes", []) for job in job_definitions}
+                failed = [
+                    status
+                    for status in result.job_statuses
+                    if status.status != "completed"
+                ]
+                invalid_codes = {
+                    job["job_id"]: job["job_context"].payload.get(
+                        "invalid_design_exit_codes", []
+                    )
+                    for job in job_definitions
+                }
                 if failed and all(
-                    status.status == "failed" and status.return_code in invalid_codes.get(status.job_id, [])
+                    status.status == "failed"
+                    and status.return_code in invalid_codes.get(status.job_id, [])
                     for status in failed
                 ):
                     raise InvalidDesignError(f"Stage {stage.name}: invalid design")
-                raise RuntimeError(
-                    f"Stage {stage.name} failed: {result.error_message}"
-                )
+                raise RuntimeError(f"Stage {stage.name} failed: {result.error_message}")
 
         except Exception as e:
             self.logger.checkpoint(
@@ -705,9 +745,9 @@ class DAGExecutor:
         for layer in engine.layers:
             engine._apply_template_substitution(layer, job_context)
             engine._resolve_relative_paths(layer)
-            job_context.xcom_push(f'{layer.name}:inputs', layer.inputs)
-            job_context.xcom_push(f'{layer.name}:outputs', layer.outputs)
-            job_context.xcom_push(f'{layer.name}:arguments', layer.arguments)
+            job_context.xcom_push(f"{layer.name}:inputs", layer.inputs)
+            job_context.xcom_push(f"{layer.name}:outputs", layer.outputs)
+            job_context.xcom_push(f"{layer.name}:arguments", layer.arguments)
 
         stack = engine.stack_class()
         preparations = stack.prepare_for_execution(context=job_context)
@@ -772,7 +812,9 @@ class DAGExecutor:
             "design_file": design_file,
             "python_executable": sys.executable,
             "repo_root": str(Path(__file__).resolve().parents[4]),
-            "prepared_geometry_dir": self.workflow_context.parameters.get("prepared_geometry_dir"),
+            "prepared_geometry_dir": self.workflow_context.parameters.get(
+                "prepared_geometry_dir"
+            ),
             "stage_outputs": {},
             "xcom": self.global_xcom,
         }
@@ -958,13 +1000,20 @@ class DAGExecutor:
 
         if stage.job_factory:
             if any(job.job_factory for job in stage.jobs):
-                raise ValueError("Use either stage-level or job-level factories, not both")
+                raise ValueError(
+                    "Use either stage-level or job-level factories, not both"
+                )
             return self._expand_job(stage.jobs[0], stage.job_factory, stage.name)
 
-        return [expanded for job in stage.jobs
-                for expanded in self._expand_job(job, job.job_factory, stage.name)]
+        return [
+            expanded
+            for job in stage.jobs
+            for expanded in self._expand_job(job, job.job_factory, stage.name)
+        ]
 
-    def _expand_job(self, template_job: JobDefinition, factory: Optional[JobFactory], stage_id: str) -> List[JobDefinition]:
+    def _expand_job(
+        self, template_job: JobDefinition, factory: Optional[JobFactory], stage_id: str
+    ) -> List[JobDefinition]:
         """Expand one template using the existing factory types."""
         if factory is None:
             return [template_job]
@@ -1002,7 +1051,9 @@ class DAGExecutor:
                     template_job.model_copy(
                         deep=True,
                         update={
-                            "name": payload.get("job_name", f"{template_job.name}_{index}"),
+                            "name": payload.get(
+                                "job_name", f"{template_job.name}_{index}"
+                            ),
                             "payload": {
                                 **template_job.payload,
                                 "job_index": index,
@@ -1041,7 +1092,9 @@ class DAGExecutor:
             context={"job_id": job_id, "job_name": job.name},
         )
 
-        execution_dir, output_dir = self._build_job_directories(stage_context.stage_id, job_id)
+        execution_dir, output_dir = self._build_job_directories(
+            stage_context.stage_id, job_id
+        )
 
         # Create job context
         job_context = JobContext(
@@ -1069,19 +1122,28 @@ class DAGExecutor:
             # attempts (1st attempt + retry_max retries)
             result = None
             success = False
-            n_attempts = stage_context.parameters['retry_max'] + 1
+            n_attempts = stage_context.parameters["retry_max"] + 1
             for attempt in range(0, n_attempts):
                 attempt_result = engine.execute(job_context)
-                if attempt_result and not attempt_result['completed'] and attempt_result.get('return_value') in job_context.payload.get("invalid_design_exit_codes", []):
+                if (
+                    attempt_result
+                    and not attempt_result["completed"]
+                    and attempt_result.get("return_value")
+                    in job_context.payload.get("invalid_design_exit_codes", [])
+                ):
                     raise InvalidDesignError(f"Job {job_id}: invalid design")
-                if attempt_result is not None and attempt_result['completed']:
+                if attempt_result is not None and attempt_result["completed"]:
                     result = attempt_result
                     success = True
                 else:
                     if attempt + 1 < n_attempts:
-                        job_context.add_log(f"Job {job_id} attempt {attempt} failed; retrying...")
+                        job_context.add_log(
+                            f"Job {job_id} attempt {attempt} failed; retrying..."
+                        )
                     else:
-                        job_context.add_log(f"Job {job_id} failed after max number of retries")
+                        job_context.add_log(
+                            f"Job {job_id} failed after max number of retries"
+                        )
 
             # If execution was successful, push result in XCom
             # Otherwise execution failed, so throw runtime error
@@ -1129,7 +1191,9 @@ class DAGExecutor:
             return ContainerExecutionEngine(
                 engine_id=job_id,
                 image=job.payload.get("image", "python:3.9"),
-                command=job.payload.get("container_command", ["/bin/bash", "-c", job.command]),
+                command=job.payload.get(
+                    "container_command", ["/bin/bash", "-c", job.command]
+                ),
                 environment=job.payload.get("environment", {}),
                 volumes=job.payload.get("volumes", {}),
                 resources=job.resources,
@@ -1193,11 +1257,13 @@ class DAGExecutor:
         }
         objective_names.update(combined_metric_names)
         output_key_map = {name: name for name in objective_names}
-        output_key_map.update({
-            metric.metric_key: metric.name
-            for plan in self.workflow.combined_objectives
-            for metric in plan.metrics
-        })
+        output_key_map.update(
+            {
+                metric.metric_key: metric.name
+                for plan in self.workflow.combined_objectives
+                for metric in plan.metrics
+            }
+        )
         objective_key_map = dict(output_key_map)
         objective_key_map.update(
             {
@@ -1310,19 +1376,14 @@ class DAGExecutor:
             )
             for step in plan.steps.stages
         ]
-        step_order = topological_sort(
-            DagDefinition(name="objective_plan", nodes=nodes)
-        )
+        step_order = topological_sort(DagDefinition(name="objective_plan", nodes=nodes))
 
         for step_name in [
             node.node_id for layer in step_order.layers for node in layer
         ]:
             step = steps_by_name[step_name]
             self._apply_xcom_substitutions(step, self.global_xcom)
-            inputs = {
-                dep: step_results[dep]
-                for dep in step.depends_on
-            }
+            inputs = {dep: step_results[dep] for dep in step.depends_on}
             inputs.update(step.inputs)
             if step.inline is not None:
                 result = self._execute_inline_objective_step(
@@ -1363,30 +1424,51 @@ class DAGExecutor:
         #     steps across the entire execution chain have
         #     access to the relevant info
         substitutions = {
-            "{{xcom[key]}}":
-                (lambda text, xcom:
-                    re.sub(r"{{xcom\[(.*?)\]}}", lambda match: str(xcom[match.group(1)]), text)),
-            "{{xcom[key](acc)}}":
-                (lambda text, xcom:
-                    re.sub(r"{{xcom\[(.*?)\]\((.*?)\)}}",
-                           lambda match: str(xcom[match.group(1)][literal_eval(match.group(2))]),
-                           text)),
-            "{{inputs[key](acc)}}":
-                (lambda text, xcom:
-                    re.sub(r"{{inputs\[(.*?)\]\((.*?)\)}}",
-                           lambda match: str(xcom[match.group(1) + ':inputs'][literal_eval(match.group(2))]),
-                           text)),
-            "{{outputs[key](acc)}}":
-                (lambda text, xcom:
-                    re.sub(r"{{outputs\[(.*?)\]\((.*?)\)}}",
-                           lambda match: str(xcom[match.group(1) + ':outputs'][literal_eval(match.group(2))]),
-                           text)),
-            "{{arguments[key](acc)}}":
-                (lambda text, xcom:
-                    re.sub(r"{{arguments\[(.*?)\]\((.*?)\)}}",
-                    lambda match: str(xcom[match.group(1) + ':arguments'][literal_eval(match.group(2))]),
-                    text)),
+            "{{xcom[key]}}": (
+                lambda text, xcom: re.sub(
+                    r"{{xcom\[(.*?)\]}}", lambda match: str(xcom[match.group(1)]), text
+                )
+            ),
+            "{{xcom[key](acc)}}": (
+                lambda text, xcom: re.sub(
+                    r"{{xcom\[(.*?)\]\((.*?)\)}}",
+                    lambda match: str(
+                        xcom[match.group(1)][literal_eval(match.group(2))]
+                    ),
+                    text,
+                )
+            ),
+            "{{inputs[key](acc)}}": (
+                lambda text, xcom: re.sub(
+                    r"{{inputs\[(.*?)\]\((.*?)\)}}",
+                    lambda match: str(
+                        xcom[match.group(1) + ":inputs"][literal_eval(match.group(2))]
+                    ),
+                    text,
+                )
+            ),
+            "{{outputs[key](acc)}}": (
+                lambda text, xcom: re.sub(
+                    r"{{outputs\[(.*?)\]\((.*?)\)}}",
+                    lambda match: str(
+                        xcom[match.group(1) + ":outputs"][literal_eval(match.group(2))]
+                    ),
+                    text,
+                )
+            ),
+            "{{arguments[key](acc)}}": (
+                lambda text, xcom: re.sub(
+                    r"{{arguments\[(.*?)\]\((.*?)\)}}",
+                    lambda match: str(
+                        xcom[match.group(1) + ":arguments"][
+                            literal_eval(match.group(2))
+                        ]
+                    ),
+                    text,
+                )
+            ),
         }
+
         def substitute(text) -> str:
             result = text
             for template, substitution in substitutions.items():

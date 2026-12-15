@@ -16,8 +16,8 @@ from .workflow_config import WorkflowDefinition, WorkflowsConfiguration
 
 
 class FullConfig(BaseModel):
-    """Complete configuration combining problem, optimizer, scheduler, and workflows.
-    """
+    """Complete configuration combining problem, optimizer, scheduler, and workflows."""
+
     problem: ProblemConfiguration
     optimizer: OptimizerConfiguration
     scheduler: Optional[SchedulerConfiguration] = None
@@ -101,7 +101,9 @@ def _normalize_workflows_data(
     return WorkflowsConfiguration(**workflows_raw)
 
 
-def _normalize_full_config_data(data: Dict[str, Any], config_path: Path) -> Dict[str, Any]:
+def _normalize_full_config_data(
+    data: Dict[str, Any], config_path: Path
+) -> Dict[str, Any]:
     """Normalize canonical YAML into a FullConfig-friendly dict."""
     if "problem" not in data:
         raise ValueError("Config must contain a 'problem' section")

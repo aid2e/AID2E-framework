@@ -21,7 +21,12 @@ from ._helpers import (
 
 @click.command()
 @click.argument("config_file", type=click.Path(exists=True))
-@click.option("--format", type=click.Choice(["text", "json", "yaml"]), default="text", help="Output format")
+@click.option(
+    "--format",
+    type=click.Choice(["text", "json", "yaml"]),
+    default="text",
+    help="Output format",
+)
 @click.option("--compact", is_flag=True, help="Show compact summary")
 def describe(config_file: str, format: str, compact: bool):
     """
@@ -47,6 +52,7 @@ def describe(config_file: str, format: str, compact: bool):
             format_description_text(data, config_type, compact, config_file)
         elif format == "json":
             import json
+
             description = extract_description_data(data, config_type)
             click.echo(json.dumps(description, indent=2))
         elif format == "yaml":
@@ -60,7 +66,12 @@ def describe(config_file: str, format: str, compact: bool):
 
 @click.command(name="inspect")
 @click.argument("config_file", type=click.Path(exists=True))
-@click.option("--section", type=click.Choice(["problem", "optimizer", "design", "all"]), default="all", help="Section to inspect")
+@click.option(
+    "--section",
+    type=click.Choice(["problem", "optimizer", "design", "all"]),
+    default="all",
+    help="Section to inspect",
+)
 def inspect(config_file: str, section: str):
     """
     Display detailed information about a configuration file.
@@ -85,10 +96,12 @@ def inspect(config_file: str, section: str):
             inspect_full_config(config, section)
         elif config_type == "problem":
             from aid2e.utilities.configurations import ProblemConfigLoader
+
             config = ProblemConfigLoader.load(config_file)
             inspect_problem_config(config)
         elif config_type == "design":
             from aid2e.utilities.configurations import DesignConfigLoader
+
             config = DesignConfigLoader.load(config_file)
             inspect_design_config(config)
         else:
@@ -127,16 +140,24 @@ def validate(config_file: str):
             config = load_config(config_file)
         elif config_type == "problem":
             from aid2e.utilities.configurations import ProblemConfigLoader
+
             config = ProblemConfigLoader.load(config_file)
         elif config_type == "design":
             from aid2e.utilities.configurations import DesignConfigLoader
+
             config = DesignConfigLoader.load(config_file)
         elif config_type == "optimizer":
             from aid2e.utilities.configurations import OptimizerConfiguration
+
             opt = data.get("optimizer", data)
             config = OptimizerConfiguration(**opt)
         else:
-            click.echo(click.style("⚠ Unknown configuration type, performing basic YAML validation only", fg="yellow"))
+            click.echo(
+                click.style(
+                    "⚠ Unknown configuration type, performing basic YAML validation only",
+                    fg="yellow",
+                )
+            )
             click.echo(click.style("✓ YAML syntax is valid", fg="green"))
             return
 
@@ -144,9 +165,15 @@ def validate(config_file: str):
         click.echo(f"  Type: {config_type}")
 
         if config_type in ["full", "problem"]:
-            param_count = len(config.problem.design_config.get_parameter_names() if config_type == "full" else config.design_config.get_parameter_names())
+            param_count = len(
+                config.problem.design_config.get_parameter_names()
+                if config_type == "full"
+                else config.design_config.get_parameter_names()
+            )
             click.echo(f"  Parameters: {param_count}")
 
     except Exception as e:
-        click.echo(click.style(f"✗ Validation failed: {e}", fg="red", bold=True), err=True)
+        click.echo(
+            click.style(f"✗ Validation failed: {e}", fg="red", bold=True), err=True
+        )
         sys.exit(1)

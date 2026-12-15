@@ -10,18 +10,20 @@ from aid2e.utilities.workflows.execution_logger import ExecutionLogger
 
 class RuleResolutionError(Exception):
     """Raised when rule resolution fails."""
+
     pass
 
 
 class PayloadValidationError(Exception):
     """Raised when payload validation fails."""
+
     pass
 
 
 def resolve_payload_templates(
     payload: Dict[str, Any],
     context: Dict[str, Any],
-    logger: Optional[ExecutionLogger] = None
+    logger: Optional[ExecutionLogger] = None,
 ) -> Dict[str, Any]:
     """Resolve template variables in payload dict.
 
@@ -64,7 +66,7 @@ def resolve_payload_templates(
             stage="payload_template_resolution",
             status="start",
             message="Resolving payload template variables",
-            context={"payload_keys": list(payload.keys())}
+            context={"payload_keys": list(payload.keys())},
         )
 
     resolved = {}
@@ -79,7 +81,11 @@ def resolve_payload_templates(
         elif isinstance(value, list):
             # Resolve list items
             resolved[key] = [
-                _resolve_template_string(item, context, logger) if isinstance(item, str) else item
+                (
+                    _resolve_template_string(item, context, logger)
+                    if isinstance(item, str)
+                    else item
+                )
                 for item in value
             ]
         else:
@@ -93,17 +99,17 @@ def resolve_payload_templates(
             message="Payload templates resolved successfully",
             context={
                 "resolved_keys": list(resolved.keys()),
-                "sample_values": {k: str(v)[:50] for k, v in list(resolved.items())[:3]}
-            }
+                "sample_values": {
+                    k: str(v)[:50] for k, v in list(resolved.items())[:3]
+                },
+            },
         )
 
     return resolved
 
 
 def _resolve_template_string(
-    template: str,
-    context: Dict[str, Any],
-    logger: Optional[ExecutionLogger] = None
+    template: str, context: Dict[str, Any], logger: Optional[ExecutionLogger] = None
 ) -> str:
     """Resolve a single template string.
 
@@ -119,7 +125,7 @@ def _resolve_template_string(
         RuleResolutionError: If variable is undefined
     """
     # Find all template variables: {{var_name}} or {{dict[key]}}
-    pattern = r'\{\{([^}]+)\}\}'
+    pattern = r"\{\{([^}]+)\}\}"
     variables = re.findall(pattern, template)
 
     result = template
@@ -153,7 +159,7 @@ def _get_context_value(var_path: str, context: Dict[str, Any]) -> Any:
     # Handle dict[key] notation
     if "[" in var_path and "]" in var_path:
         # Extract base name and keys
-        match = re.match(r'(\w+)\[([^\]]+)\]', var_path)
+        match = re.match(r"(\w+)\[([^\]]+)\]", var_path)
         if not match:
             return None
 
@@ -185,7 +191,7 @@ def _get_context_value(var_path: str, context: Dict[str, Any]) -> Any:
 def resolve_job_rule(
     job: JobDefinition,
     context: Dict[str, Any],
-    logger: Optional[ExecutionLogger] = None
+    logger: Optional[ExecutionLogger] = None,
 ) -> str:
     """Resolve job rule template to final command.
 
@@ -227,7 +233,7 @@ def resolve_job_rule(
             stage="rule_resolution",
             status="start",
             message="Resolving job rule template",
-            context={"job_name": job.name, "rule": job.rule}
+            context={"job_name": job.name, "rule": job.rule},
         )
 
     # Step 1: Resolve payload templates with context
@@ -244,7 +250,7 @@ def resolve_job_rule(
     substitution_context = {
         "command": job.command,
         "payload": resolved_payload,
-        **context  # Include all context variables
+        **context,  # Include all context variables
     }
 
     try:
@@ -258,8 +264,8 @@ def resolve_job_rule(
                 context={
                     "rule": rule,
                     "final_command": final_command,
-                    "command_length": len(final_command)
-                }
+                    "command_length": len(final_command),
+                },
             )
 
         return final_command
@@ -271,7 +277,7 @@ def resolve_job_rule(
                 status="error",
                 message=f"Failed to resolve rule: {str(e)}",
                 context={"rule": rule},
-                details={"error": str(e), "job_name": job.name}
+                details={"error": str(e), "job_name": job.name},
             )
         raise RuleResolutionError(f"Cannot resolve rule '{rule}': {str(e)}")
 
@@ -291,7 +297,7 @@ def _substitute_rule_template(rule: str, context: Dict[str, Any]) -> str:
     result = rule
 
     # Find all template variables: {var_name} or {dict[key]}
-    pattern = r'\{\{([^}]+)\}\}'
+    pattern = r"\{\{([^}]+)\}\}"
     variables = re.findall(pattern, rule)
 
     for var in variables:
@@ -303,7 +309,7 @@ def _substitute_rule_template(rule: str, context: Dict[str, Any]) -> str:
         result = result.replace(target, str(value))
 
     # Clean up multiple spaces
-    result = re.sub(r'\s+', ' ', result).strip()
+    result = re.sub(r"\s+", " ", result).strip()
 
     return result
 
@@ -312,7 +318,7 @@ def validate_job_payload(
     job: JobDefinition,
     required_keys: Optional[list[str]] = None,
     context: Optional[Dict[str, Any]] = None,
-    logger: Optional[ExecutionLogger] = None
+    logger: Optional[ExecutionLogger] = None,
 ) -> Tuple[bool, Optional[str]]:
     """Validate job payload before execution.
 
@@ -344,7 +350,7 @@ def validate_job_payload(
             stage="payload_validation",
             status="start",
             message="Validating job payload",
-            context={"job_name": job.name, "required_keys": required_keys}
+            context={"job_name": job.name, "required_keys": required_keys},
         )
 
     # Check required keys
@@ -357,13 +363,17 @@ def validate_job_payload(
                     stage="payload_validation",
                     status="error",
                     message=error_msg,
-                    context={"required_keys": required_keys, "missing_keys": missing_keys}
+                    context={
+                        "required_keys": required_keys,
+                        "missing_keys": missing_keys,
+                    },
                 )
             return False, error_msg
 
     # Check for empty payload values
     empty_values = [
-        (key, value) for key, value in job.payload.items()
+        (key, value)
+        for key, value in job.payload.items()
         if value is None or (isinstance(value, str) and value.strip() == "")
     ]
 
@@ -374,7 +384,7 @@ def validate_job_payload(
                 stage="payload_validation",
                 status="warning",
                 message=error_msg,
-                context={"empty_values": {k: v for k, v in empty_values}}
+                context={"empty_values": {k: v for k, v in empty_values}},
             )
         # Warning, not error - proceed but log it
 
@@ -391,7 +401,7 @@ def validate_job_payload(
                     stage="payload_validation",
                     status="error",
                     message=error_msg,
-                    context={"error": str(e)}
+                    context={"error": str(e)},
                 )
             return False, error_msg
 
@@ -400,7 +410,7 @@ def validate_job_payload(
             stage="payload_validation",
             status="success",
             message="Payload validation passed",
-            context={"payload_keys": list(job.payload.keys())}
+            context={"payload_keys": list(job.payload.keys())},
         )
 
     return True, None

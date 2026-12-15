@@ -5,7 +5,11 @@ from typing import Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, Field, field_validator
 
-from aid2e.utilities.configurations.objectives import ObjectiveDefinition, ObjectiveDirection, ObjectivePlanSpec
+from aid2e.utilities.configurations.objectives import (
+    ObjectiveDefinition,
+    ObjectiveDirection,
+    ObjectivePlanSpec,
+)
 from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
 
 
@@ -17,6 +21,7 @@ class CombinedObjectiveMetric(BaseModel):
         direction: Optimization direction for this metric.
         metric_key: Key in the plan output to extract this metric.
     """
+
     name: str = Field(..., description="Objective metric name")
     direction: ObjectiveDirection = Field(..., description="Direction for this metric")
     metric_key: str = Field(..., description="Key in plan output for this metric")
@@ -31,8 +36,11 @@ class CombinedObjectivePlan(BaseModel):
         metrics: Metrics extracted from the plan output with their directions.
         scheduler: Optional scheduler default for this combined plan.
     """
+
     name: str = Field(..., description="Combined objective bundle name")
-    objective_plan: ObjectivePlanSpec = Field(..., description="Plan producing multiple metrics")
+    objective_plan: ObjectivePlanSpec = Field(
+        ..., description="Plan producing multiple metrics"
+    )
     metrics: list[CombinedObjectiveMetric] = Field(
         ..., min_items=1, description="Metrics emitted by this plan"
     )
@@ -44,7 +52,7 @@ class CombinedObjectivePlan(BaseModel):
 
 class ParallelismPolicy(BaseModel):
     """Policy for parallel job execution within a stage.
-    
+
     Attributes:
         max_concurrent: Maximum jobs to run concurrently in a stage.
         retry_max: Maximum retries on job failure.
@@ -53,10 +61,15 @@ class ParallelismPolicy(BaseModel):
     Example:
         >>> policy = ParallelismPolicy(max_concurrent=4, retry_max=2, timeout_sec=300)
     """
-    max_concurrent: int = Field(default=4, ge=1, description="Max concurrent jobs in stage")
+
+    max_concurrent: int = Field(
+        default=4, ge=1, description="Max concurrent jobs in stage"
+    )
     retry_max: int = Field(default=3, ge=0, description="Max retries per failed job")
     timeout_sec: int = Field(default=300, ge=1, description="Timeout per job (seconds)")
-    poll_interval: int = Field(default=5, ge=1, description="Poll interval for async schedulers (seconds)")
+    poll_interval: int = Field(
+        default=5, ge=1, description="Poll interval for async schedulers (seconds)"
+    )
 
 
 class ArtifactSpec(BaseModel):
@@ -71,8 +84,11 @@ class ArtifactSpec(BaseModel):
     Example:
         >>> artifact = ArtifactSpec(path="objectives_*.json", format="json")
     """
+
     path: str = Field(..., description="File path pattern (e.g., 'output_*.json')")
-    format: str = Field(default="json", pattern="^(json|yaml|csv|root)$", description="File format")
+    format: str = Field(
+        default="json", pattern="^(json|yaml|csv|root)$", description="File format"
+    )
 
 
 class JobDefinition(BaseModel):
@@ -109,16 +125,25 @@ class JobDefinition(BaseModel):
         - Rule template follows experimental_stack.py StackLayer pattern
         - Resources dict is executor-dependent (e.g., JobLibRunner ignores, SlurmRunner uses)
     """
+
     name: str = Field(..., description="Job name")
     command: str = Field(..., description="Executable command")
-    payload: Dict[str, Any] = Field(default_factory=dict, description="Command arguments and metadata")
-    job_factory: Optional["JobFactory"] = Field(default=None, description="Job expansion factory")
+    payload: Dict[str, Any] = Field(
+        default_factory=dict, description="Command arguments and metadata"
+    )
+    job_factory: Optional["JobFactory"] = Field(
+        default=None, description="Job expansion factory"
+    )
     rule: Optional[str] = Field(
         default=None,
-        description="Template rule for command construction (e.g., '{{command}} {{payload[input]}} {{payload[output]}}')"
+        description="Template rule for command construction (e.g., '{{command}} {{payload[input]}} {{payload[output]}}')",
     )
-    resources: Dict[str, Any] = Field(default_factory=dict, description="Resource requirements")
-    outputs: List[ArtifactSpec] = Field(default_factory=list, description="Output artifacts")
+    resources: Dict[str, Any] = Field(
+        default_factory=dict, description="Resource requirements"
+    )
+    outputs: List[ArtifactSpec] = Field(
+        default_factory=list, description="Output artifacts"
+    )
 
 
 class JobFactory(BaseModel):
@@ -140,8 +165,13 @@ class JobFactory(BaseModel):
         - "enumerate" type: creates one job per item in a list
         - "Cartesian" type: creates N_A * N_B jobs from two parameter sets
     """
-    type: str = Field(default="range", description="Factory type (range, enumerate, Cartesian, etc)")
-    params: Dict[str, Any] = Field(default_factory=dict, description="Factory parameters")
+
+    type: str = Field(
+        default="range", description="Factory type (range, enumerate, Cartesian, etc)"
+    )
+    params: Dict[str, Any] = Field(
+        default_factory=dict, description="Factory parameters"
+    )
 
 
 JobDefinition.model_rebuild()
@@ -184,12 +214,23 @@ class StageDefinition(BaseModel):
         - scheduler overrides global scheduler (from WorkflowsConfiguration)
         - outputs are collected after all jobs complete
     """
+
     name: str = Field(..., description="Stage name")
-    jobs: List[JobDefinition] = Field(default_factory=list, description="Job definitions")
-    job_factory: Optional[JobFactory] = Field(default=None, description="Job expansion factory")
-    scheduler: Optional[SchedulerConfiguration] = Field(default=None, description="Stage-level scheduler override")
-    parallelism: ParallelismPolicy = Field(default_factory=ParallelismPolicy, description="Parallelism policy")
-    outputs: List[ArtifactSpec] = Field(default_factory=list, description="Output artifacts")
+    jobs: List[JobDefinition] = Field(
+        default_factory=list, description="Job definitions"
+    )
+    job_factory: Optional[JobFactory] = Field(
+        default=None, description="Job expansion factory"
+    )
+    scheduler: Optional[SchedulerConfiguration] = Field(
+        default=None, description="Stage-level scheduler override"
+    )
+    parallelism: ParallelismPolicy = Field(
+        default_factory=ParallelismPolicy, description="Parallelism policy"
+    )
+    outputs: List[ArtifactSpec] = Field(
+        default_factory=list, description="Output artifacts"
+    )
     objective_plan: Optional[ObjectivePlanSpec] = Field(
         default=None,
         description="Plan that computes or collects objective values after this stage",
@@ -221,8 +262,11 @@ class BranchDefinition(BaseModel):
         - Multiple branches in one workflow execute independently
         - For complex DAGs, extend this model with explicit edge definitions
     """
+
     name: str = Field(..., description="Branch name")
-    stages: List[StageDefinition] = Field(default_factory=list, description="Stages in execution order")
+    stages: List[StageDefinition] = Field(
+        default_factory=list, description="Stages in execution order"
+    )
     scheduler: Optional[SchedulerConfiguration] = Field(
         default=None,
         description="Branch-level scheduler default (overrides workflow, used if stage unset)",
@@ -248,12 +292,15 @@ class WorkflowDefinition(BaseModel):
         - If branches is empty, executor creates single implicit branch
         - Objectives are unified model (ObjectiveDefinition) for consistency
     """
+
     name: str = Field(..., description="Workflow name")
     description: Optional[str] = Field(default=None, description="Workflow description")
-    branches: List[BranchDefinition] = Field(default_factory=list, description="Workflow branches (optional)")
+    branches: List[BranchDefinition] = Field(
+        default_factory=list, description="Workflow branches (optional)"
+    )
     objectives: List[ObjectiveDefinition] = Field(
         default_factory=list,
-        description="Objectives to compute (reuses ObjectiveDefinition)"
+        description="Objectives to compute (reuses ObjectiveDefinition)",
     )
     combined_objectives: List[CombinedObjectivePlan] = Field(
         default_factory=list,
@@ -310,15 +357,20 @@ class WorkflowsConfiguration(BaseModel):
         - workflows list must be non-empty
         - Useful for Option B: multiple independent workflows per objective
     """
-    workflows: List[WorkflowDefinition] = Field(..., min_items=1, description="List of workflows")
+
+    workflows: List[WorkflowDefinition] = Field(
+        ..., min_items=1, description="List of workflows"
+    )
     global_scheduler: Optional[SchedulerConfiguration] = Field(
         default=None,
-        description="Default scheduler for all stages (can be overridden per-stage)"
+        description="Default scheduler for all stages (can be overridden per-stage)",
     )
 
-    @field_validator('workflows')
+    @field_validator("workflows")
     @classmethod
-    def validate_unique_workflow_names(cls, workflows: List[WorkflowDefinition]) -> List[WorkflowDefinition]:
+    def validate_unique_workflow_names(
+        cls, workflows: List[WorkflowDefinition]
+    ) -> List[WorkflowDefinition]:
         """Ensure all workflow names are unique.
 
         Args:

@@ -9,7 +9,8 @@ from pydantic import BaseModel
 class StackRegistry:
     """
     Unified registry for experimental stack configuration models + interfaces
-     """
+    """
+
     _env_configs: Dict[str, Type[BaseModel]] = {}
     _env_loaders: Dict[str, Type[Any]] = {}
     _design_configs: Dict[str, Type[BaseModel]] = {}
@@ -88,9 +89,9 @@ class StackRegistry:
             name: {
                 "env_config": cls._env_configs[name],
                 "env_loader": cls._env_loaders[name],
-                "design_config" : cls._design_configs[name],
-                "design_loader" : cls._design_loaders[name],
-                "workflow_config" : cls._workflow_configs[name],
+                "design_config": cls._design_configs[name],
+                "design_loader": cls._design_loaders[name],
+                "workflow_config": cls._workflow_configs[name],
                 "problem_config": cls._problem_configs.get(name),
                 "experimental_stack": cls._experimental_stacks[name],
             }

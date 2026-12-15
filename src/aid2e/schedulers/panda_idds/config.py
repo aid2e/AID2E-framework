@@ -7,7 +7,9 @@ import os
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from aid2e.utilities.configurations.scheduler_registry import register as register_runner_config
+from aid2e.utilities.configurations.scheduler_registry import (
+    register as register_runner_config,
+)
 
 
 class PanDAiDDSRunnerConfig(BaseModel):
@@ -35,6 +37,7 @@ class PanDAiDDSRunnerConfig(BaseModel):
     - enable_separate_log: bool
     - job_dir: Optional[str]
     """
+
     name: Optional[str] = Field(
         default=None,
         description=(
@@ -59,8 +62,8 @@ class PanDAiDDSRunnerConfig(BaseModel):
         ),
     )
 
-    @model_validator(mode='after')
-    def validate_and_set_defaults(self) -> 'PanDAiDDSRunnerConfig':
+    @model_validator(mode="after")
+    def validate_and_set_defaults(self) -> "PanDAiDDSRunnerConfig":
         """Validate or generate PanDA job name and set source_dir defaults.
 
         The name must start with 'user.<username>'. If not provided, it will be

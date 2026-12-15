@@ -35,6 +35,7 @@ class WorkflowContext:
         parameters: Parameters available to all branches, stages, and
                     jobs in this workflow.
     """
+
     workflow_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
 
@@ -47,6 +48,7 @@ class BranchContext:
         branch_id: Unique branch identifier.
         parameters: Parameters available to all stages in this branch.
     """
+
     branch_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
 
@@ -60,6 +62,7 @@ class StageContext:
         parameters: Parameters available to all jobs in this stage.
         branch_context: Parent branch context (optional).
     """
+
     stage_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
     branch_context: Optional[BranchContext] = None
@@ -91,6 +94,7 @@ class JobContext:
         job_index: Index of job, will be 0 except when multiple jobs
                    have names (e.g. when using a JobFactory)
     """
+
     task_id: str
     job_id: str
     stage_id: str
@@ -136,7 +140,7 @@ class JobContext:
         xcom_key = self.xcom_key(key, self.task_id)
         self.xcom[xcom_key] = value
 
-    def xcom_pull(self, task_id: str, key: str = 'return_value') -> Any:
+    def xcom_pull(self, task_id: str, key: str = "return_value") -> Any:
         """Pull data from upstream job's XCom.
 
         Args:
@@ -200,55 +204,149 @@ class Template:
         _substitutions: Dictionary of template variables onto lambdas
                         to replace them. Format is {'pattern': 'rule'}.
     """
+
     _substitutions = {
-        "{{design_point.key}}":
-            (lambda text, context: reduce(lambda result, key: result.replace(f"{{{{design_point.{key[0]}}}}}", str(key[1])), context.design_point.items(), text)),
-        "{{trial_index}}":
-            (lambda text, context: text.replace("{{trial_index}}", str(context.workflow_context.parameters["trial_index"]))
-            if context.workflow_context is not None and "trial_index" in context.workflow_context.parameters
-            else text),
-        "{{job_id}}":
-            (lambda text, context: text.replace("{{job_id}}", str(context.job_id))),
-        "{{job_index}}":
-            (lambda text, context: text.replace("{{job_index}}", str(context.job_index))),
-        "{{stage_id}}":
-            (lambda text, context: text.replace("{{stage_id}}", str(context.stage_id))),
-        "{{branch_id}}":
-            (lambda text, context: text.replace("{{branch_id}}", str(context.stage_context.branch_context.branch_id))
-             if context.stage_context is not None and context.stage_context.branch_context is not None
-             else text.replace("{{branch_id}}", "NotAvailable")),
-        "{{workflow_id}}":
-            (lambda text, context: text.replace("{{workflow_id}}", str(context.workflow_id))),
-        "{{execution_dir}}":
-            (lambda text, context: text.replace("{{execution_dir}}", str(context.execution_dir))),
-        "{{output_dir}}":
-            (lambda text, context: text.replace("{{output_dir}}", str(context.output_dir))),
-        "{{geometry_dir}}":
-            (lambda text, context: text.replace("{{geometry_dir}}", str(context.workflow_context.parameters["prepared_geometry_dir"]))
-            if context.workflow_context is not None and "prepared_geometry_dir" in context.workflow_context.parameters
-            else text.replace("{{geometry_dir}}", "NotAvailable")),
-        "{{payload[key]}}":
-            (lambda text, context:
-                re.sub(r"{{payload\[(.*?)\]}}", lambda match: str(context.payload[match.group(1)]), text)),
-        "{{workflow[key]}}":
-            (lambda text, context:
-                re.sub(r"{{workflow\[(.*?)\]}}", lambda match: str(context.workflow_context.parameters[match.group(1)]), text)
+        "{{design_point.key}}": (
+            lambda text, context: reduce(
+                lambda result, key: result.replace(
+                    f"{{{{design_point.{key[0]}}}}}", str(key[1])
+                ),
+                context.design_point.items(),
+                text,
+            )
+        ),
+        "{{trial_index}}": (
+            lambda text, context: (
+                text.replace(
+                    "{{trial_index}}",
+                    str(context.workflow_context.parameters["trial_index"]),
+                )
                 if context.workflow_context is not None
-                else text),
-        "{{artifacts[key]}}":
-            (lambda text, context:
-                re.sub(r"{{artifacts\[(.*?)\]}}", lambda match: str(context.artifacts[match.group(1)]), text)),
-        "{{xcom[key]}}":
-            (lambda text, context:
-                re.sub(r"{{xcom\[(.*?)\]}}", lambda match: str(context.xcom[match.group(1)]), text)),
-        "{{xcom[key](acc)}}":
-            (lambda text, context: re.sub(r"{{xcom\[(.*?)\]\((.*?)\)}}", lambda match: str(context.xcom[match.group(1)][literal_eval(match.group(2))]), text)),
-        "{{inputs[key](acc)}}":
-            (lambda text, context: re.sub(r"{{inputs\[(.*?)\]\((.*?)\)}}", lambda match: str(context.xcom[match.group(1) + ':inputs'][literal_eval(match.group(2))]), text)),
-        "{{outputs[key](acc)}}":
-            (lambda text, context: re.sub(r"{{outputs\[(.*?)\]\((.*?)\)}}", lambda match: str(context.xcom[match.group(1) + ':outputs'][literal_eval(match.group(2))]), text)),
-        "{{arguments[key](acc)}}":
-            (lambda text, context: re.sub(r"{{arguments\[(.*?)\]\((.*?)\)}}", lambda match: str(context.xcom[match.group(1) + ':arguments'][literal_eval(match.group(2))]), text)),
+                and "trial_index" in context.workflow_context.parameters
+                else text
+            )
+        ),
+        "{{job_id}}": (
+            lambda text, context: text.replace("{{job_id}}", str(context.job_id))
+        ),
+        "{{job_index}}": (
+            lambda text, context: text.replace("{{job_index}}", str(context.job_index))
+        ),
+        "{{stage_id}}": (
+            lambda text, context: text.replace("{{stage_id}}", str(context.stage_id))
+        ),
+        "{{branch_id}}": (
+            lambda text, context: (
+                text.replace(
+                    "{{branch_id}}", str(context.stage_context.branch_context.branch_id)
+                )
+                if context.stage_context is not None
+                and context.stage_context.branch_context is not None
+                else text.replace("{{branch_id}}", "NotAvailable")
+            )
+        ),
+        "{{workflow_id}}": (
+            lambda text, context: text.replace(
+                "{{workflow_id}}", str(context.workflow_id)
+            )
+        ),
+        "{{execution_dir}}": (
+            lambda text, context: text.replace(
+                "{{execution_dir}}", str(context.execution_dir)
+            )
+        ),
+        "{{output_dir}}": (
+            lambda text, context: text.replace(
+                "{{output_dir}}", str(context.output_dir)
+            )
+        ),
+        "{{geometry_dir}}": (
+            lambda text, context: (
+                text.replace(
+                    "{{geometry_dir}}",
+                    str(context.workflow_context.parameters["prepared_geometry_dir"]),
+                )
+                if context.workflow_context is not None
+                and "prepared_geometry_dir" in context.workflow_context.parameters
+                else text.replace("{{geometry_dir}}", "NotAvailable")
+            )
+        ),
+        "{{payload[key]}}": (
+            lambda text, context: re.sub(
+                r"{{payload\[(.*?)\]}}",
+                lambda match: str(context.payload[match.group(1)]),
+                text,
+            )
+        ),
+        "{{workflow[key]}}": (
+            lambda text, context: (
+                re.sub(
+                    r"{{workflow\[(.*?)\]}}",
+                    lambda match: str(
+                        context.workflow_context.parameters[match.group(1)]
+                    ),
+                    text,
+                )
+                if context.workflow_context is not None
+                else text
+            )
+        ),
+        "{{artifacts[key]}}": (
+            lambda text, context: re.sub(
+                r"{{artifacts\[(.*?)\]}}",
+                lambda match: str(context.artifacts[match.group(1)]),
+                text,
+            )
+        ),
+        "{{xcom[key]}}": (
+            lambda text, context: re.sub(
+                r"{{xcom\[(.*?)\]}}",
+                lambda match: str(context.xcom[match.group(1)]),
+                text,
+            )
+        ),
+        "{{xcom[key](acc)}}": (
+            lambda text, context: re.sub(
+                r"{{xcom\[(.*?)\]\((.*?)\)}}",
+                lambda match: str(
+                    context.xcom[match.group(1)][literal_eval(match.group(2))]
+                ),
+                text,
+            )
+        ),
+        "{{inputs[key](acc)}}": (
+            lambda text, context: re.sub(
+                r"{{inputs\[(.*?)\]\((.*?)\)}}",
+                lambda match: str(
+                    context.xcom[match.group(1) + ":inputs"][
+                        literal_eval(match.group(2))
+                    ]
+                ),
+                text,
+            )
+        ),
+        "{{outputs[key](acc)}}": (
+            lambda text, context: re.sub(
+                r"{{outputs\[(.*?)\]\((.*?)\)}}",
+                lambda match: str(
+                    context.xcom[match.group(1) + ":outputs"][
+                        literal_eval(match.group(2))
+                    ]
+                ),
+                text,
+            )
+        ),
+        "{{arguments[key](acc)}}": (
+            lambda text, context: re.sub(
+                r"{{arguments\[(.*?)\]\((.*?)\)}}",
+                lambda match: str(
+                    context.xcom[match.group(1) + ":arguments"][
+                        literal_eval(match.group(2))
+                    ]
+                ),
+                text,
+            )
+        ),
     }
 
     @classmethod
@@ -276,6 +374,7 @@ class BaseExecutionEngine(ABC):
         engine_id: Unique identifier.
         params: Task parameters (executor-dependent).
     """
+
     _template = Template
 
     def __init__(self, engine_id: str, **kwargs):
@@ -335,7 +434,13 @@ class BashExecutionEngine(BaseExecutionEngine):
         >>> result = engine.execute(context)
     """
 
-    def __init__(self, engine_id: str, bash_command: str, env: Optional[Dict[str, str]] = None, **kwargs):
+    def __init__(
+        self,
+        engine_id: str,
+        bash_command: str,
+        env: Optional[Dict[str, str]] = None,
+        **kwargs,
+    ):
         """Initialize BashExecutionEngine.
 
         Args:
@@ -373,7 +478,7 @@ class BashExecutionEngine(BaseExecutionEngine):
                 capture_output=True,
                 text=True,
                 env={**os.environ, **self.env} if self.env else None,
-                cwd=context.execution_dir
+                cwd=context.execution_dir,
             )
 
             # Log output
@@ -383,20 +488,20 @@ class BashExecutionEngine(BaseExecutionEngine):
                 context.add_log(f"STDERR:\n{result.stderr}")
 
             did_complete = True
-            exceptions   = []
+            exceptions = []
             if result.returncode != 0:
                 exceptions.append(f"Command failed with code {result.returncode}")
                 did_complete = False
 
             # Push results to XCom
             output = {
-                'completed': did_complete,
-                'stdout': result.stdout,
-                'stderr': result.stderr,
-                'exceptions': exceptions,
-                'return_value': result.returncode,
+                "completed": did_complete,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "exceptions": exceptions,
+                "return_value": result.returncode,
             }
-            context.xcom_push('return_value', output)
+            context.xcom_push("return_value", output)
 
             return output
 
@@ -437,7 +542,7 @@ class PythonExecutionEngine(BaseExecutionEngine):
         python_callable: Callable,
         op_args: Optional[tuple] = None,
         op_kwargs: Optional[Dict[str, Any]] = None,
-        **kwargs
+        **kwargs,
     ):
         """Initialize PythonExecutionEngine.
 
@@ -479,19 +584,26 @@ class PythonExecutionEngine(BaseExecutionEngine):
             with warnings.catch_warnings(record=True) as warning_buffer:
                 warnings.simplefilter("always")
 
-            exceptions   = []
+            exceptions = []
             return_value = None
-            with contextlib.redirect_stdout(stdout_buffer), contextlib.redirect_stderr(stderr_buffer):
+            with (
+                contextlib.redirect_stdout(stdout_buffer),
+                contextlib.redirect_stderr(stderr_buffer),
+            ):
                 try:
-                    context.add_log(f"Executing Python callable: {self.python_callable.__name__}")
+                    context.add_log(
+                        f"Executing Python callable: {self.python_callable.__name__}"
+                    )
 
                     # Call function with context as first argument
-                    return_value = self.python_callable(context, *self.op_args, **self.op_kwargs)
+                    return_value = self.python_callable(
+                        context, *self.op_args, **self.op_kwargs
+                    )
 
                     context.add_log(f"Function returned: {return_value}")
 
                     # Push return value to XCom
-                    context.xcom_push('return_value', return_value)
+                    context.xcom_push("return_value", return_value)
 
                 except Exception as e:
                     exceptions.append(f"ERROR: {str(e)}")
@@ -503,16 +615,17 @@ class PythonExecutionEngine(BaseExecutionEngine):
                 context.add_log(f"STDERR:\n{result.stderr}")
 
             warnings_text = "".join(
-                f"{warning.category.__name__}: {warning.message}\n" for warning in warning_buffer
+                f"{warning.category.__name__}: {warning.message}\n"
+                for warning in warning_buffer
             )
             result = {
-                'completed': len(exceptions) == 0,
-                'stdout': stdout_buffer.getvalue(),
-                'stderr': stderr_buffer.getvalue(),
-                'warnings': warnings_text,
-                'exceptions': exceptions,
-                'return_value': return_value,
-                'callable': f"{self.python_callable.__name__}",
+                "completed": len(exceptions) == 0,
+                "stdout": stdout_buffer.getvalue(),
+                "stderr": stderr_buffer.getvalue(),
+                "warnings": warnings_text,
+                "exceptions": exceptions,
+                "return_value": return_value,
+                "callable": f"{self.python_callable.__name__}",
             }
             return result
 
@@ -566,7 +679,7 @@ class ContainerExecutionEngine(BaseExecutionEngine):
         environment: Optional[Dict[str, str]] = None,
         volumes: Optional[Dict[str, str]] = None,
         resources: Optional[Dict[str, str]] = None,
-        **kwargs
+        **kwargs,
     ):
         """Initialize ContainerExecutionEngine.
 
@@ -612,7 +725,7 @@ class ContainerExecutionEngine(BaseExecutionEngine):
                 shell=True,
                 capture_output=True,
                 text=True,
-                cwd=context.execution_dir
+                cwd=context.execution_dir,
             )
 
             # Log output
@@ -622,21 +735,21 @@ class ContainerExecutionEngine(BaseExecutionEngine):
                 context.add_log(f"STDERR:\n{result.stderr}")
 
             did_complete = True
-            exceptions   = []
+            exceptions = []
             if result.returncode != 0:
                 exceptions.append(f"Command failed with code {result.returncode}")
                 did_complete = False
 
             # Extract container ID from output (if available)
             output = {
-                'completed': did_complete,
-                'stdout': result.stdout,
-                'stderr': result.stderr,
-                'exceptions': exceptions,
-                'return_value': result.returncode,
-                'image': self.image,
+                "completed": did_complete,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "exceptions": exceptions,
+                "return_value": result.returncode,
+                "image": self.image,
             }
-            context.xcom_push('return_value', output)
+            context.xcom_push("return_value", output)
 
             return output
 
@@ -654,22 +767,22 @@ class ContainerExecutionEngine(BaseExecutionEngine):
         Returns:
             Docker run command string.
         """
-        cmd_parts = ['docker', 'run', '--rm']
+        cmd_parts = ["docker", "run", "--rm"]
 
         # Add environment variables
         for key, value in self.environment.items():
             # Template substitution for environment values
             value_resolved = self._template.substitute(value, context)
-            cmd_parts.append(f'-e {key}={value_resolved}')
+            cmd_parts.append(f"-e {key}={value_resolved}")
 
         # Add volume mounts
         for host_path, container_path in self.volumes.items():
-            cmd_parts.append(f'-v {host_path}:{container_path}')
+            cmd_parts.append(f"-v {host_path}:{container_path}")
 
         # Add resource constraints
-        if 'memory' in self.resources:
+        if "memory" in self.resources:
             cmd_parts.append(f'-m {self.resources["memory"]}')
-        if 'cpus' in self.resources:
+        if "cpus" in self.resources:
             cmd_parts.append(f'--cpus {self.resources["cpus"]}')
 
         # Add image
@@ -679,7 +792,7 @@ class ContainerExecutionEngine(BaseExecutionEngine):
         if self.command:
             cmd_parts.extend(self.command)
 
-        return ' '.join(cmd_parts)
+        return " ".join(cmd_parts)
 
 
 class StackExecutionEngine(BaseExecutionEngine):
@@ -703,11 +816,7 @@ class StackExecutionEngine(BaseExecutionEngine):
     """
 
     def __init__(
-        self,
-        engine_id: str,
-        stack_type: str,
-        layers: List[StackLayerConfig],
-        **kwargs
+        self, engine_id: str, stack_type: str, layers: List[StackLayerConfig], **kwargs
     ):
         """Initialize StackExecutionEngine
 
@@ -743,16 +852,16 @@ class StackExecutionEngine(BaseExecutionEngine):
             stack = self.stack_class()
 
             # Do any preparations ahead of execution
-            preparations = stack.prepare_for_execution(context = context)
+            preparations = stack.prepare_for_execution(context=context)
 
             # Substitute templates in each layer's inputs/outputs/args and
             # push info to XCom for downstream tasks
             for layer in self.layers:
                 self._apply_template_substitution(layer, context)
                 self._resolve_relative_paths(layer)
-                context.xcom_push(f'{layer.name}:inputs', layer.inputs)
-                context.xcom_push(f'{layer.name}:outputs', layer.outputs)
-                context.xcom_push(f'{layer.name}:arguments', layer.arguments)
+                context.xcom_push(f"{layer.name}:inputs", layer.inputs)
+                context.xcom_push(f"{layer.name}:outputs", layer.outputs)
+                context.xcom_push(f"{layer.name}:arguments", layer.arguments)
 
             # Build driver script and command to run it
             driver = f"{context.execution_dir}/{self.engine_id}_driver.sh"
@@ -782,20 +891,20 @@ class StackExecutionEngine(BaseExecutionEngine):
                 context.add_log(f"STDERR:\n{result.stderr}")
 
             did_complete = True
-            exceptions   = []
+            exceptions = []
             if result.returncode != 0:
                 exceptions.append(f"Command failed with code {result.returncode}")
                 did_complete = False
 
             # Push any output to XCom
             output = {
-                'completed': did_complete,
-                'stdout': result.stdout,
-                'stderr': result.stderr,
-                'exceptions': exceptions,
-                'return_value': result.returncode,
+                "completed": did_complete,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "exceptions": exceptions,
+                "return_value": result.returncode,
             }
-            context.xcom_push('return_value', output)
+            context.xcom_push("return_value", output)
 
             return output
 
@@ -804,7 +913,9 @@ class StackExecutionEngine(BaseExecutionEngine):
             context.add_log(f"ERROR: {str(e)}")
             raise
 
-    def _apply_template_substitution(self, layer: StackLayerConfig, context: JobContext) -> None:
+    def _apply_template_substitution(
+        self, layer: StackLayerConfig, context: JobContext
+    ) -> None:
         """
         Apply template substitutions to a layer config
 

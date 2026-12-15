@@ -21,7 +21,11 @@ def simple_2step_dag():
         name="dtlz2_eval",
         nodes=[
             DagNode(node_id="evaluate", node_type=DagNodeType.STAGE),
-            DagNode(node_id="aggregate", node_type=DagNodeType.STAGE, depends_on=["evaluate"]),
+            DagNode(
+                node_id="aggregate",
+                node_type=DagNodeType.STAGE,
+                depends_on=["evaluate"],
+            ),
         ],
     )
 
@@ -33,8 +37,14 @@ def linear_3step_dag():
         name="linear_workflow",
         nodes=[
             DagNode(node_id="prepare", node_type=DagNodeType.STAGE),
-            DagNode(node_id="evaluate", node_type=DagNodeType.STAGE, depends_on=["prepare"]),
-            DagNode(node_id="aggregate", node_type=DagNodeType.STAGE, depends_on=["evaluate"]),
+            DagNode(
+                node_id="evaluate", node_type=DagNodeType.STAGE, depends_on=["prepare"]
+            ),
+            DagNode(
+                node_id="aggregate",
+                node_type=DagNodeType.STAGE,
+                depends_on=["evaluate"],
+            ),
         ],
     )
 
@@ -47,7 +57,11 @@ def multi_source_dag():
         nodes=[
             DagNode(node_id="prepare_a", node_type=DagNodeType.STAGE),
             DagNode(node_id="prepare_b", node_type=DagNodeType.STAGE),
-            DagNode(node_id="merge", node_type=DagNodeType.STAGE, depends_on=["prepare_a", "prepare_b"]),
+            DagNode(
+                node_id="merge",
+                node_type=DagNodeType.STAGE,
+                depends_on=["prepare_a", "prepare_b"],
+            ),
         ],
     )
 
@@ -179,7 +193,9 @@ class TestDagValidator:
         dag = DagDefinition(
             name="invalid",
             nodes=[
-                DagNode(node_id="A", node_type=DagNodeType.STAGE, depends_on=["unknown"]),
+                DagNode(
+                    node_id="A", node_type=DagNodeType.STAGE, depends_on=["unknown"]
+                ),
             ],
         )
         errors = DagValidator.validate(dag)
@@ -246,7 +262,9 @@ class TestDagNodeTypes:
             name="mixed",
             nodes=[
                 DagNode(node_id="stage1", node_type=DagNodeType.STAGE),
-                DagNode(node_id="job1", node_type=DagNodeType.JOB, depends_on=["stage1"]),
+                DagNode(
+                    node_id="job1", node_type=DagNodeType.JOB, depends_on=["stage1"]
+                ),
             ],
         )
         node_types = {node.node_type for node in dag.nodes}
@@ -264,7 +282,9 @@ class TestLargeDAG:
                 DagNode(node_id="A", node_type=DagNodeType.STAGE),
                 DagNode(node_id="B", node_type=DagNodeType.STAGE, depends_on=["A"]),
                 DagNode(node_id="C", node_type=DagNodeType.STAGE, depends_on=["A"]),
-                DagNode(node_id="D", node_type=DagNodeType.STAGE, depends_on=["B", "C"]),
+                DagNode(
+                    node_id="D", node_type=DagNodeType.STAGE, depends_on=["B", "C"]
+                ),
             ],
         )
         errors = DagValidator.validate(dag)
@@ -278,10 +298,16 @@ class TestLargeDAG:
     def test_wide_dag(self):
         """Wide DAG: single source feeds 5 tasks."""
         nodes = [DagNode(node_id="source", node_type=DagNodeType.STAGE)]
-        nodes.extend([
-            DagNode(node_id=f"task{i}", node_type=DagNodeType.STAGE, depends_on=["source"])
-            for i in range(1, 6)
-        ])
+        nodes.extend(
+            [
+                DagNode(
+                    node_id=f"task{i}",
+                    node_type=DagNodeType.STAGE,
+                    depends_on=["source"],
+                )
+                for i in range(1, 6)
+            ]
+        )
 
         dag = DagDefinition(name="wide", nodes=nodes)
         errors = DagValidator.validate(dag)

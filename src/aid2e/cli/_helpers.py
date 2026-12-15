@@ -46,7 +46,9 @@ def count_parameters(design_params: dict) -> int:
     return count
 
 
-def format_description_text(data: dict, config_type: str, compact: bool, config_file: str):
+def format_description_text(
+    data: dict, config_type: str, compact: bool, config_file: str
+):
     """
     Display text description of config.
 
@@ -60,7 +62,9 @@ def format_description_text(data: dict, config_type: str, compact: bool, config_
 
     # Header
     click.echo(click.style("=" * 70, fg="cyan"))
-    click.echo(click.style(f"Configuration: {Path(config_file).name}", bold=True, fg="cyan"))
+    click.echo(
+        click.style(f"Configuration: {Path(config_file).name}", bold=True, fg="cyan")
+    )
     click.echo(click.style(f"Type: {config_type.upper()}", fg="cyan"))
     click.echo(click.style("=" * 70, fg="cyan"))
     click.echo()
@@ -101,7 +105,9 @@ def format_full_config(data: dict, compact: bool):
         param_count = count_parameters(design.get("design_parameters", {}))
         click.echo(f"  Design: inline ({param_count} parameters)")
     elif "design_space" in problem:
-        param_count = count_parameters(problem["design_space"].get("design_parameters", {}))
+        param_count = count_parameters(
+            problem["design_space"].get("design_parameters", {})
+        )
         click.echo(f"  Design: inline ({param_count} parameters)")
 
     # Objectives
@@ -110,7 +116,9 @@ def format_full_config(data: dict, compact: bool):
     if not compact and objectives:
         for obj in objectives[:3]:  # Show first 3
             if isinstance(obj, dict):
-                click.echo(f"    - {obj.get('name')}: {'minimize' if obj.get('minimize', True) else 'maximize'}")
+                click.echo(
+                    f"    - {obj.get('name')}: {'minimize' if obj.get('minimize', True) else 'maximize'}"
+                )
             else:
                 click.echo(f"    - {obj}")
         if len(objectives) > 3:
@@ -118,7 +126,9 @@ def format_full_config(data: dict, compact: bool):
 
     click.echo()
     click.echo(click.style("OPTIMIZER", fg="green", bold=True))
-    click.echo(f"  Algorithm: {optimizer.get('name', 'N/A')} ({optimizer.get('type', 'N/A')})")
+    click.echo(
+        f"  Algorithm: {optimizer.get('name', 'N/A')} ({optimizer.get('type', 'N/A')})"
+    )
     click.echo(f"  Iterations: {parameters.get('n_iterations', 'N/A')}")
     click.echo(f"  Initial Samples: {parameters.get('n_initial_samples', 'N/A')}")
     click.echo(f"  Batch Size: {parameters.get('batch_size', 1)}")
@@ -143,12 +153,16 @@ def format_problem_config(data: dict, compact: bool):
     if not compact and objectives:
         for obj in objectives:
             if isinstance(obj, dict):
-                click.echo(f"  - {obj.get('name')}: {'minimize' if obj.get('minimize', True) else 'maximize'}")
+                click.echo(
+                    f"  - {obj.get('name')}: {'minimize' if obj.get('minimize', True) else 'maximize'}"
+                )
 
     if "design_parameters_file" in problem:
         click.echo(f"Design Source: {problem['design_parameters_file']}")
     elif "inline_design" in problem:
-        param_count = count_parameters(problem["inline_design"].get("design_parameters", {}))
+        param_count = count_parameters(
+            problem["inline_design"].get("design_parameters", {})
+        )
         click.echo(f"Design Source: inline ({param_count} parameters)")
 
 
@@ -158,7 +172,9 @@ def format_optimizer_config(data: dict, compact: bool):
     parameters = optimizer.get("parameters", {})
 
     click.echo(f"Name: {optimizer.get('name', 'N/A')}")
-    click.echo(f"Algorithm: {optimizer.get('name', 'N/A')} ({optimizer.get('type', 'N/A')})")
+    click.echo(
+        f"Algorithm: {optimizer.get('name', 'N/A')} ({optimizer.get('type', 'N/A')})"
+    )
     click.echo(f"Iterations: {parameters.get('n_iterations', 'N/A')}")
     click.echo(f"Initial Samples: {parameters.get('n_initial_samples', 'N/A')}")
 
@@ -172,7 +188,9 @@ def format_design_config(data: dict, compact: bool):
     """Format design-only config for text output."""
     design_space = data.get("design_space", data)
     params = design_space.get("design_parameters", {})
-    constraints = design_space.get("design_constraints", design_space.get("parameter_constraints", []))
+    constraints = design_space.get(
+        "design_constraints", design_space.get("parameter_constraints", [])
+    )
 
     param_count = count_parameters(params)
     click.echo(f"Parameters: {param_count}")
@@ -215,14 +233,14 @@ def extract_description_data(data: dict, config_type: str) -> dict:
             "problem_type": problem.get("type", problem.get("problem_type")),
             "optimizer": optimizer.get("name"),
             "n_iterations": parameters.get("n_iterations"),
-            "n_objectives": len(problem.get("objectives", []))
+            "n_objectives": len(problem.get("objectives", [])),
         }
     elif config_type == "problem":
         problem = data.get("problem", data)
         description["summary"] = {
             "name": problem.get("name"),
             "type": problem.get("type", problem.get("problem_type")),
-            "n_objectives": len(problem.get("objectives", []))
+            "n_objectives": len(problem.get("objectives", [])),
         }
     elif config_type == "optimizer":
         optimizer = data.get("optimizer", data)
@@ -234,11 +252,13 @@ def extract_description_data(data: dict, config_type: str) -> dict:
     elif config_type == "design":
         design_space = data.get("design_space", data)
         params = design_space.get("design_parameters", {})
-        constraints = design_space.get("design_constraints", design_space.get("parameter_constraints", []))
+        constraints = design_space.get(
+            "design_constraints", design_space.get("parameter_constraints", [])
+        )
         description["summary"] = {
             "n_parameters": count_parameters(params),
             "n_constraints": len(constraints),
-            "groups": list(params.keys())
+            "groups": list(params.keys()),
         }
 
     return description
@@ -272,14 +292,14 @@ def inspect_full_config(config, section: str):
 
         params_by_group = {}
         for name in param_names:
-            group = name.split('.')[0]
+            group = name.split(".")[0]
             params_by_group.setdefault(group, []).append(name)
 
         for group, names in params_by_group.items():
             click.echo(f"\n  {group} ({len(names)} parameters):")
             for name in names:
                 param = flat_params[name]
-                param_short_name = name.split('.', 1)[1]
+                param_short_name = name.split(".", 1)[1]
                 bounds = config.problem.design_config.get_parameter_bounds(name)
                 if bounds:
                     click.echo(f"    - {param_short_name}: {param.value} {bounds}")
@@ -325,7 +345,11 @@ def inspect_problem_config(config):
     click.echo(f"  Objectives: {len(config.objectives)}")
     for obj in config.objectives:
         direction = getattr(obj, "direction", None)
-        direction_str = direction.value if direction else "minimize" if getattr(obj, "minimize", True) else "maximize"
+        direction_str = (
+            direction.value
+            if direction
+            else "minimize" if getattr(obj, "minimize", True) else "maximize"
+        )
         click.echo(f"    - {obj.name}: {direction_str}")
 
 
@@ -342,7 +366,7 @@ def inspect_design_config(config):
 
     params_by_group = {}
     for name in param_names:
-        group = name.split('.')[0]
+        group = name.split(".")[0]
         params_by_group.setdefault(group, []).append(name)
 
     for group, names in params_by_group.items():

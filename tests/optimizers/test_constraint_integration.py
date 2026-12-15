@@ -8,13 +8,17 @@ from aid2e.optimizers.ax import optimizer as ax_optimizer_module
 from aid2e.optimizers.ax.config import AxOptimizerConfig
 from aid2e.optimizers.ax.optimizer import AxOptimizer
 from aid2e.optimizers.base import SearchSpace
-from aid2e.utilities.configurations.design_config import DesignConfig, ParameterConstraint
-
+from aid2e.utilities.configurations.design_config import (
+    DesignConfig,
+    ParameterConstraint,
+)
 
 AX_NODE_RUNTIME_AVAILABLE = ax_optimizer_module.AX_NODE_STRATEGY_AVAILABLE
 
 
-def _design_config_with_constraints(constraints, include_z: bool = False) -> DesignConfig:
+def _design_config_with_constraints(
+    constraints, include_z: bool = False
+) -> DesignConfig:
     """Build a validated DesignConfig for constraint tests."""
     parameters = {
         "x": {"value": 0.5, "bounds": [0.0, 1.0]},
@@ -42,10 +46,14 @@ class TestConstraintSyntaxValidation:
 
     def test_unknown_parameter_rejected(self):
         """Constraints referencing unknown parameters should be rejected."""
-        with pytest.raises(ValidationError, match="Invalid constraint.*[Uu]nknown parameter"):
+        with pytest.raises(
+            ValidationError, match="Invalid constraint.*[Uu]nknown parameter"
+        ):
             DesignConfig(
                 design_parameters={
-                    "group1": {"parameters": {"x": {"value": 0.5, "bounds": [0.0, 1.0]}}}
+                    "group1": {
+                        "parameters": {"x": {"value": 0.5, "bounds": [0.0, 1.0]}}
+                    }
                 },
                 parameter_constraints=[
                     {
@@ -60,9 +68,13 @@ class TestConstraintSyntaxValidation:
         with pytest.raises(ValidationError, match="Invalid constraint.*syntax"):
             DesignConfig(
                 design_parameters={
-                    "group1": {"parameters": {"x": {"value": 0.5, "bounds": [0.0, 1.0]}}}
+                    "group1": {
+                        "parameters": {"x": {"value": 0.5, "bounds": [0.0, 1.0]}}
+                    }
                 },
-                parameter_constraints=[{"name": "bad_syntax", "rule": "group1.x +* 1.0"}],
+                parameter_constraints=[
+                    {"name": "bad_syntax", "rule": "group1.x +* 1.0"}
+                ],
             )
 
 

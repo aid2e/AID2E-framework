@@ -75,21 +75,21 @@ class TestJobLibSchedulerExecution:
         scheduler = JobLibScheduler()
 
         job_def = {
-            'name': 'simple_echo',
-            'command': 'echo "Hello World"',
-            'payload': {},
-            'outputs': [],
+            "name": "simple_echo",
+            "command": 'echo "Hello World"',
+            "payload": {},
+            "outputs": [],
         }
 
         result = scheduler.run_stage(
-            stage_name='test_stage',
+            stage_name="test_stage",
             job_definitions=[job_def],
         )
 
         assert result.success is True
-        assert result.stage_name == 'test_stage'
+        assert result.stage_name == "test_stage"
         assert len(result.job_statuses) == 1
-        assert result.job_statuses[0].status == 'completed'
+        assert result.job_statuses[0].status == "completed"
         assert result.job_statuses[0].return_code == 0
         assert "Hello World" in result.job_statuses[0].stdout
 
@@ -98,19 +98,24 @@ class TestJobLibSchedulerExecution:
         scheduler = JobLibScheduler(config=JobLibRunnerConfig(n_jobs=2))
 
         job_defs = [
-            {'name': f'job_{i}', 'command': f'echo "Job {i}"', 'payload': {}, 'outputs': []}
+            {
+                "name": f"job_{i}",
+                "command": f'echo "Job {i}"',
+                "payload": {},
+                "outputs": [],
+            }
             for i in range(3)
         ]
 
         result = scheduler.run_stage(
-            stage_name='parallel_stage',
+            stage_name="parallel_stage",
             job_definitions=job_defs,
         )
 
         assert result.success is True
         assert len(result.job_statuses) == 3
         for status in result.job_statuses:
-            assert status.status == 'completed'
+            assert status.status == "completed"
             assert status.return_code == 0
 
     def test_job_with_output_artifact(self):
@@ -119,15 +124,15 @@ class TestJobLibSchedulerExecution:
             output_file = os.path.join(tmpdir, "result.json")
 
             job_def = {
-                'name': 'create_json',
-                'command': f'echo \'{{"f1": 1.0, "f2": 2.0}}\' > {output_file}',
-                'payload': {},
-                'outputs': [{'path': 'result.json', 'format': 'json'}],
+                "name": "create_json",
+                "command": f'echo \'{{"f1": 1.0, "f2": 2.0}}\' > {output_file}',
+                "payload": {},
+                "outputs": [{"path": "result.json", "format": "json"}],
             }
 
             scheduler = JobLibScheduler()
             result = scheduler.run_stage(
-                stage_name='artifact_stage',
+                stage_name="artifact_stage",
                 job_definitions=[job_def],
                 working_dir=tmpdir,
             )
@@ -140,39 +145,41 @@ class TestJobLibSchedulerExecution:
         scheduler = JobLibScheduler()
 
         job_def = {
-            'name': 'failing_job',
-            'command': 'exit 1',  # Non-zero exit code
-            'payload': {},
-            'outputs': [],
+            "name": "failing_job",
+            "command": "exit 1",  # Non-zero exit code
+            "payload": {},
+            "outputs": [],
         }
 
         result = scheduler.run_stage(
-            stage_name='failure_stage',
+            stage_name="failure_stage",
             job_definitions=[job_def],
         )
 
         assert result.success is False
         assert len(result.job_statuses) == 1
-        assert result.job_statuses[0].status == 'failed'
+        assert result.job_statuses[0].status == "failed"
         assert result.job_statuses[0].return_code == 1
         timing = result.job_statuses[0].metrics
-        assert timing['started_at'] <= timing['finished_at']
-        assert all('.' in timing[key] for key in ('started_at', 'finished_at'))
-        assert all(timing[key].endswith('+00:00') for key in ('started_at', 'finished_at'))
+        assert timing["started_at"] <= timing["finished_at"]
+        assert all("." in timing[key] for key in ("started_at", "finished_at"))
+        assert all(
+            timing[key].endswith("+00:00") for key in ("started_at", "finished_at")
+        )
 
     def test_job_with_payload_environment(self):
         """Test job receives payload via JOB_PAYLOAD environment variable."""
         scheduler = JobLibScheduler()
 
         job_def = {
-            'name': 'payload_job',
-            'command': 'python -c "import os, json, base64, pickle; print(json.dumps(pickle.loads(base64.b64decode(os.environ[\'JOB_PAYLOAD_PICKLE\']))))"',
-            'payload': {'param1': 'value1', 'param2': 42},
-            'outputs': [],
+            "name": "payload_job",
+            "command": "python -c \"import os, json, base64, pickle; print(json.dumps(pickle.loads(base64.b64decode(os.environ['JOB_PAYLOAD_PICKLE']))))\"",
+            "payload": {"param1": "value1", "param2": 42},
+            "outputs": [],
         }
 
         result = scheduler.run_stage(
-            stage_name='payload_stage',
+            stage_name="payload_stage",
             job_definitions=[job_def],
         )
 
@@ -188,18 +195,18 @@ class TestJobLibSchedulerParallelismPolicy:
         scheduler = JobLibScheduler()
 
         job_defs = [
-            {'name': f'job_{i}', 'command': 'echo "x"', 'payload': {}, 'outputs': []}
+            {"name": f"job_{i}", "command": 'echo "x"', "payload": {}, "outputs": []}
             for i in range(4)
         ]
 
         policy = {
-            'max_concurrent': 2,
-            'retry_max': 1,
-            'timeout_sec': 30,
+            "max_concurrent": 2,
+            "retry_max": 1,
+            "timeout_sec": 30,
         }
 
         result = scheduler.run_stage(
-            stage_name='limited_stage',
+            stage_name="limited_stage",
             job_definitions=job_defs,
             parallelism_policy=policy,
         )
@@ -213,14 +220,14 @@ class TestJobLibSchedulerParallelismPolicy:
         scheduler = JobLibScheduler(config=config)
 
         job_def = {
-            'name': 'timeout_job',
-            'command': 'sleep 5',  # Will timeout
-            'payload': {},
-            'outputs': [],
+            "name": "timeout_job",
+            "command": "sleep 5",  # Will timeout
+            "payload": {},
+            "outputs": [],
         }
 
         result = scheduler.run_stage(
-            stage_name='timeout_stage',
+            stage_name="timeout_stage",
             job_definitions=[job_def],
         )
 
@@ -234,25 +241,26 @@ class TestSchedulerRegistry:
     def test_list_registered_schedulers(self):
         """Test listing all registered schedulers."""
         schedulers = list_registered()
-        assert 'JobLibRunner' in schedulers
-        assert schedulers['JobLibRunner'] is JobLibRunnerConfig
+        assert "JobLibRunner" in schedulers
+        assert schedulers["JobLibRunner"] is JobLibRunnerConfig
 
     def test_get_unregistered_scheduler_raises(self):
         """Test that getting unregistered scheduler returns None."""
-        assert get('nonexistent_scheduler') is None
+        assert get("nonexistent_scheduler") is None
 
     def test_register_new_scheduler(self):
         """Test registering a new mock scheduler."""
+
         # Create a simple mock scheduler config
         class MockRunnerConfig(BaseModel):
             pass
 
         # Register it
-        register('MockRunner', MockRunnerConfig)
+        register("MockRunner", MockRunnerConfig)
 
         # Verify registration
-        assert 'MockRunner' in list_registered()
-        assert get('MockRunner') is MockRunnerConfig
+        assert "MockRunner" in list_registered()
+        assert get("MockRunner") is MockRunnerConfig
 
 
 class TestJobLibSchedulerStatusAndCancel:
@@ -263,8 +271,10 @@ class TestJobLibSchedulerStatusAndCancel:
         scheduler = JobLibScheduler()
 
         result = scheduler.run_stage(
-            stage_name='test',
-            job_definitions=[{'name': 'echo', 'command': 'echo x', 'payload': {}, 'outputs': []}],
+            stage_name="test",
+            job_definitions=[
+                {"name": "echo", "command": "echo x", "payload": {}, "outputs": []}
+            ],
         )
 
         job_id = result.job_statuses[0].job_id
@@ -276,7 +286,7 @@ class TestJobLibSchedulerStatusAndCancel:
     def test_cancel_job_returns_false(self):
         """Test that cancel_job returns False (not supported for sync JobLib)."""
         scheduler = JobLibScheduler()
-        result = scheduler.cancel_job('any_job_id')
+        result = scheduler.cancel_job("any_job_id")
 
         # JobLib can't cancel synchronous jobs
         assert result is False
@@ -295,11 +305,11 @@ class TestJobLibSchedulerEdgeCases:
         scheduler = JobLibScheduler()
 
         result = scheduler.run_stage(
-            stage_name='empty',
+            stage_name="empty",
             job_definitions=[],
         )
 
-        assert result.stage_name == 'empty'
+        assert result.stage_name == "empty"
         assert len(result.job_statuses) == 0
 
     def test_job_with_missing_fields(self):
@@ -308,11 +318,11 @@ class TestJobLibSchedulerEdgeCases:
 
         job_def = {
             # Minimal job def
-            'command': 'echo test',
+            "command": "echo test",
         }
 
         result = scheduler.run_stage(
-            stage_name='minimal',
+            stage_name="minimal",
             job_definitions=[job_def],
         )
 
@@ -324,14 +334,14 @@ class TestJobLibSchedulerEdgeCases:
         scheduler = JobLibScheduler()
 
         job_def = {
-            'name': 'special',
-            'command': 'echo "hello world" && echo "success"',
-            'payload': {},
-            'outputs': [],
+            "name": "special",
+            "command": 'echo "hello world" && echo "success"',
+            "payload": {},
+            "outputs": [],
         }
 
         result = scheduler.run_stage(
-            stage_name='special',
+            stage_name="special",
             job_definitions=[job_def],
         )
 

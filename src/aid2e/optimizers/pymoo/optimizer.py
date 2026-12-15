@@ -42,10 +42,10 @@ from aid2e.utilities.configurations.base_models import (
 from aid2e.utilities.configurations.design_config import DesignConfig
 from .config import PyMOOOptimizerConfig
 
-
 # ---------------------------------------------------------------------------
 # Public PyMOO problem class
 # ---------------------------------------------------------------------------
+
 
 class PyMOOProblem(Problem):
     """PyMOO Problem that wraps an AID2E ``SearchSpace``.
@@ -100,9 +100,7 @@ class PyMOOProblem(Problem):
                 params[name] = param.choices[idx]
         return params
 
-    def _evaluate(
-        self, x: np.ndarray, out: dict, *args: Any, **kwargs: Any
-    ) -> None:
+    def _evaluate(self, x: np.ndarray, out: dict, *args: Any, **kwargs: Any) -> None:
         """Raise because AID2E always uses external evaluation.
 
         Args:
@@ -138,6 +136,7 @@ class AID2EProblem(PyMOOProblem):
 # ---------------------------------------------------------------------------
 # Main optimizer class
 # ---------------------------------------------------------------------------
+
 
 class PyMOOOptimizer(BaseOptimizer):
     """Evolutionary optimizer backed by PyMOO algorithms.
@@ -279,7 +278,7 @@ class PyMOOOptimizer(BaseOptimizer):
         self.n_gen_completed: int = 0
 
         # Per-generation state (cleared after each tell())
-        self._generation_infills: Any = None           # pymoo Population
+        self._generation_infills: Any = None  # pymoo Population
         self._gen_pos_to_trial_idx: Dict[int, int] = {}  # position → trial_index
         self._result_buffer: Dict[int, Optional[Dict[str, float]]] = {}
 
@@ -474,13 +473,18 @@ class PyMOOOptimizer(BaseOptimizer):
                 F[pos, j] = metrics[obj] * sign
 
         self._generation_infills.set("F", F)
-        self._generation_infills.set("aid2e_trial_index", [self._gen_pos_to_trial_idx[pos] for pos in range(n_gen)])
+        self._generation_infills.set(
+            "aid2e_trial_index",
+            [self._gen_pos_to_trial_idx[pos] for pos in range(n_gen)],
+        )
         self._algorithm.tell(infills=self._generation_infills)
         self.n_gen_completed += 1
         for individual in self._algorithm.pop:
             trial_index = individual.get("aid2e_trial_index")
             if trial_index is not None:
-                self._trials[int(trial_index)].metadata.setdefault("population_generations", []).append(self.n_gen_completed)
+                self._trials[int(trial_index)].metadata.setdefault(
+                    "population_generations", []
+                ).append(self.n_gen_completed)
 
         logger.debug(
             "Generation %d completed: %d individuals evaluated.",
@@ -576,7 +580,7 @@ class PyMOOOptimizer(BaseOptimizer):
             )
 
         infills = self._algorithm.ask()
-        X = infills.get("X")   # shape (batch_size, n_var)
+        X = infills.get("X")  # shape (batch_size, n_var)
         batch_size = len(X)
 
         if n_candidates != 1 and n_candidates != batch_size:
@@ -721,15 +725,13 @@ class PyMOOOptimizer(BaseOptimizer):
             name: param.model_dump()
             for name, param in self.search_space.parameters.items()
         }
-        constraints_payload = [
-            c.model_dump() for c in self.search_space.constraints
-        ]
+        constraints_payload = [c.model_dump() for c in self.search_space.constraints]
 
         algorithm_pickle: Optional[str] = None
         try:
-            algorithm_pickle = base64.b64encode(
-                pickle.dumps(self._algorithm)
-            ).decode("ascii")
+            algorithm_pickle = base64.b64encode(pickle.dumps(self._algorithm)).decode(
+                "ascii"
+            )
         except Exception as exc:
             logger.warning(
                 "Could not pickle PyMOO algorithm state: %s. "
@@ -796,8 +798,11 @@ class PyMOOOptimizer(BaseOptimizer):
             )
 
         required = {
-            "search_space", "objective_names", "objective_directions",
-            "config", "trials",
+            "search_space",
+            "objective_names",
+            "objective_directions",
+            "config",
+            "trials",
         }
         missing = required - state.keys()
         if missing:

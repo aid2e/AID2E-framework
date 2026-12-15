@@ -23,6 +23,7 @@ class Checkpoint:
         context: Contextual data (job_id, payload, resolved values, etc.)
         details: Additional details (error messages, stack traces, etc.)
     """
+
     stage: str
     status: str
     timestamp: str
@@ -63,7 +64,7 @@ class ExecutionLogger:
         output_dir: str,
         log_level: str = "INFO",
         enable_file_logging: bool = True,
-        enable_checkpoint_file: bool = True
+        enable_checkpoint_file: bool = True,
     ):
         """Initialize execution logger.
 
@@ -92,7 +93,8 @@ class ExecutionLogger:
         console_handler = logging.StreamHandler(sys.stdout)
         console_handler.setLevel(self.log_level)
         formatter = logging.Formatter(
-            "%(asctime)s [%(name)s] %(levelname)s: %(message)s", datefmt="%Y-%m-%dT%H:%M:%S+00:00"
+            "%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+            datefmt="%Y-%m-%dT%H:%M:%S+00:00",
         )
         formatter.converter = time.gmtime
         console_handler.setFormatter(formatter)
@@ -118,7 +120,7 @@ class ExecutionLogger:
             stage="initialization",
             status="start",
             message=f"Job execution started: {job_name}",
-            context={"job_name": job_name, "output_dir": str(self.output_dir)}
+            context={"job_name": job_name, "output_dir": str(self.output_dir)},
         )
 
     def checkpoint(
@@ -127,7 +129,7 @@ class ExecutionLogger:
         status: str,
         message: str,
         context: Optional[Dict[str, Any]] = None,
-        details: Optional[Dict[str, Any]] = None
+        details: Optional[Dict[str, Any]] = None,
     ) -> Checkpoint:
         """Record a checkpoint at current execution stage.
 
@@ -147,7 +149,7 @@ class ExecutionLogger:
             timestamp=datetime.now(timezone.utc).isoformat(timespec="microseconds"),
             message=message,
             context=context or {},
-            details=details
+            details=details,
         )
 
         self.checkpoints.append(checkpoint)
@@ -214,9 +216,13 @@ class ExecutionLogger:
             checkpoint_data = {
                 "job_name": self.job_name,
                 "total_checkpoints": len(self.checkpoints),
-                "execution_start": self.checkpoints[0].timestamp if self.checkpoints else None,
-                "execution_end": self.checkpoints[-1].timestamp if self.checkpoints else None,
-                "checkpoints": [cp.to_dict() for cp in self.checkpoints]
+                "execution_start": (
+                    self.checkpoints[0].timestamp if self.checkpoints else None
+                ),
+                "execution_end": (
+                    self.checkpoints[-1].timestamp if self.checkpoints else None
+                ),
+                "checkpoints": [cp.to_dict() for cp in self.checkpoints],
             }
 
             with open(self.checkpoint_file, "w") as f:
@@ -233,25 +239,27 @@ class ExecutionLogger:
         summary = {
             "job_name": self.job_name,
             "total_checkpoints": len(self.checkpoints),
-            "execution_start": self.checkpoints[0].timestamp if self.checkpoints else None,
-            "execution_end": self.checkpoints[-1].timestamp if self.checkpoints else None,
+            "execution_start": (
+                self.checkpoints[0].timestamp if self.checkpoints else None
+            ),
+            "execution_end": (
+                self.checkpoints[-1].timestamp if self.checkpoints else None
+            ),
             "status_breakdown": {
                 "start": len(self.get_checkpoints_by_status("start")),
                 "success": len(self.get_checkpoints_by_status("success")),
                 "warning": len(self.get_checkpoints_by_status("warning")),
                 "error": len(self.get_checkpoints_by_status("error")),
-                "skipped": len(self.get_checkpoints_by_status("skipped"))
+                "skipped": len(self.get_checkpoints_by_status("skipped")),
             },
             "stages_executed": list(set(cp.stage for cp in self.checkpoints)),
-            "has_errors": len(self.get_checkpoints_by_status("error")) > 0
+            "has_errors": len(self.get_checkpoints_by_status("error")) > 0,
         }
         return summary
 
 
 def create_job_logger(
-    job_name: str,
-    output_dir: str,
-    log_level: str = "INFO"
+    job_name: str, output_dir: str, log_level: str = "INFO"
 ) -> ExecutionLogger:
     """Convenience function to create job logger.
 
@@ -268,5 +276,5 @@ def create_job_logger(
         output_dir=output_dir,
         log_level=log_level,
         enable_file_logging=True,
-        enable_checkpoint_file=True
+        enable_checkpoint_file=True,
     )

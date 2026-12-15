@@ -8,7 +8,10 @@ import tempfile
 import pytest
 
 from aid2e.utilities.configurations.workflow_config import ArtifactSpec, JobDefinition
-from aid2e.utilities.workflows.execution_logger import create_job_logger, ExecutionLogger
+from aid2e.utilities.workflows.execution_logger import (
+    create_job_logger,
+    ExecutionLogger,
+)
 from aid2e.utilities.workflows.rule_resolution import (
     PayloadValidationError,
     resolve_job_rule,
@@ -34,12 +37,12 @@ class TestPayloadTemplateResolution:
         payload = {
             "input_file": "{{input_design_params}}",
             "output_dir": "{{output_dir}}",
-            "job_id": "{{job_id}}"
+            "job_id": "{{job_id}}",
         }
         context = {
             "input_design_params": "/data/design.params",
             "output_dir": "/tmp/out",
-            "job_id": 0
+            "job_id": 0,
         }
 
         resolved = resolve_payload_templates(payload, context)
@@ -49,12 +52,7 @@ class TestPayloadTemplateResolution:
 
     def test_nested_dict_resolution(self):
         """Test resolving templates in nested dicts."""
-        payload = {
-            "metadata": {
-                "input": "{{input_design_params}}",
-                "version": "1.0"
-            }
-        }
+        payload = {"metadata": {"input": "{{input_design_params}}", "version": "1.0"}}
         context = {"input_design_params": "/path/to/design.params"}
 
         resolved = resolve_payload_templates(payload, context)
@@ -63,9 +61,7 @@ class TestPayloadTemplateResolution:
 
     def test_list_in_payload(self):
         """Test resolving templates in lists."""
-        payload = {
-            "inputs": ["{{input_design_params}}", "/other/file.txt"]
-        }
+        payload = {"inputs": ["{{input_design_params}}", "/other/file.txt"]}
         context = {"input_design_params": "/path/to/design.params"}
 
         resolved = resolve_payload_templates(payload, context)
@@ -82,25 +78,15 @@ class TestPayloadTemplateResolution:
 
     def test_dict_access_template(self):
         """Test dict[key] notation in templates."""
-        payload = {
-            "design_params": "{{stage_outputs[preparation]}}/design_params.json"
-        }
-        context = {
-            "stage_outputs": {
-                "preparation": "/tmp/stage1"
-            }
-        }
+        payload = {"design_params": "{{stage_outputs[preparation]}}/design_params.json"}
+        context = {"stage_outputs": {"preparation": "/tmp/stage1"}}
 
         resolved = resolve_payload_templates(payload, context)
         assert resolved["design_params"] == "/tmp/stage1/design_params.json"
 
     def test_non_string_values_pass_through(self):
         """Test that non-string values are not modified."""
-        payload = {
-            "count": 42,
-            "enabled": True,
-            "timeout": 3.5
-        }
+        payload = {"count": 42, "enabled": True, "timeout": 3.5}
         context = {}
 
         resolved = resolve_payload_templates(payload, context)
@@ -115,10 +101,7 @@ class TestRuleResolution:
     def test_simple_command_rule(self):
         """Test resolving simple command rule."""
         job = JobDefinition(
-            name="test",
-            command="python script.py",
-            rule="{{command}}",
-            payload={}
+            name="test", command="python script.py", rule="{{command}}", payload={}
         )
         context = {}
 
@@ -131,10 +114,7 @@ class TestRuleResolution:
             name="test",
             command="python compute.py",
             rule="{{command}} {{payload[input]}} {{payload[output]}}",
-            payload={
-                "input": "/path/to/input.json",
-                "output": "/path/to/output.json"
-            }
+            payload={"input": "/path/to/input.json", "output": "/path/to/output.json"},
         )
         context = {}
 
@@ -147,14 +127,12 @@ class TestRuleResolution:
             name="test",
             command="python compute.py",
             rule="{{command}} {{payload[input_file]}} {{output_dir}} {{job_id}}",
-            payload={
-                "input_file": "{{input_design_params}}"
-            }
+            payload={"input_file": "{{input_design_params}}"},
         )
         context = {
             "input_design_params": "/data/design.params",
             "output_dir": "/tmp/out",
-            "job_id": 0
+            "job_id": 0,
         }
 
         cmd = resolve_job_rule(job, context)
@@ -166,7 +144,7 @@ class TestRuleResolution:
             name="test",
             command="python script.py",
             rule=None,  # No rule specified
-            payload={"ignored": "value"}
+            payload={"ignored": "value"},
         )
         context = {}
 
@@ -181,8 +159,8 @@ class TestRuleResolution:
             rule="{{command}} --input {{payload[input_file]}} --output {{payload[output_file]}}",
             payload={
                 "input_file": "/data/input.json",
-                "output_file": "/data/output.json"
-            }
+                "output_file": "/data/output.json",
+            },
         )
         context = {}
 
@@ -197,7 +175,7 @@ class TestRuleResolution:
             name="test",
             command="python script.py",
             rule="{{command}}    {{payload[arg1]}}    {{payload[arg2]}}",
-            payload={"arg1": "val1", "arg2": "val2"}
+            payload={"arg1": "val1", "arg2": "val2"},
         )
         context = {}
 
@@ -214,7 +192,7 @@ class TestPayloadValidation:
         job = JobDefinition(
             name="test",
             command="python script.py",
-            payload={"input": "/path", "output": "/path"}
+            payload={"input": "/path", "output": "/path"},
         )
 
         is_valid, error = validate_job_payload(job, required_keys=["input", "output"])
@@ -224,9 +202,7 @@ class TestPayloadValidation:
     def test_validation_fails_with_missing_required_keys(self):
         """Test validation fails when required keys missing."""
         job = JobDefinition(
-            name="test",
-            command="python script.py",
-            payload={"input": "/path"}
+            name="test", command="python script.py", payload={"input": "/path"}
         )
 
         is_valid, error = validate_job_payload(job, required_keys=["input", "output"])
@@ -239,7 +215,7 @@ class TestPayloadValidation:
         job = JobDefinition(
             name="test",
             command="python script.py",
-            payload={"input": "{{input_design_params}}"}
+            payload={"input": "{{input_design_params}}"},
         )
         context = {"input_design_params": "/path/to/design.params"}
 
@@ -252,9 +228,9 @@ class TestPayloadValidation:
         job = JobDefinition(
             name="test",
             command="python script.py",
-            payload={"input": "{{undefined_var}}"}
+            payload={"input": "{{undefined_var}}"},
         )
-        
+
         # Test: With context, template resolution should fail if var undefined
         context = {"some_var": "value"}  # undefined_var not in context
         is_valid, error = validate_job_payload(job, context=context, logger=None)
@@ -274,9 +250,7 @@ class TestExecutionLogging:
     def test_logger_creation(self, temp_output_dir):
         """Test creating execution logger."""
         logger = ExecutionLogger(
-            job_name="test_job",
-            output_dir=temp_output_dir,
-            log_level="INFO"
+            job_name="test_job", output_dir=temp_output_dir, log_level="INFO"
         )
 
         assert logger.job_name == "test_job"
@@ -284,16 +258,9 @@ class TestExecutionLogging:
 
     def test_checkpoint_creation(self, temp_output_dir):
         """Test creating checkpoints."""
-        logger = ExecutionLogger(
-            job_name="test_job",
-            output_dir=temp_output_dir
-        )
+        logger = ExecutionLogger(job_name="test_job", output_dir=temp_output_dir)
 
-        logger.checkpoint(
-            stage="test_stage",
-            status="start",
-            message="Test checkpoint"
-        )
+        logger.checkpoint(stage="test_stage", status="start", message="Test checkpoint")
 
         last_cp = logger.get_last_checkpoint()
         assert last_cp.stage == "test_stage"
@@ -303,16 +270,10 @@ class TestExecutionLogging:
     def test_checkpoint_file_creation(self, temp_output_dir):
         """Test checkpoint file is created."""
         logger = ExecutionLogger(
-            job_name="test_job",
-            output_dir=temp_output_dir,
-            enable_checkpoint_file=True
+            job_name="test_job", output_dir=temp_output_dir, enable_checkpoint_file=True
         )
 
-        logger.checkpoint(
-            stage="test",
-            status="success",
-            message="Test"
-        )
+        logger.checkpoint(stage="test", status="success", message="Test")
 
         # Check that checkpoint file was created
         checkpoint_file = Path(temp_output_dir) / "test_job_checkpoints.json"
@@ -320,10 +281,7 @@ class TestExecutionLogging:
 
     def test_execution_summary(self, temp_output_dir):
         """Test execution summary generation."""
-        logger = ExecutionLogger(
-            job_name="test_job",
-            output_dir=temp_output_dir
-        )
+        logger = ExecutionLogger(job_name="test_job", output_dir=temp_output_dir)
 
         logger.checkpoint("stage1", "start", "Starting stage 1")
         logger.checkpoint("stage1", "success", "Stage 1 complete")
@@ -347,10 +305,7 @@ class TestIntegrationWithLogger:
 
     def test_rule_resolution_with_logging(self, temp_output_dir):
         """Test rule resolution with execution logging."""
-        logger = ExecutionLogger(
-            job_name="dtlz2_eval",
-            output_dir=temp_output_dir
-        )
+        logger = ExecutionLogger(job_name="dtlz2_eval", output_dir=temp_output_dir)
 
         job = JobDefinition(
             name="dtlz2_eval",
@@ -358,14 +313,14 @@ class TestIntegrationWithLogger:
             rule="{{command}} {{payload[design_file]}} {{payload[output_dir]}} {{job_id}}",
             payload={
                 "design_file": "{{input_design_params}}",
-                "output_dir": "{{output_dir}}"
-            }
+                "output_dir": "{{output_dir}}",
+            },
         )
 
         context = {
             "input_design_params": "/data/design.params",
             "output_dir": "/tmp/stage_output",
-            "job_id": 0
+            "job_id": 0,
         }
 
         cmd = resolve_job_rule(job, context, logger)
@@ -383,9 +338,7 @@ class TestIntegrationWithLogger:
     def test_full_job_execution_workflow(self, temp_output_dir):
         """Test complete job execution workflow with logging."""
         logger = create_job_logger(
-            job_name="complete_test",
-            output_dir=temp_output_dir,
-            log_level="DEBUG"
+            job_name="complete_test", output_dir=temp_output_dir, log_level="DEBUG"
         )
 
         job = JobDefinition(
@@ -394,13 +347,13 @@ class TestIntegrationWithLogger:
             rule="{{command}} {{payload[input]}} {{payload[output]}}",
             payload={
                 "input": "{{input_design_params}}",
-                "output": "{{output_dir}}/results.json"
-            }
+                "output": "{{output_dir}}/results.json",
+            },
         )
 
         context = {
             "input_design_params": "/data/design.params",
-            "output_dir": "/tmp/output"
+            "output_dir": "/tmp/output",
         }
 
         # Validate payload

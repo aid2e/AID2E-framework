@@ -22,8 +22,8 @@ def _work_internal_id(work: Any) -> Optional[str]:
 
 @dataclass
 class PanDAMultiStageWork:
-    """One logical job instance inside a multi-stage PanDA/iDDS workflow.
-    """
+    """One logical job instance inside a multi-stage PanDA/iDDS workflow."""
+
     stage_name: str
     instance_key: str
     job_id: str
@@ -39,8 +39,8 @@ class PanDAMultiStageWork:
 
 @dataclass
 class PanDAMultiStageSpec:
-    """Validated stage-native PanDA/iDDS dependency payload.
-    """
+    """Validated stage-native PanDA/iDDS dependency payload."""
+
     stages: List[Dict[str, Any]]
     final_stage: str
     by_name: Dict[str, Dict[str, Any]] = field(default_factory=dict)
@@ -49,20 +49,28 @@ class PanDAMultiStageSpec:
     def from_payload(cls, payload: Dict[str, Any]) -> "PanDAMultiStageSpec":
         stages = payload.get("stages") or []
         if not isinstance(stages, list) or not stages:
-            raise ValueError("panda_multistage payload must define a non-empty 'stages' list")
+            raise ValueError(
+                "panda_multistage payload must define a non-empty 'stages' list"
+            )
 
         by_name: Dict[str, Dict[str, Any]] = {}
         for index, raw_stage in enumerate(stages):
             if not isinstance(raw_stage, dict):
-                raise ValueError(f"panda_multistage stage at index {index} must be a mapping")
+                raise ValueError(
+                    f"panda_multistage stage at index {index} must be a mapping"
+                )
             stage = dict(raw_stage)
             name = stage.get("name")
             if not name:
-                raise ValueError(f"panda_multistage stage at index {index} is missing 'name'")
+                raise ValueError(
+                    f"panda_multistage stage at index {index} is missing 'name'"
+                )
             if name in by_name:
                 raise ValueError(f"Duplicate panda_multistage stage name: {name}")
             if stage.get("python_callable") is None:
-                raise ValueError(f"panda_multistage stage '{name}' is missing 'python_callable'")
+                raise ValueError(
+                    f"panda_multistage stage '{name}' is missing 'python_callable'"
+                )
 
             dep_type = stage.get("dep_type", "datasets")
             if dep_type not in {"datasets", "results"}:
@@ -117,7 +125,9 @@ class PanDAMultiStageSpec:
         explicit_final = payload.get("final") or payload.get("final_stage")
         if explicit_final:
             if explicit_final not in by_name:
-                raise ValueError(f"panda_multistage final stage '{explicit_final}' is not defined")
+                raise ValueError(
+                    f"panda_multistage final stage '{explicit_final}' is not defined"
+                )
             final_stages.append(explicit_final)
 
         unique_final_stages = list(dict.fromkeys(final_stages))
@@ -125,8 +135,12 @@ class PanDAMultiStageSpec:
             raise ValueError(
                 "panda_multistage payload must identify exactly one final objective-producing stage"
             )
-        final_stage = unique_final_stages[0] if unique_final_stages else stages[-1]["name"]
-        return cls(stages=list(by_name.values()), final_stage=final_stage, by_name=by_name)
+        final_stage = (
+            unique_final_stages[0] if unique_final_stages else stages[-1]["name"]
+        )
+        return cls(
+            stages=list(by_name.values()), final_stage=final_stage, by_name=by_name
+        )
 
 
 class PanDAMultiStageJob:
@@ -146,7 +160,11 @@ class PanDAMultiStageJob:
         self.job_definition = job_definition
         self.working_dir = working_dir
         self.poll_interval = poll_interval
-        self.logical_job_id = job_definition.get("job_id") or job_definition.get("name") or "panda_multistage"
+        self.logical_job_id = (
+            job_definition.get("job_id")
+            or job_definition.get("name")
+            or "panda_multistage"
+        )
         self.payload = dict(job_definition.get("payload") or {})
         self.spec = PanDAMultiStageSpec.from_payload(self.payload)
         self.works_by_stage: Dict[str, List[PanDAMultiStageWork]] = {
@@ -174,11 +192,15 @@ class PanDAMultiStageJob:
                 submitted_stages.add(stage_name)
                 made_progress = True
 
-            failed = [stage for stage in self._all_stage_works() if stage.status == "failed"]
+            failed = [
+                stage for stage in self._all_stage_works() if stage.status == "failed"
+            ]
             if failed:
                 break
 
-            poll_progress = self._poll_running_stages() if self._has_running_stages() else False
+            poll_progress = (
+                self._poll_running_stages() if self._has_running_stages() else False
+            )
             if not made_progress and not poll_progress:
                 _time.sleep(self.poll_interval)
 
@@ -187,7 +209,9 @@ class PanDAMultiStageJob:
             if not made_progress:
                 _time.sleep(self.poll_interval)
 
-        failed = [stage for stage in self._all_stage_works() if stage.status == "failed"]
+        failed = [
+            stage for stage in self._all_stage_works() if stage.status == "failed"
+        ]
         if failed:
             return {
                 "status": "failed",
@@ -211,7 +235,8 @@ class PanDAMultiStageJob:
                 context.xcom_push("panda_multistage_results", self._all_results())
             except Exception:
                 self.scheduler.logger.debug(
-                    "Failed to push panda_multistage results to job context", exc_info=True
+                    "Failed to push panda_multistage results to job context",
+                    exc_info=True,
                 )
         return {
             "status": "completed",
@@ -243,9 +268,13 @@ class PanDAMultiStageJob:
         for instance in self._instances_for_stage(stage):
             instance_key = str(instance.get("key") or instance.get("name") or "default")
             parent_results = self._parent_results_for_instance(stage, instance_key)
-            parent_internal_id = self._parent_internal_id_for_instance(stage, instance_key)
+            parent_internal_id = self._parent_internal_id_for_instance(
+                stage, instance_key
+            )
             params = self._stage_params(stage, instance, parent_results, instance_key)
-            dataset_payload = self._idds_dataset_payload(stage, instance, parent_internal_id, instance_key)
+            dataset_payload = self._idds_dataset_payload(
+                stage, instance, parent_internal_id, instance_key
+            )
             self._add_dataset_params(params, dataset_payload)
             job_id = self._stage_job_id(stage["name"], instance_key)
 
@@ -299,7 +328,9 @@ class PanDAMultiStageJob:
         explicit = stage.get("jobs") or stage.get("children") or stage.get("instances")
         if explicit is not None:
             if not isinstance(explicit, list) or not explicit:
-                raise ValueError(f"panda_multistage stage '{stage['name']}' jobs must be a non-empty list")
+                raise ValueError(
+                    f"panda_multistage stage '{stage['name']}' jobs must be a non-empty list"
+                )
             return [dict(item) for item in explicit]
 
         deps = _depends_on(stage)
@@ -338,37 +369,53 @@ class PanDAMultiStageJob:
             execution="local",
         )
         try:
-            stage_work.result = stage["python_callable"](self.job_definition.get("job_context"), **params)
+            stage_work.result = stage["python_callable"](
+                self.job_definition.get("job_context"), **params
+            )
             stage_work.status = "completed"
         except Exception as exc:
             stage_work.status = "failed"
             stage_work.details = {"error": str(exc)}
         self.works_by_stage[stage["name"]].append(stage_work)
 
-    def _single_parent_instances(self, stage: Dict[str, Any]) -> List[PanDAMultiStageWork]:
+    def _single_parent_instances(
+        self, stage: Dict[str, Any]
+    ) -> List[PanDAMultiStageWork]:
         deps = _depends_on(stage)
         if len(deps) != 1:
-            raise ValueError(f"panda_multistage stage '{stage['name']}' must have exactly one parent")
+            raise ValueError(
+                f"panda_multistage stage '{stage['name']}' must have exactly one parent"
+            )
         return self.works_by_stage.get(deps[0], [])
 
-    def _parent_internal_id_for_instance(self, stage: Dict[str, Any], instance_key: str) -> Any:
+    def _parent_internal_id_for_instance(
+        self, stage: Dict[str, Any], instance_key: str
+    ) -> Any:
         if stage.get("dep_type", "datasets") != "datasets" or not _depends_on(stage):
             return None
 
         dep_map = stage.get("dep_map", "one2one")
         parent_instances = self._single_parent_instances(stage)
         if not parent_instances:
-            raise ValueError(f"panda_multistage stage '{stage['name']}' has no submitted parent instances")
+            raise ValueError(
+                f"panda_multistage stage '{stage['name']}' has no submitted parent instances"
+            )
 
         if dep_map == "all2one":
-            ids = [parent.internal_id for parent in parent_instances if parent.internal_id]
+            ids = [
+                parent.internal_id for parent in parent_instances if parent.internal_id
+            ]
             if len(ids) != len(parent_instances):
-                raise ValueError(f"panda_multistage stage '{stage['name']}' expected all parent_internal_id values")
+                raise ValueError(
+                    f"panda_multistage stage '{stage['name']}' expected all parent_internal_id values"
+                )
             return ids
 
         if dep_map == "one2many":
             if len(parent_instances) != 1:
-                raise ValueError(f"panda_multistage stage '{stage['name']}' expected one parent for one2many")
+                raise ValueError(
+                    f"panda_multistage stage '{stage['name']}' expected one parent for one2many"
+                )
             return parent_instances[0].internal_id
 
         if dep_map == "one2one":
@@ -383,7 +430,9 @@ class PanDAMultiStageJob:
             )
         return None
 
-    def _parent_results_for_instance(self, stage: Dict[str, Any], instance_key: str) -> Any:
+    def _parent_results_for_instance(
+        self, stage: Dict[str, Any], instance_key: str
+    ) -> Any:
         if stage.get("dep_type", "datasets") != "results" or not _depends_on(stage):
             return None
 
@@ -393,7 +442,9 @@ class PanDAMultiStageJob:
             return {parent.instance_key: parent.result for parent in parent_instances}
         if dep_map == "one2many":
             if len(parent_instances) != 1:
-                raise ValueError(f"panda_multistage stage '{stage['name']}' expected one parent for one2many")
+                raise ValueError(
+                    f"panda_multistage stage '{stage['name']}' expected one parent for one2many"
+                )
             return parent_instances[0].result
         if dep_map == "one2one":
             if len(parent_instances) == 1:
@@ -420,7 +471,9 @@ class PanDAMultiStageJob:
         params.update(copy.deepcopy(instance.get("op_kwargs") or {}))
         params.update(copy.deepcopy(instance.get("params") or {}))
         if parent_results is not None:
-            parent_key = stage.get("parent_results_key") or stage.get("parent_result_parameter_name")
+            parent_key = stage.get("parent_results_key") or stage.get(
+                "parent_result_parameter_name"
+            )
             params[parent_key or "parent_results"] = parent_results
         return params
 
@@ -443,12 +496,16 @@ class PanDAMultiStageJob:
                 "input_datasets",
             ):
                 if key in source:
-                    payload[key] = self._resolve_dataset_template(source[key], stage["name"], instance_key)
+                    payload[key] = self._resolve_dataset_template(
+                        source[key], stage["name"], instance_key
+                    )
         if parent_internal_id is not None:
             payload["parent_internal_id"] = parent_internal_id
         return payload
 
-    def _resolve_dataset_template(self, value: Any, stage_name: str, instance_key: str) -> Any:
+    def _resolve_dataset_template(
+        self, value: Any, stage_name: str, instance_key: str
+    ) -> Any:
         if isinstance(value, str):
             tokens = self._dataset_template_tokens(stage_name, instance_key)
             resolved = value
@@ -466,14 +523,27 @@ class PanDAMultiStageJob:
                 for key, item in value.items()
             }
         if isinstance(value, list):
-            return [self._resolve_dataset_template(item, stage_name, instance_key) for item in value]
+            return [
+                self._resolve_dataset_template(item, stage_name, instance_key)
+                for item in value
+            ]
         return value
 
-    def _dataset_template_tokens(self, stage_name: str, instance_key: str) -> Dict[str, str]:
+    def _dataset_template_tokens(
+        self, stage_name: str, instance_key: str
+    ) -> Dict[str, str]:
         context = self.job_definition.get("job_context")
         panda_scope = self._panda_user_scope()
-        panda_username = panda_scope.split(".", 1)[1] if panda_scope.startswith("user.") else panda_scope
-        workflow_id = getattr(context, "workflow_id", None) or getattr(self.scheduler, "workflow_id", None) or "pandaidds"
+        panda_username = (
+            panda_scope.split(".", 1)[1]
+            if panda_scope.startswith("user.")
+            else panda_scope
+        )
+        workflow_id = (
+            getattr(context, "workflow_id", None)
+            or getattr(self.scheduler, "workflow_id", None)
+            or "pandaidds"
+        )
         trial_index = (
             self.payload.get("trial_index")
             or getattr(context, "trial_index", None)
@@ -482,7 +552,9 @@ class PanDAMultiStageJob:
             or "trial"
         )
         return {
-            "submission_id": self._rucio_safe_token(getattr(self.scheduler, "submission_id", "submission")),
+            "submission_id": self._rucio_safe_token(
+                getattr(self.scheduler, "submission_id", "submission")
+            ),
             "workflow_id": self._rucio_safe_token(workflow_id),
             "stage_id": self._rucio_safe_token(stage_name),
             "job_id": self._rucio_safe_token(instance_key),
@@ -517,7 +589,9 @@ class PanDAMultiStageJob:
         token = token.strip("._-")
         return token or "aid2e"
 
-    def _add_dataset_params(self, params: Dict[str, Any], dataset_payload: Dict[str, Any]) -> None:
+    def _add_dataset_params(
+        self, params: Dict[str, Any], dataset_payload: Dict[str, Any]
+    ) -> None:
         for key in (
             "output_file",
             "output_file_name",
@@ -626,7 +700,11 @@ class PanDAMultiStageJob:
         final_instances = self.works_by_stage[self.spec.final_stage]
         if len(final_instances) == 1:
             return final_instances[0].details
-        details = {stage.instance_key: stage.details for stage in final_instances if stage.details is not None}
+        details = {
+            stage.instance_key: stage.details
+            for stage in final_instances
+            if stage.details is not None
+        }
         return details or None
 
     def _all_results(self) -> Dict[str, Any]:
@@ -635,7 +713,9 @@ class PanDAMultiStageJob:
             if len(instances) == 1:
                 results[stage_name] = instances[0].result
             else:
-                results[stage_name] = {stage.instance_key: stage.result for stage in instances}
+                results[stage_name] = {
+                    stage.instance_key: stage.result for stage in instances
+                }
         return results
 
     def _all_stage_works(self) -> List[PanDAMultiStageWork]:

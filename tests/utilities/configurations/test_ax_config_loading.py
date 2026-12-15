@@ -35,9 +35,12 @@ class TestAxConfigurationLoading:
         assert config.generator_kwargs["botorch_acqf_class"] == (
             "qLogNoisyExpectedHypervolumeImprovement"
         )
-        assert config.generator_gen_kwargs["model_gen_options"]["optimizer_kwargs"][
-            "sequential"
-        ] is False
+        assert (
+            config.generator_gen_kwargs["model_gen_options"]["optimizer_kwargs"][
+                "sequential"
+            ]
+            is False
+        )
         assert config.objective_thresholds == {"f1": 1.0, "f2": 1.0}
         assert config.n_initial_samples == 10
         assert config.n_iterations == 50
@@ -196,9 +199,12 @@ class TestAxConfigurationExamples:
         assert config.generator_kwargs["botorch_acqf_class"] == (
             "qLogNoisyExpectedImprovement"
         )
-        assert config.generator_kwargs["surrogate_spec"]["model_configs"][0][
-            "botorch_model_class"
-        ] == "SingleTaskGP"
+        assert (
+            config.generator_kwargs["surrogate_spec"]["model_configs"][0][
+                "botorch_model_class"
+            ]
+            == "SingleTaskGP"
+        )
 
 
 if __name__ == "__main__":

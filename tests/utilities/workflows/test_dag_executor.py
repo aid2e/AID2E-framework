@@ -119,7 +119,9 @@ class TestBranchExecution:
         )
 
         executor = DAGExecutor(
-            workflow, base_output_dir=str(tmp_path), scheduler_config={"runner_type": "JobLibRunner"}
+            workflow,
+            base_output_dir=str(tmp_path),
+            scheduler_config={"runner_type": "JobLibRunner"},
         )
         design_point = {"x1": 0.5, "x2": 0.7}
 
@@ -131,8 +133,12 @@ class TestBranchExecution:
         # Check that job was executed (XCom should have entry)
         assert len(executor.global_xcom) > 0
 
-        checkpoints = json.loads(executor.logger.checkpoint_file.read_text())["checkpoints"]
-        saved = next(cp["context"] for cp in checkpoints if cp["stage"] == "job_complete")
+        checkpoints = json.loads(executor.logger.checkpoint_file.read_text())[
+            "checkpoints"
+        ]
+        saved = next(
+            cp["context"] for cp in checkpoints if cp["stage"] == "job_complete"
+        )
         assert saved["stage_name"] == "test_stage"
         assert saved["metrics"]["started_at"] <= saved["metrics"]["finished_at"]
 
@@ -141,7 +147,9 @@ class TestStageExecution:
     """Test stage execution with job expansion."""
 
     @pytest.mark.parametrize("scheduled,exit_code", [(False, 1), (False, 9), (True, 9)])
-    def test_job_execution_ends_after_expected_retries(self, tmp_path, scheduled, exit_code):
+    def test_job_execution_ends_after_expected_retries(
+        self, tmp_path, scheduled, exit_code
+    ):
         """Test job with retries"""
         job = JobDefinition(
             name="failing_job",
@@ -155,17 +163,27 @@ class TestStageExecution:
         )
 
         branch = BranchDefinition(name="main", stages=[stage])
-        workflow = WorkflowDefinition(name="failing_workflow", branches=[branch], objectives=[])
-        executor = DAGExecutor(workflow, base_output_dir=str(tmp_path), scheduler_config={"runner_type": "JobLibRunner"} if scheduled else None)
+        workflow = WorkflowDefinition(
+            name="failing_workflow", branches=[branch], objectives=[]
+        )
+        executor = DAGExecutor(
+            workflow,
+            base_output_dir=str(tmp_path),
+            scheduler_config={"runner_type": "JobLibRunner"} if scheduled else None,
+        )
 
-        with pytest.raises(InvalidDesignError if exit_code == 9 else RuntimeError) as run_error:
+        with pytest.raises(
+            InvalidDesignError if exit_code == 9 else RuntimeError
+        ) as run_error:
             executor.execute({"x1": 0.5, "x2": 0.7, "x3": 0.3})
         if not scheduled and exit_code == 1:
             assert "Job failing_job failed after 4 attempts" in str(run_error.value)
 
     @pytest.mark.parametrize("factory_type", ["range", "payloads"])
     @pytest.mark.parametrize("factory_scope", ["stage", "job"])
-    def test_job_expansion_with_factory(self, tmp_path, monkeypatch, factory_type, factory_scope):
+    def test_job_expansion_with_factory(
+        self, tmp_path, monkeypatch, factory_type, factory_scope
+    ):
         """Test stage/job factories and optional payload job names."""
         job = JobDefinition(
             name="parallel_job",
@@ -180,35 +198,61 @@ class TestStageExecution:
         )
 
         branch = BranchDefinition(name="main", stages=[stage])
-        workflow = WorkflowDefinition(name="parallel_workflow", branches=[branch], objectives=[])
+        workflow = WorkflowDefinition(
+            name="parallel_workflow", branches=[branch], objectives=[]
+        )
 
         executor = DAGExecutor(workflow, base_output_dir=str(tmp_path))
 
         # Test job expansion
         if factory_type == "payloads":
-            stage.job_factory = JobFactory(type="payloads", params={"from": "example:payloads"})
+            stage.job_factory = JobFactory(
+                type="payloads", params={"from": "example:payloads"}
+            )
             executor.workflow_context = WorkflowContext(workflow.name)
-            monkeypatch.setattr(executor, "_resolve_callable", lambda _: lambda **kwargs: [{"job_name": "bic_sim_0"}, {}, {"job_name": "drich_sim_0"}])
+            monkeypatch.setattr(
+                executor,
+                "_resolve_callable",
+                lambda _: lambda **kwargs: [
+                    {"job_name": "bic_sim_0"},
+                    {},
+                    {"job_name": "drich_sim_0"},
+                ],
+            )
         if factory_scope == "job":
             stage.jobs[0].job_factory = stage.job_factory
             stage.job_factory = None
-            stage.jobs.extend([
-                JobDefinition(name="other", command="true", job_factory=JobFactory(type="range", params={"n": 2})),
-                JobDefinition(name="single", command="true"),
-            ])
+            stage.jobs.extend(
+                [
+                    JobDefinition(
+                        name="other",
+                        command="true",
+                        job_factory=JobFactory(type="range", params={"n": 2}),
+                    ),
+                    JobDefinition(name="single", command="true"),
+                ]
+            )
         expanded_jobs = executor._expand_jobs(stage)
 
         assert len(expanded_jobs) == (6 if factory_scope == "job" else 3)
-        assert expanded_jobs[0].name == ("bic_sim_0" if factory_type == "payloads" else "parallel_job_0")
+        assert expanded_jobs[0].name == (
+            "bic_sim_0" if factory_type == "payloads" else "parallel_job_0"
+        )
         assert expanded_jobs[1].name == "parallel_job_1"
-        assert expanded_jobs[2].name == ("drich_sim_0" if factory_type == "payloads" else "parallel_job_2")
+        assert expanded_jobs[2].name == (
+            "drich_sim_0" if factory_type == "payloads" else "parallel_job_2"
+        )
 
         # Check job_index in payload
         assert expanded_jobs[0].payload["job_index"] == 0
         assert expanded_jobs[1].payload["job_index"] == 1
         assert expanded_jobs[2].payload["job_index"] == 2
         if factory_scope == "job":
-            assert [job.name for job in expanded_jobs[3:]] == ["other_0", "other_1", "single"]
+            assert [job.name for job in expanded_jobs[3:]] == [
+                "other_0",
+                "other_1",
+                "single",
+            ]
             stage.job_factory = stage.jobs[0].job_factory
             with pytest.raises(ValueError, match="either stage-level or job-level"):
                 executor._expand_jobs(stage)
@@ -294,7 +338,9 @@ class TestStageExecution:
 
         resolved = {}
 
-        def capture_scheduler_config(stage, jobs, stage_context, design_point, scheduler_config):
+        def capture_scheduler_config(
+            stage, jobs, stage_context, design_point, scheduler_config
+        ):
             resolved[stage.name] = scheduler_config
 
         executor._execute_stage_with_scheduler = capture_scheduler_config
@@ -406,7 +452,9 @@ class TestContextHierarchy:
         stage = StageDefinition(
             name="test_stage",
             jobs=[],
-            parallelism=ParallelismPolicy(max_concurrent=4, retry_max=2, timeout_sec=300),
+            parallelism=ParallelismPolicy(
+                max_concurrent=4, retry_max=2, timeout_sec=300
+            ),
         )
 
         stage_context = StageContext(
@@ -454,7 +502,10 @@ class TestObjectiveComputation:
 
     def test_objectives_from_xcom(self, tmp_path):
         """Test extracting objectives from XCom data."""
-        from aid2e.utilities.configurations.objectives import ObjectiveDefinition, ObjectiveDirection
+        from aid2e.utilities.configurations.objectives import (
+            ObjectiveDefinition,
+            ObjectiveDirection,
+        )
 
         workflow = WorkflowDefinition(
             name="test",
@@ -462,7 +513,7 @@ class TestObjectiveComputation:
             objectives=[
                 ObjectiveDefinition(name="f1", direction=ObjectiveDirection.MINIMIZE),
                 ObjectiveDefinition(name="f2", direction=ObjectiveDirection.MINIMIZE),
-            ]
+            ],
         )
         executor = DAGExecutor(workflow, base_output_dir=str(tmp_path))
 
@@ -531,7 +582,9 @@ class TestEndToEndExecution:
         job_dirs = list((executor.output_dir / "evaluate").glob("eval_job_*"))
         assert len(job_dirs) == 2
 
-    def test_pandaidds_scheduler_workflow_returns_objectives(self, monkeypatch, tmp_path):
+    def test_pandaidds_scheduler_workflow_returns_objectives(
+        self, monkeypatch, tmp_path
+    ):
         """Test DAGExecutor extracts objectives from mocked PanDA/iDDS outputs."""
         state = install_fake_idds(monkeypatch, result={"f1": 1.2, "f2": 0.4})
         monkeypatch.setattr(panda_runner._time, "sleep", lambda _: None)
@@ -548,7 +601,9 @@ class TestEndToEndExecution:
         stage = StageDefinition(
             name="evaluate",
             jobs=[job],
-            parallelism=ParallelismPolicy(max_concurrent=1, retry_max=0, timeout_sec=30),
+            parallelism=ParallelismPolicy(
+                max_concurrent=1, retry_max=0, timeout_sec=30
+            ),
         )
         workflow = WorkflowDefinition(
             name="pandaidds_workflow",
@@ -574,7 +629,9 @@ class TestEndToEndExecution:
 
         assert objectives == {"f1": 1.2, "f2": 0.4}
         assert executor.global_xcom["dtlz2_eval:objectives"] == {"f1": 1.2, "f2": 0.4}
-        assert executor.global_xcom["evaluate:dtlz2_eval:results_details"] == {"attempt": 1}
+        assert executor.global_xcom["evaluate:dtlz2_eval:results_details"] == {
+            "attempt": 1
+        }
         assert state["work_params"]["op_kwargs"] == {"label": "mocked-panda"}
         assert state["work_params"]["context_payload"]["job_id"] == "dtlz2_eval"
 

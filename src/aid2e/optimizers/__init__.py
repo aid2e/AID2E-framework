@@ -18,10 +18,12 @@ __all__ = [
     "Trial",
 ]
 
+
 # Lazy import: do not use Ax if only executing workflow for Trial
 def __getattr__(name):
     if name in ("AxOptimizer", "AxOptimizerConfig"):
         from .ax import AxOptimizer, AxOptimizerConfig
+
         return {
             "AxOptimizer": AxOptimizer,
             "AxOptimizerConfig": AxOptimizerConfig,
@@ -39,6 +41,7 @@ def __getattr__(name):
             PyMOOOptimizerConfig,
             PyMOOProblem,
         )
+
         return {
             "PyMOOProblem": PyMOOProblem,
             "PyMOOOptimizer": PyMOOOptimizer,
@@ -46,6 +49,4 @@ def __getattr__(name):
             "AID2EProblem": AID2EProblem,
         }[name]
 
-    raise AttributeError(
-        f"module {__name__!r} has no attribute {name!r}"
-    )
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -42,10 +42,7 @@ it comes to coding style. Reasoning for certain guidelines is detailed below.
   exports within each module alphabetically. See [Exports](#exports) below for
   reasoning.
 - Always use 4 spaces for indentation, even in `__init__.py` files.
-- No empty lines after function docstrings, and for classes:
-  - No empty line between class docstring and attribuates (e.g. in a dataclass);
-  - Always place at least 1 empty line between a docstring and a method definition.
-    See [Docstrings](#docstrings) for more reasoning.
+- No empty lines after function docstrings
 - No headers in source code and unit tests, just SPDX identifier and shebangs (where
   needed).
 - No module-level docstrings in source code or unit tests. See
@@ -60,12 +57,6 @@ Sorting exports alphabetically and by module helps make it easier to (1) find a
 particular module/export, and (2) insert new exports.  Smaller `__all__ = [...]` lists
 (< 4 modules or < 10 or so exports) are typically easier to read, and so aren't divided
 into modules.
-
-## Docstrings
-
-The rationale for guidance on blank lines after class docstrings is an attempt to
-strike a balance between class definitions not having excessive whitespace while
-keeping definitions uncluttered.
 
 ## Headers
 

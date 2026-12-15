@@ -5,12 +5,14 @@ from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import BaseModel, Field, model_validator
 
+
 # Base class for all design parameters
 class BaseParameter(BaseModel):
     """
     Abstract base class for all parameter types.
     Subclasses should define specific parameter characteristics.
     """
+
     name: str
     type: str  # Discriminator
     value: Union[float, str, int]  # Generic value field
@@ -20,8 +22,8 @@ class BaseParameter(BaseModel):
 
 
 class RangeParameter(BaseParameter):
-    """Continuous parameter with min/max bounds.
-    """
+    """Continuous parameter with min/max bounds."""
+
     value: float
     bounds: Tuple[float, float]
 
@@ -31,8 +33,8 @@ class RangeParameter(BaseParameter):
 
 
 class ChoiceParameter(BaseParameter):
-    """Categorical parameter with discrete choices.
-    """
+    """Categorical parameter with discrete choices."""
+
     value: Union[str, int]
     choices: Union[List[str], List[int]]
 
@@ -40,7 +42,7 @@ class ChoiceParameter(BaseParameter):
     def type(self) -> Literal["choice"]:
         return "choice"
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def check_value_choices_consistency(self) -> "ChoiceParameter":
         value = self.value
         choices = self.choices
@@ -48,7 +50,9 @@ class ChoiceParameter(BaseParameter):
         for choice in choices:
             is_same = type(value) == type(choice)
             if not is_same:
-                raise ValueError("Type of each choice must match type of value ({type(value)}), but {choice} is a {type(choice)}")
+                raise ValueError(
+                    "Type of each choice must match type of value ({type(value)}), but {choice} is a {type(choice)}"
+                )
 
         return self
 

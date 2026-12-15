@@ -28,7 +28,9 @@ def _callable_reference(func: Any) -> str:
     module = getattr(func, "__module__", None)
     qualname = getattr(func, "__qualname__", None)
     if not module or not qualname:
-        raise RuntimeError(f"Cannot submit non-importable callable to PanDA/iDDS: {func!r}")
+        raise RuntimeError(
+            f"Cannot submit non-importable callable to PanDA/iDDS: {func!r}"
+        )
     if module == "__main__" or "<locals>" in qualname:
         raise RuntimeError(
             f"Function '{getattr(func, '__name__', func)}' must be defined in an "
@@ -81,7 +83,9 @@ def _normalize_all2one_input_datasets(
                 )
             alias = f"{argument_name}__aid2e_{index}"
             if alias in source_keys or alias in normalized:
-                raise ValueError(f"all2one generated input dataset key collides with {alias!r}")
+                raise ValueError(
+                    f"all2one generated input dataset key collides with {alias!r}"
+                )
             normalized[alias] = dataset
             aliases.append(alias)
         groups[argument_name] = aliases
@@ -171,7 +175,9 @@ class PanDAiDDSScheduler(BaseScheduler):
         # Cache workflows per stage_name to ensure one workflow per stage
         self.stage_workflows: Dict[str, Any] = {}
         self.completed_jobs: Dict[str, Dict[str, Any]] = {}
-        self.submission_id = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S%f") + uuid.uuid4().hex[:8]
+        self.submission_id = (
+            datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S%f") + uuid.uuid4().hex[:8]
+        )
         self.work_counter: int = 0
 
     def _execute_job(
@@ -248,7 +254,9 @@ class PanDAiDDSScheduler(BaseScheduler):
         policy = parallelism_policy or {}
         poll_interval = policy.get("poll_interval", 5)
 
-        self.logger.info("Running stage '%s' with %d jobs", stage_name, len(job_definitions))
+        self.logger.info(
+            "Running stage '%s' with %d jobs", stage_name, len(job_definitions)
+        )
 
         job_statuses: List[JobStatus] = []
         all_artifacts: Dict[str, Any] = {}
@@ -259,7 +267,11 @@ class PanDAiDDSScheduler(BaseScheduler):
 
         # Create a simple stage id for bookkeeping
         stage_id = uuid.uuid4().hex
-        self.running_stages[stage_id] = {"status": "running", "jobs": [], "result": None}
+        self.running_stages[stage_id] = {
+            "status": "running",
+            "jobs": [],
+            "result": None,
+        }
 
         # Phase 1: Submit all jobs
         submitted_job_ids = []
@@ -270,8 +282,12 @@ class PanDAiDDSScheduler(BaseScheduler):
         def submit_multistage(job_id, runner, job_definition):
             nonlocal multistage_executor
             if multistage_executor is None:
-                max_concurrent = int(policy.get("max_concurrent") or len(job_definitions) or 1)
-                multistage_executor = ThreadPoolExecutor(max_workers=max(1, max_concurrent))
+                max_concurrent = int(
+                    policy.get("max_concurrent") or len(job_definitions) or 1
+                )
+                multistage_executor = ThreadPoolExecutor(
+                    max_workers=max(1, max_concurrent)
+                )
             multistage_futures[job_id] = multistage_executor.submit(
                 runner,
                 stage_name,
@@ -288,17 +304,26 @@ class PanDAiDDSScheduler(BaseScheduler):
 
             trial_graph_job = self._try_build_trial_multistage_graph_job(job_def)
             if trial_graph_job is not None:
-                self.logger.info("Running optimizer trial %s as a PanDA multi-stage graph", job_id)
-                submit_multistage(job_id, self._run_multistage_graph_job, trial_graph_job)
+                self.logger.info(
+                    "Running optimizer trial %s as a PanDA multi-stage graph", job_id
+                )
+                submit_multistage(
+                    job_id, self._run_multistage_graph_job, trial_graph_job
+                )
                 continue
 
             if self._is_panda_multistage_job(job_def):
-                self.logger.info("Running multi-stage function job %s via iDDS/PanDA", job_id)
+                self.logger.info(
+                    "Running multi-stage function job %s via iDDS/PanDA", job_id
+                )
                 submit_multistage(job_id, self._run_multistage_job, job_def)
                 continue
 
             if self._is_panda_multistage_graph_job(job_def):
-                self.logger.info("Building and running multi-stage graph job %s via iDDS/PanDA", job_id)
+                self.logger.info(
+                    "Building and running multi-stage graph job %s via iDDS/PanDA",
+                    job_id,
+                )
                 submit_multistage(job_id, self._run_multistage_graph_job, job_def)
                 continue
 
@@ -312,7 +337,9 @@ class PanDAiDDSScheduler(BaseScheduler):
                     self.submit_job(stage_name, job_dict, working_dir)
                     submitted_job_ids.append(job_id)
                 except RuntimeError as exc:
-                    self.logger.exception("Failed to submit function job %s: %s", job_id, exc)
+                    self.logger.exception(
+                        "Failed to submit function job %s: %s", job_id, exc
+                    )
                     # mark as failed immediately
                     local_job_results[job_id] = {
                         "status": "failed",
@@ -334,7 +361,9 @@ class PanDAiDDSScheduler(BaseScheduler):
                 local_job_results[job_id] = multistage_result
                 self.completed_jobs[job_id] = multistage_result
             except Exception as exc:
-                self.logger.exception("Failed to run multi-stage job %s: %s", job_id, exc)
+                self.logger.exception(
+                    "Failed to run multi-stage job %s: %s", job_id, exc
+                )
                 local_job_results[job_id] = {
                     "status": "failed",
                     "return_code": -1,
@@ -353,7 +382,11 @@ class PanDAiDDSScheduler(BaseScheduler):
             poll_count += 1
             # Only log polling message every 10th iteration to reduce noise
             if poll_count % 60 == 1:
-                self.logger.info("Polling %d remaining jobs (poll #%d)", len(submitted_job_ids), poll_count)
+                self.logger.info(
+                    "Polling %d remaining jobs (poll #%d)",
+                    len(submitted_job_ids),
+                    poll_count,
+                )
 
             # check status of all remaining jobs
             for job_id in list(submitted_job_ids):
@@ -361,7 +394,9 @@ class PanDAiDDSScheduler(BaseScheduler):
                     # Find job_def for this job_id to extract job_context
                     job_def = job_id_to_job_def.get(job_id, None)
                     job_context = job_def.get("job_context") if job_def else None
-                    self.check_single_job_status({"job_id": job_id, "stage_name": stage_name}, job_context)
+                    self.check_single_job_status(
+                        {"job_id": job_id, "stage_name": stage_name}, job_context
+                    )
                 except Exception as exc:
                     # if job still running, check_single_job_status may raise until finished
                     self.logger.debug("Job %s not finished yet: %s", job_id, exc)
@@ -410,13 +445,17 @@ class PanDAiDDSScheduler(BaseScheduler):
             if not success:
                 all_success = False
 
-        self.running_stages[stage_id]["status"] = "completed" if all_success else "failed"
+        self.running_stages[stage_id]["status"] = (
+            "completed" if all_success else "failed"
+        )
         result = StageExecutionResult(
             stage_name=stage_name,
             job_statuses=job_statuses,
             artifacts=all_artifacts,
             success=all_success,
-            error_message=None if all_success else f"Some jobs failed in stage '{stage_name}'",
+            error_message=(
+                None if all_success else f"Some jobs failed in stage '{stage_name}'"
+            ),
         )
         self.running_stages[stage_id]["result"] = result
 
@@ -431,7 +470,9 @@ class PanDAiDDSScheduler(BaseScheduler):
             raise KeyError(f"Unknown stage_id: {stage_id}")
         state = self.running_stages[stage_id]
         if state.get("status") in ("queued", "running"):
-            raise RuntimeError(f"Stage {stage_id} is not yet finished (status={state.get('status')})")
+            raise RuntimeError(
+                f"Stage {stage_id} is not yet finished (status={state.get('status')})"
+            )
         result = state.get("result")
         if result is None:
             raise RuntimeError(f"Stage {stage_id} completed but no result is available")
@@ -540,17 +581,25 @@ class PanDAiDDSScheduler(BaseScheduler):
         def _target() -> None:
             try:
                 state["status"] = "running"
-                result = self.run_stage(stage_name, job_definitions, parallelism_policy, working_dir)
+                result = self.run_stage(
+                    stage_name, job_definitions, parallelism_policy, working_dir
+                )
                 state["result"] = result
                 state["status"] = "completed" if result.success else "failed"
             except Exception as exc:  # pragma: no cover - background safety
                 self.logger.exception("Asynchronous stage execution failed: %s", exc)
                 state["result"] = StageExecutionResult(
-                    stage_name=stage_name, job_statuses=[], artifacts={}, success=False, error_message=str(exc)
+                    stage_name=stage_name,
+                    job_statuses=[],
+                    artifacts={},
+                    success=False,
+                    error_message=str(exc),
                 )
                 state["status"] = "failed"
 
-        thread = threading.Thread(target=_target, name=f"PanDAiDDS-stage-{stage_id}", daemon=True)
+        thread = threading.Thread(
+            target=_target, name=f"PanDAiDDS-stage-{stage_id}", daemon=True
+        )
         state["thread"] = thread
         self.running_stages[stage_id] = state
         thread.start()
@@ -605,7 +654,9 @@ class PanDAiDDSScheduler(BaseScheduler):
         # parallel; all works in one AID2E stage share the same iDDS workflow.
         with self.lock:
             if stage_name in self.stage_workflows:
-                self.logger.debug("Returning cached workflow for stage '%s'", stage_name)
+                self.logger.debug(
+                    "Returning cached workflow for stage '%s'", stage_name
+                )
                 return self.stage_workflows[stage_name]
             try:
                 from idds.iworkflow.workflow import workflow as workflow_def  # type: ignore
@@ -644,7 +695,9 @@ class PanDAiDDSScheduler(BaseScheduler):
             req_id = workflow.submit()
             self.logger.info("Workflow id for experiment %s: %s", workflow_name, req_id)
             if not req_id:
-                raise RuntimeError(f"Failed to submit workflow for experiment {workflow_name} to PanDA")
+                raise RuntimeError(
+                    f"Failed to submit workflow for experiment {workflow_name} to PanDA"
+                )
 
             self.workflow = workflow
             self.workflow_id = req_id
@@ -664,7 +717,9 @@ class PanDAiDDSScheduler(BaseScheduler):
             counter = self.work_counter
         scope = self._panda_user_scope()
         run_id = self._rucio_safe_token(self.submission_id)[-12:]
-        digest_source = f"{self.submission_id}:{stage_name}:{job_id}:{func_name}:{counter}"
+        digest_source = (
+            f"{self.submission_id}:{stage_name}:{job_id}:{func_name}:{counter}"
+        )
         digest = hashlib.sha1(digest_source.encode("utf-8")).hexdigest()[:8]
         return f"{scope}.a2e.{run_id}.{counter:06d}.{digest}"
 
@@ -712,7 +767,9 @@ class PanDAiDDSScheduler(BaseScheduler):
             "stage_id": getattr(context, "stage_id", stage_name),
             "workflow_id": getattr(context, "workflow_id", "pandaidds"),
             "design_point": dict(getattr(context, "design_point", {}) or {}),
-            "payload": dict(getattr(context, "payload", None) or job.get("payload") or {}),
+            "payload": dict(
+                getattr(context, "payload", None) or job.get("payload") or {}
+            ),
             "xcom": dict(getattr(context, "xcom", {}) or {}),
             "artifacts": dict(getattr(context, "artifacts", {}) or {}),
             "logs": list(getattr(context, "logs", []) or []),
@@ -738,7 +795,11 @@ class PanDAiDDSScheduler(BaseScheduler):
         for key, value in payload.items():
             normalized = aliases.get(key, key)
             if normalized in allowed and value is not None:
-                if normalized == "output_dataset_name" and isinstance(value, str) and not value.endswith("/"):
+                if (
+                    normalized == "output_dataset_name"
+                    and isinstance(value, str)
+                    and not value.endswith("/")
+                ):
                     value = f"{value}/"
                 kwargs[normalized] = value
         return kwargs
@@ -759,7 +820,9 @@ class PanDAiDDSScheduler(BaseScheduler):
         try:
             from idds.iworkflow.work import work as work_def  # type: ignore
         except Exception as exc:  # pragma: no cover - optional dependency
-            raise RuntimeError("idds.iworkflow.work is not available; install idds to use PanDA runner") from exc
+            raise RuntimeError(
+                "idds.iworkflow.work is not available; install idds to use PanDA runner"
+            ) from exc
 
         workflow = self.submit_idds_workflow(stage_name)
 
@@ -833,7 +896,9 @@ class PanDAiDDSScheduler(BaseScheduler):
             pass
 
         tf_id = work.submit()
-        self.logger.info("Submitted work %s to PanDA/iDDS, transform id %s", work_name, tf_id)
+        self.logger.info(
+            "Submitted work %s to PanDA/iDDS, transform id %s", work_name, tf_id
+        )
         if not tf_id:
             raise RuntimeError(f"Failed to submit {work_name} to PanDA")
 
@@ -845,7 +910,9 @@ class PanDAiDDSScheduler(BaseScheduler):
             "internal_id": getattr(work, "internal_id", None),
         }
 
-    def _try_build_trial_multistage_graph_job(self, job_definition: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def _try_build_trial_multistage_graph_job(
+        self, job_definition: Dict[str, Any]
+    ) -> Optional[Dict[str, Any]]:
         """Build a PanDA graph job for optimizer trial wrappers when possible.
 
         The generic optimizer submits each trial as a callable ``run_trial_workflow``
@@ -876,11 +943,17 @@ class PanDAiDDSScheduler(BaseScheduler):
         if not workflow.branches:
             return None
         if len(workflow.branches) != 1:
-            raise ValueError("panda multistage optimizer trial graph currently supports one workflow branch")
+            raise ValueError(
+                "panda multistage optimizer trial graph currently supports one workflow branch"
+            )
 
         trial_name = f"trial_{trial_index}"
-        run_dir = Path(str(params.get("run_dir") or config.problem.output_location)).resolve()
-        run_work_dir = Path(str(params.get("run_work_dir") or config.problem.work_location)).resolve()
+        run_dir = Path(
+            str(params.get("run_dir") or config.problem.output_location)
+        ).resolve()
+        run_work_dir = Path(
+            str(params.get("run_work_dir") or config.problem.work_location)
+        ).resolve()
         trial_payload = {
             "trial_index": trial_index,
             "output_dir": str(run_dir / "trials" / trial_name),
@@ -923,7 +996,9 @@ class PanDAiDDSScheduler(BaseScheduler):
         func = job_definition.get("function")
         return getattr(func, "__name__", None) == "run_trial_workflow"
 
-    def _stage_record_for_trial_graph(self, stage: Any, trial_payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _stage_record_for_trial_graph(
+        self, stage: Any, trial_payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         record: Dict[str, Any] = {"name": stage.name}
         stage_scheduler = getattr(stage, "scheduler", None)
         if getattr(stage_scheduler, "runner_type", None) == "JobLibRunner":
@@ -932,14 +1007,18 @@ class PanDAiDDSScheduler(BaseScheduler):
         jobs = []
         for job in stage.jobs:
             payload = {**dict(job.payload or {}), **trial_payload}
-            jobs.append({
-                "name": job.name,
-                "payload": payload,
-            })
+            jobs.append(
+                {
+                    "name": job.name,
+                    "payload": payload,
+                }
+            )
         record["jobs"] = jobs
         return record
 
-    def _is_panda_multistage_stage_records(self, stage_records: List[Dict[str, Any]]) -> bool:
+    def _is_panda_multistage_stage_records(
+        self, stage_records: List[Dict[str, Any]]
+    ) -> bool:
         graph_keys = {
             "depends_on",
             "dep_map",
@@ -988,12 +1067,21 @@ class PanDAiDDSScheduler(BaseScheduler):
         working_dir: Optional[str],
         poll_interval: float,
     ) -> Dict[str, Any]:
-        from aid2e.schedulers.panda_idds.multistage_graph import PanDAMultiStageGraphBuilder
+        from aid2e.schedulers.panda_idds.multistage_graph import (
+            PanDAMultiStageGraphBuilder,
+        )
 
         graph_job = PanDAMultiStageGraphBuilder().build_scheduler_job(job_definition)
-        return self._run_multistage_job(stage_name, graph_job, working_dir, poll_interval)
+        return self._run_multistage_job(
+            stage_name, graph_job, working_dir, poll_interval
+        )
 
-    def submit_job(self, stage_name: str, job_definition: Dict[str, Any], working_dir: Optional[str] = None) -> None:
+    def submit_job(
+        self,
+        stage_name: str,
+        job_definition: Dict[str, Any],
+        working_dir: Optional[str] = None,
+    ) -> None:
         """Submit a single function-based job to iDDS/PanDA.
 
         The method expects job_definition to contain at least a 'function' key.
@@ -1035,12 +1123,19 @@ class PanDAiDDSScheduler(BaseScheduler):
         """Format times returned by iDDS"""
         metrics = (details or {}).get("metrics") or {}
         return {
-            key: datetime.datetime.fromisoformat(str(metrics[field])).replace(tzinfo=datetime.timezone.utc).isoformat(timespec="seconds")
-            for key, field in (("started_at", "start_time"), ("finished_at", "end_time"))
+            key: datetime.datetime.fromisoformat(str(metrics[field]))
+            .replace(tzinfo=datetime.timezone.utc)
+            .isoformat(timespec="seconds")
+            for key, field in (
+                ("started_at", "start_time"),
+                ("finished_at", "end_time"),
+            )
             if metrics.get(field) is not None
         }
 
-    def check_single_job_status(self, job: Dict[str, Any], job_context: Any = None) -> None:
+    def check_single_job_status(
+        self, job: Dict[str, Any], job_context: Any = None
+    ) -> None:
         """Check status of a single submitted job and update running_funcs state.
 
         Expects job dict with 'job_id' and optionally 'stage_name'.
@@ -1060,7 +1155,9 @@ class PanDAiDDSScheduler(BaseScheduler):
         # find the job entry in the stage
         entry = self.running_funcs[stage_name].get(job_id)
         if not entry:
-            raise RuntimeError(f"No running entry for job {job_id} in stage {stage_name}")
+            raise RuntimeError(
+                f"No running entry for job {job_id} in stage {stage_name}"
+            )
 
         # entry may have multiple func names; pick the first
         func_name, info = next(iter(entry.get("funcs", {}).items()), (None, None))
@@ -1094,7 +1191,12 @@ class PanDAiDDSScheduler(BaseScheduler):
                         verbose=True,
                         with_details=True,
                     )
-                    self.logger.debug("Extracted results for job %s: %s, details: %s", job_id, results, details)
+                    self.logger.debug(
+                        "Extracted results for job %s: %s, details: %s",
+                        job_id,
+                        results,
+                        details,
+                    )
                 except Exception:
                     results = ret
                 info["results"] = results
@@ -1117,14 +1219,19 @@ class PanDAiDDSScheduler(BaseScheduler):
                         if details is not None:
                             job_context.xcom_push("results_details", details)
                     except Exception:
-                        self.logger.debug("Failed to push iDDS results to job context", exc_info=True)
+                        self.logger.debug(
+                            "Failed to push iDDS results to job context", exc_info=True
+                        )
                 self.completed_jobs[job_id] = {
                     "status": "completed",
                     "return_code": 0,
                     "stdout": "",
                     "stderr": "",
                     "outputs": outputs,
-                    "metrics": {"transform_id": tf_id, **self._execution_timing(details)},
+                    "metrics": {
+                        "transform_id": tf_id,
+                        **self._execution_timing(details),
+                    },
                 }
             info["status"] = "finished"
             self.running_funcs[stage_name].pop(job_id, None)

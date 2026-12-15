@@ -9,7 +9,11 @@ from aid2e import __MAIN_VERSION__
 
 
 @click.command()
-@click.argument("item_type", type=click.Choice(["optimizers", "templates", "problems"]), required=False)
+@click.argument(
+    "item_type",
+    type=click.Choice(["optimizers", "templates", "problems"]),
+    required=False,
+)
 def list_resources(item_type: Optional[str]):
     """
     List available optimizers, templates, or problem types.
@@ -26,12 +30,16 @@ def list_resources(item_type: Optional[str]):
         click.echo("    - Initialization: Sobol quasi-random")
         click.echo("    - Surrogate: SAASBO (Sparse Axis-Aligned Subspace BO)")
         click.echo("    - Acquisition: qNEHVI (Noisy Expected Hypervolume Improvement)")
-        click.echo("    - Use case: Multi-objective optimization, continuous parameters")
+        click.echo(
+            "    - Use case: Multi-objective optimization, continuous parameters"
+        )
         click.echo()
 
     if item_type is None or item_type == "templates":
         click.echo(click.style("Available Templates:", fg="cyan", bold=True))
-        click.echo("  • dtlz2 - Multi-objective test problem (2 objectives, 10 variables)")
+        click.echo(
+            "  • dtlz2 - Multi-objective test problem (2 objectives, 10 variables)"
+        )
         click.echo("  • basic - Minimal configuration template")
         click.echo("  • epic_tracking - EPIC detector tracking optimization")
         click.echo()
@@ -52,6 +60,7 @@ def version():
 
 
 # Future commands (placeholders for documentation)
+
 
 def init_command():
     """

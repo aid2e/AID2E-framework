@@ -25,8 +25,7 @@ class EnvironmentConfig(ABC, BaseModel):
     @property
     @abstractmethod
     def key(self) -> str:
-        """YAML key associated with model (e.g. epic_environment_config)
-        """
+        """YAML key associated with model (e.g. epic_environment_config)"""
         pass
 
     @abstractmethod
@@ -56,7 +55,9 @@ class EnvironmentConfigLoader(ABC):
 
     @staticmethod
     @abstractmethod
-    def load(env_data: Dict[str, Any] = None, file_path: str = None) -> "EnvironmentConfig":
+    def load(
+        env_data: Dict[str, Any] = None, file_path: str = None
+    ) -> "EnvironmentConfig":
         """
         Load an environment configuration from a YAML file.
         Must instantiate and return a subclass of

@@ -23,7 +23,7 @@ def modify_xml_files(modifications: Dict[str, List[Tuple[str, str, str, Any]]]) 
             path, attribute, units, value = parameter
             element = tree.getroot().find(path)
 
-            if units != '':
+            if units != "":
                 element.set(attribute, "{}*{}".format(value, units))
             else:
                 element.set(attribute, "{}".format(value))

@@ -53,7 +53,11 @@ def _load_plugin_commands(group: click.Group):
     """
     try:
         eps = importlib.metadata.entry_points()
-        candidates = eps.select(group="aid2e.commands") if hasattr(eps, "select") else eps.get("aid2e.commands", [])
+        candidates = (
+            eps.select(group="aid2e.commands")
+            if hasattr(eps, "select")
+            else eps.get("aid2e.commands", [])
+        )
         for ep in candidates:
             try:
                 cmd = ep.load()

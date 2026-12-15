@@ -10,8 +10,16 @@ import re
 from pydantic import BaseModel, Field, model_validator, RootModel
 import yaml
 
-from aid2e.utilities.configurations.base_models import BaseParameter, ChoiceParameter, RangeParameter
-from aid2e.utilities.configurations.design_config import DesignConfig, DesignConfigLoader, ParameterConstraint
+from aid2e.utilities.configurations.base_models import (
+    BaseParameter,
+    ChoiceParameter,
+    RangeParameter,
+)
+from aid2e.utilities.configurations.design_config import (
+    DesignConfig,
+    DesignConfigLoader,
+    ParameterConstraint,
+)
 
 
 class EpicRangeParameter(RangeParameter):
@@ -19,9 +27,12 @@ class EpicRangeParameter(RangeParameter):
     Parameter with XML modification capability for ePIC detector.
     Extends RangeParameter with XML path, file path, and unit information.
     """
+
     xml_path: str  # XPath to XML element, e.g., "//constant[@name='...']/@value"
     unit: Optional[str] = None  # e.g., "mm", "cm", "um"
-    attribute: Optional[str] = "value"  # the attribute of XML element to set, e.g. value
+    attribute: Optional[str] = (
+        "value"  # the attribute of XML element to set, e.g. value
+    )
 
     @property
     def type(self) -> str:
@@ -33,9 +44,12 @@ class EpicChoiceParameter(ChoiceParameter):
     Parameter with XML modification capability for ePIC detector.
     Extends ChoiceParameter with XML path, file path, and unit information.
     """
+
     xml_path: str  # XPath to XML element, e.g., "//constant[@name='...']/@value"
     unit: Optional[str] = None  # e.g., "mm", "cm", "um"
-    attribute: Optional[str] = "value"  # the attribute of XML element to set, e.g. value
+    attribute: Optional[str] = (
+        "value"  # the attribute of XML element to set, e.g. value
+    )
 
     @property
     def type(self) -> str:
@@ -50,6 +64,7 @@ class EpicParameterGroup(BaseModel):
     """
     Group of ePIC parameters that share the same XML file.
     """
+
     file_path: str  # Path to XML file, can include $DETECTOR_PATH
     parameters: Dict[str, EpicParameter]
 
@@ -58,7 +73,8 @@ class EpicDesignParameters(RootModel[Dict[str, EpicParameterGroup]]):
     """
     Collection of ePIC parameter groups.
     """
-    key: ClassVar[str] = 'epic_design_parameters'
+
+    key: ClassVar[str] = "epic_design_parameters"
 
     @model_validator(mode="before")
     @classmethod
@@ -83,10 +99,11 @@ class EpicDesignConfig(DesignConfig):
     Note: Uses 'epic_design_parameters' instead of 'design_parameters' to distinguish
     from generic configs in YAML files.
     """
+
     # Override to use ePIC-specific parameters
     design_parameters: Optional[Any] = None  # Set to None to avoid conflicts
     epic_design_parameters: EpicDesignParameters
-    key: ClassVar[str] = 'epic_design_space'
+    key: ClassVar[str] = "epic_design_space"
 
     def get_flat_parameters(self) -> Dict[str, BaseParameter]:
         """Returns a flat dictionary of all parameters keyed by their qualified name."""
@@ -100,7 +117,9 @@ class EpicDesignConfig(DesignConfig):
         """Get all parameter qualified names."""
         return list(self.get_flat_parameters().keys())
 
-    def get_xml_modifications(self, param_values: Optional[Dict[str, float]] = None) -> Dict[str, List[Tuple[str, str, str, Any]]]:
+    def get_xml_modifications(
+        self, param_values: Optional[Dict[str, float]] = None
+    ) -> Dict[str, List[Tuple[str, str, str, Any]]]:
         """
         Get XML modifications for given parameter values.
 
@@ -113,7 +132,9 @@ class EpicDesignConfig(DesignConfig):
         """
         if param_values is None:
             # Use default values from config
-            param_values = {name: param.value for name, param in self.get_flat_parameters().items()}
+            param_values = {
+                name: param.value for name, param in self.get_flat_parameters().items()
+            }
 
         modifications = {}
 
@@ -128,21 +149,20 @@ class EpicDesignConfig(DesignConfig):
                 qualified_name = f"{group_name}.{param_name}"
                 if qualified_name in param_values:
                     new_value = param_values[qualified_name]
-                    modifications[file_path].append((
-                        param.xml_path,
-                        param.attribute,
-                        param.unit or "",
-                        new_value
-                    ))
+                    modifications[file_path].append(
+                        (param.xml_path, param.attribute, param.unit or "", new_value)
+                    )
 
         return modifications
 
     def get_file_paths(self) -> List[str]:
         """Get all unique file paths referenced in the configuration."""
-        return list(set(
-            os.path.expandvars(group.file_path)
-            for group in self.epic_design_parameters.root.values()
-        ))
+        return list(
+            set(
+                os.path.expandvars(group.file_path)
+                for group in self.epic_design_parameters.root.values()
+            )
+        )
 
 
 class EpicDesignConfigLoader(DesignConfigLoader):
@@ -151,11 +171,14 @@ class EpicDesignConfigLoader(DesignConfigLoader):
     external files or inline YAML blocks. instantiates EpicDesignConfig
     objects.
     """
+
     space_key = EpicDesignConfig.key
     param_key = EpicDesignParameters.key
 
     @staticmethod
-    def load(file_path: str = None, design_data: Dict[str, Any] = None) -> "EpicDesignConfig":
+    def load(
+        file_path: str = None, design_data: Dict[str, Any] = None
+    ) -> "EpicDesignConfig":
         """
         Load an ePIC design configuration.
         """

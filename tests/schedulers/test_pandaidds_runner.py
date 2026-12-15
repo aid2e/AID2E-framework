@@ -9,7 +9,10 @@ import pytest
 
 from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 from aid2e.schedulers.panda_idds.multistage_graph import PanDAMultiStageGraphBuilder
-from aid2e.schedulers.panda_idds.multistage import PanDAMultiStageJob, PanDAMultiStageSpec
+from aid2e.schedulers.panda_idds.multistage import (
+    PanDAMultiStageJob,
+    PanDAMultiStageSpec,
+)
 from aid2e.utilities.runtime_builders import run_trial_workflow
 from aid2e.schedulers.panda_idds.runner import (
     PanDAiDDSScheduler,
@@ -127,9 +130,7 @@ def install_fake_idds(
             state["result_lookup"] = lookup
             state["result_lookup_history"].append(lookup)
             selected_result = (
-                result_sequence[self.index]
-                if result_sequence is not None
-                else result
+                result_sequence[self.index] if result_sequence is not None else result
             )
             selected_details = (
                 details_sequence[self.index]
@@ -262,7 +263,10 @@ def test_run_stage_preserves_job_id_and_returns_idds_outputs(monkeypatch, tmp_pa
     assert state["work_kwargs"]["name"].startswith("user.test.a2e.")
     assert len(state["work_kwargs"]["name"]) <= 64
     assert state["work_kwargs"]["name"].split(".")[-2] == "000001"
-    assert state["work_kwargs"]["log_dataset_name"] == f'{state["work_kwargs"]["name"]}.log/'
+    assert (
+        state["work_kwargs"]["log_dataset_name"]
+        == f'{state["work_kwargs"]["name"]}.log/'
+    )
 
     cached = scheduler.check_status("evaluate:dtlz2:0001")
     assert cached.status == "completed"
@@ -306,8 +310,9 @@ def test_run_stage_marks_failed_idds_work_failed(monkeypatch, tmp_path):
     assert cached.return_code == -1
 
 
-
-def test_repeated_logical_job_submissions_get_distinct_panda_work_names(monkeypatch, tmp_path):
+def test_repeated_logical_job_submissions_get_distinct_panda_work_names(
+    monkeypatch, tmp_path
+):
     state = install_fake_idds(monkeypatch, status="running")
     scheduler = PanDAiDDSScheduler(
         PanDAiDDSRunnerConfig(name="user.test.panda", source_dir=str(tmp_path))
@@ -530,11 +535,12 @@ def test_panda_multistage_failed_parent_does_not_release_result_child(tmp_path):
             }
         },
     )
-    coordinator.works_by_stage["parent"].append(
-        types.SimpleNamespace(status="failed")
-    )
+    coordinator.works_by_stage["parent"].append(types.SimpleNamespace(status="failed"))
 
-    assert coordinator._stage_ready_for_submission(coordinator.spec.by_name["child"]) is False
+    assert (
+        coordinator._stage_ready_for_submission(coordinator.spec.by_name["child"])
+        is False
+    )
 
 
 def test_panda_multistage_jobs_run_concurrently_within_batch(monkeypatch, tmp_path):
@@ -550,7 +556,7 @@ def test_panda_multistage_jobs_run_concurrently_within_batch(monkeypatch, tmp_pa
             "return_code": 0,
             "stdout": "",
             "stderr": "",
-            "outputs": {"objectives": {"value": int(job_definition["job_id"]) }},
+            "outputs": {"objectives": {"value": int(job_definition["job_id"])}},
         }
 
     monkeypatch.setattr(scheduler, "_run_multistage_job", fake_run)
@@ -728,14 +734,24 @@ def test_panda_multistage_one2many_local_to_remote(monkeypatch, tmp_path):
 
     assert result.success is True
     assert len(state["work_kwargs_history"]) == 2
-    assert state["work_params_history"][0]["op_kwargs"] == {"value": 1, "prepared_result": {"prepared": 5}}
-    assert state["work_params_history"][1]["op_kwargs"] == {"value": 2, "prepared_result": {"prepared": 5}}
+    assert state["work_params_history"][0]["op_kwargs"] == {
+        "value": 1,
+        "prepared_result": {"prepared": 5},
+    }
+    assert state["work_params_history"][1]["op_kwargs"] == {
+        "value": 2,
+        "prepared_result": {"prepared": 5},
+    }
     metrics = result.job_statuses[0].metrics["panda_multistage_stages"]
     assert [item["execution"] for item in metrics] == ["local", "panda", "panda"]
 
 
-def test_panda_multistage_submits_remote_children_before_parent_completion(monkeypatch, tmp_path):
-    state = install_fake_idds(monkeypatch, status_sequence=["running", "running", "running"])
+def test_panda_multistage_submits_remote_children_before_parent_completion(
+    monkeypatch, tmp_path
+):
+    state = install_fake_idds(
+        monkeypatch, status_sequence=["running", "running", "running"]
+    )
     scheduler = PanDAiDDSScheduler(
         PanDAiDDSRunnerConfig(name="user.test.panda", source_dir=str(tmp_path))
     )
@@ -779,12 +795,18 @@ def test_panda_multistage_submits_remote_children_before_parent_completion(monke
     )
 
     coordinator._submit_stage(coordinator.spec.stages[0])
-    assert [work.status for work in coordinator.works_by_stage["simreco"]] == ["running", "running"]
+    assert [work.status for work in coordinator.works_by_stage["simreco"]] == [
+        "running",
+        "running",
+    ]
 
     coordinator._submit_stage(coordinator.spec.stages[1])
 
     assert len(state["work_kwargs_history"]) == 3
-    assert state["work_kwargs_history"][2]["parent_internal_id"] == ["internal-1", "internal-2"]
+    assert state["work_kwargs_history"][2]["parent_internal_id"] == [
+        "internal-1",
+        "internal-2",
+    ]
     assert state["work_kwargs_history"][2]["input_datasets"] == {
         "input_file_names__aid2e_0": "user.test.simreco.a",
         "input_file_names__aid2e_1": "user.test.simreco.b",
@@ -792,9 +814,11 @@ def test_panda_multistage_submits_remote_children_before_parent_completion(monke
     assert state["work_params_history"][2]["input_dataset_groups"] == {
         "input_file_names": ["input_file_names__aid2e_0", "input_file_names__aid2e_1"]
     }
-    assert [work.status for work in coordinator.works_by_stage["simreco"]] == ["running", "running"]
+    assert [work.status for work in coordinator.works_by_stage["simreco"]] == [
+        "running",
+        "running",
+    ]
     assert coordinator.works_by_stage["ana"][0].status == "running"
-
 
 
 def test_panda_multistage_all2one_dataset_remote_to_remote(monkeypatch, tmp_path):
@@ -849,13 +873,20 @@ def test_panda_multistage_all2one_dataset_remote_to_remote(monkeypatch, tmp_path
     assert result.success is True
     assert result.artifacts == {"objectives": {"f1": 3, "f2": 4}}
     assert len(state["work_kwargs_history"]) == 3
-    assert state["work_kwargs_history"][0]["output_dataset_name"] == "user.test.simreco.a/"
-    assert state["work_kwargs_history"][1]["output_dataset_name"] == "user.test.simreco.b/"
+    assert (
+        state["work_kwargs_history"][0]["output_dataset_name"] == "user.test.simreco.a/"
+    )
+    assert (
+        state["work_kwargs_history"][1]["output_dataset_name"] == "user.test.simreco.b/"
+    )
     assert state["work_kwargs_history"][2]["input_datasets"] == {
         "input_file_names__aid2e_0": "user.test.simreco.a",
         "input_file_names__aid2e_1": "user.test.simreco.b",
     }
-    assert state["work_kwargs_history"][2]["parent_internal_id"] == ["internal-1", "internal-2"]
+    assert state["work_kwargs_history"][2]["parent_internal_id"] == [
+        "internal-1",
+        "internal-2",
+    ]
     metrics = result.job_statuses[0].metrics["panda_multistage_stages"]
     assert [item["execution"] for item in metrics] == ["panda", "panda", "panda"]
 
@@ -899,7 +930,9 @@ def test_panda_multistage_one2one_result_local_to_remote(monkeypatch, tmp_path):
     )
 
     assert result.success is True
-    assert state["work_params_history"][0]["op_kwargs"]["parent_results"] == {"prepared": 4}
+    assert state["work_params_history"][0]["op_kwargs"]["parent_results"] == {
+        "prepared": 4
+    }
     metrics = result.job_statuses[0].metrics["panda_multistage_stages"]
     assert [item["execution"] for item in metrics] == ["local", "panda"]
 
@@ -941,7 +974,10 @@ def test_panda_multistage_graph_builder_builds_all2one_dataset_payload():
                             "dep_type": "datasets",
                             "dep_map": "many2one",
                             "input_datasets": {
-                                "input_file_names": ["user.test.sim.a", "user.test.sim.b"]
+                                "input_file_names": [
+                                    "user.test.sim.a",
+                                    "user.test.sim.b",
+                                ]
                             },
                             "produces_objective": True,
                         },
@@ -984,7 +1020,9 @@ def test_panda_multistage_graph_builder_builds_all2one_dataset_payload():
     ]
 
 
-def test_panda_runner_converts_optimizer_trial_wrapper_to_multistage_graph(monkeypatch, tmp_path):
+def test_panda_runner_converts_optimizer_trial_wrapper_to_multistage_graph(
+    monkeypatch, tmp_path
+):
     design_file = tmp_path / "design.params"
     design_file.write_text(
         "design_space:\n"
@@ -996,8 +1034,7 @@ def test_panda_runner_converts_optimizer_trial_wrapper_to_multistage_graph(monke
         "          bounds: [0.0, 1.0]\n"
     )
     config_file = tmp_path / "trial_graph.yml"
-    config_file.write_text(
-        f"""
+    config_file.write_text(f"""
 problem:
   name: "trial graph smoke"
   problem_type: "DTLZ2"
@@ -1074,8 +1111,7 @@ workflows:
                     dep_map: "one2one"
                     parent_result_parameter_name: "ana_result"
                     final: true
-"""
-    )
+""")
     state = install_fake_idds(
         monkeypatch,
         result_sequence=[{"sim": "a"}, {"sim": "b"}, {"total": 5}],
@@ -1109,9 +1145,18 @@ workflows:
     assert result.success is True
     assert result.job_statuses[0].outputs == {"objectives": {"objective": 6}}
     assert len(state["work_kwargs_history"]) == 3
-    assert state["work_kwargs_history"][0]["output_dataset_name"] == "user.test.trial.sim.a/"
-    assert state["work_kwargs_history"][1]["output_dataset_name"] == "user.test.trial.sim.b/"
-    assert state["work_kwargs_history"][2]["parent_internal_id"] == ["internal-1", "internal-2"]
+    assert (
+        state["work_kwargs_history"][0]["output_dataset_name"]
+        == "user.test.trial.sim.a/"
+    )
+    assert (
+        state["work_kwargs_history"][1]["output_dataset_name"]
+        == "user.test.trial.sim.b/"
+    )
+    assert state["work_kwargs_history"][2]["parent_internal_id"] == [
+        "internal-1",
+        "internal-2",
+    ]
     assert state["work_kwargs_history"][2]["input_datasets"] == {
         "input_file_names__aid2e_0": "user.test.trial.sim.a",
         "input_file_names__aid2e_1": "user.test.trial.sim.b",
@@ -1190,7 +1235,10 @@ def test_panda_multistage_graph_job_runs_stage_records(monkeypatch, tmp_path):
     assert result.success is True
     assert result.artifacts == {"objectives": {"f1": 8, "f2": 9}}
     assert len(state["work_kwargs_history"]) == 3
-    assert state["work_kwargs_history"][2]["parent_internal_id"] == ["internal-1", "internal-2"]
+    assert state["work_kwargs_history"][2]["parent_internal_id"] == [
+        "internal-1",
+        "internal-2",
+    ]
     assert state["work_kwargs_history"][2]["input_datasets"] == {
         "input_file_names__aid2e_0": "user.test.graph.sim.a",
         "input_file_names__aid2e_1": "user.test.graph.sim.b",
@@ -1235,8 +1283,12 @@ def test_dtlz2_dataset_simreco_writes_message_output_file(tmp_path, monkeypatch)
     assert data["message"] == result["message"]
     assert data["particle"] == "pi+"
     assert data["eta_point"] == 0.1
-    assert not (tmp_path / "user.test.aid2e.dtlz2.simreco.eta_0p1_pi_000001.my_test.txt").exists()
-    assert not (tmp_path / "user.test.aid2e.dtlz2.simreco.eta_0p1_pi_000002.my_test.txt").exists()
+    assert not (
+        tmp_path / "user.test.aid2e.dtlz2.simreco.eta_0p1_pi_000001.my_test.txt"
+    ).exists()
+    assert not (
+        tmp_path / "user.test.aid2e.dtlz2.simreco.eta_0p1_pi_000002.my_test.txt"
+    ).exists()
 
 
 def test_dtlz2_dataset_ana_reads_and_prints_simreco_messages(tmp_path, capsys):

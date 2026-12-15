@@ -24,7 +24,7 @@ def _sample_epic_design_payload() -> dict:
                             "attribute": "value",
                             "unit": "cm",
                         }
-                    }
+                    },
                 }
             },
             "optimization_groups": {"default": ["tracker.thickness"]},

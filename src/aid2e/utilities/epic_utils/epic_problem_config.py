@@ -24,6 +24,7 @@ class EpicProblemConfiguration(ProblemConfiguration):
         - All path validations and environment activation remain in the base
           `ProblemConfiguration` logic.
     """
+
     # Narrow design and environment types for ePIC-specific workflows
     design_config: EpicDesignConfig  # type: ignore[assignment]
     environment_config: EpicEnvConfig

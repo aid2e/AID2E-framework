@@ -71,9 +71,12 @@ class TestCommandRegistration:
     def test_all_expected_commands_present(self):
         """All expected commands should be present."""
         expected = {
-            "describe", "inspect", "validate",  # config
-            "optimize",                          # workflow
-            "list", "version"                    # utility
+            "describe",
+            "inspect",
+            "validate",  # config
+            "optimize",  # workflow
+            "list",
+            "version",  # utility
         }
         commands = set(self.get_registered_commands())
         assert expected.issubset(commands)
@@ -185,7 +188,6 @@ class TestUtilityCommands:
         assert "AID2E" in result.output
 
 
-
 class TestHelpOrganization:
     """Test that help output is well organized."""
 
@@ -208,7 +210,14 @@ class TestHelpOrganization:
         result = self.runner.invoke(cli_direct, ["--help"])
         assert result.exit_code == 0
 
-        expected_commands = ["describe", "inspect", "validate", "optimize", "list", "version"]
+        expected_commands = [
+            "describe",
+            "inspect",
+            "validate",
+            "optimize",
+            "list",
+            "version",
+        ]
         for cmd in expected_commands:
             assert cmd in result.output
 
@@ -219,12 +228,14 @@ class TestBackwardCompatibility:
     def test_entry_point_import(self):
         """Entry point import pattern should work."""
         from aid2e.cli.aid2e_cli import cli
+
         assert cli is not None
         assert callable(cli)
 
     def test_package_import(self):
         """Package import pattern should work."""
         from aid2e.cli import cli
+
         assert cli is not None
         assert callable(cli)
 

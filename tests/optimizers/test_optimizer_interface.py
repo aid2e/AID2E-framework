@@ -41,10 +41,7 @@ class AbstractOptimizerTestSuite(ABC):
     @staticmethod
     @abstractmethod
     def create_optimizer(
-        search_space: SearchSpace,
-        config: Any,
-        objective_names: list,
-        seed: int = 42
+        search_space: SearchSpace, config: Any, objective_names: list, seed: int = 42
     ) -> BaseOptimizer:
         """Create an optimizer instance for testing.
 
@@ -110,7 +107,9 @@ class AbstractOptimizerTestSuite(ABC):
         """
         config_class = self.get_config_class()
         if config_class is None:
-            raise NotImplementedError("get_config_class() must be implemented by subclass")
+            raise NotImplementedError(
+                "get_config_class() must be implemented by subclass"
+            )
         return config_class()
 
     # ========== Test Methods ==========
@@ -126,7 +125,7 @@ class AbstractOptimizerTestSuite(ABC):
             search_space=search_space,
             config=config,
             objective_names=objective_names,
-            seed=42
+            seed=42,
         )
 
         # Verify initialization
@@ -142,19 +141,17 @@ class AbstractOptimizerTestSuite(ABC):
         objective_names = self.get_objective_names()
 
         optimizer = self.create_optimizer(
-            search_space=search_space,
-            config=config,
-            objective_names=objective_names
+            search_space=search_space, config=config, objective_names=objective_names
         )
 
         assert isinstance(optimizer, BaseOptimizer)
-        assert hasattr(optimizer, 'suggest_candidates')
-        assert hasattr(optimizer, 'update_with_results')
-        assert hasattr(optimizer, 'get_pareto_front')
-        assert hasattr(optimizer, 'get_best_trial')
-        assert hasattr(optimizer, 'get_trials')
-        assert hasattr(optimizer, 'serialize_state')
-        assert hasattr(optimizer, 'load_state')
+        assert hasattr(optimizer, "suggest_candidates")
+        assert hasattr(optimizer, "update_with_results")
+        assert hasattr(optimizer, "get_pareto_front")
+        assert hasattr(optimizer, "get_best_trial")
+        assert hasattr(optimizer, "get_trials")
+        assert hasattr(optimizer, "serialize_state")
+        assert hasattr(optimizer, "load_state")
 
     def test_suggest_candidates(self) -> None:
         """Test that the optimizer can suggest candidate parameters."""
@@ -163,9 +160,7 @@ class AbstractOptimizerTestSuite(ABC):
         objective_names = self.get_objective_names()
 
         optimizer = self.create_optimizer(
-            search_space=search_space,
-            config=config,
-            objective_names=objective_names
+            search_space=search_space, config=config, objective_names=objective_names
         )
 
         # Suggest some candidates
@@ -191,9 +186,7 @@ class AbstractOptimizerTestSuite(ABC):
         objective_names = self.get_objective_names()
 
         optimizer = self.create_optimizer(
-            search_space=search_space,
-            config=config,
-            objective_names=objective_names
+            search_space=search_space, config=config, objective_names=objective_names
         )
 
         # Suggest candidates
@@ -203,9 +196,7 @@ class AbstractOptimizerTestSuite(ABC):
         for i, candidate in enumerate(candidates):
             metrics = {obj: np.random.random() for obj in objective_names}
             optimizer.update_with_results(
-                trial_index=i,
-                parameters=candidate,
-                metrics=metrics
+                trial_index=i, parameters=candidate, metrics=metrics
             )
 
         # Verify trials were recorded
@@ -221,9 +212,7 @@ class AbstractOptimizerTestSuite(ABC):
         objective_names = self.get_objective_names()
 
         optimizer = self.create_optimizer(
-            search_space=search_space,
-            config=config,
-            objective_names=objective_names
+            search_space=search_space, config=config, objective_names=objective_names
         )
 
         # Initially no trials
@@ -240,9 +229,7 @@ class AbstractOptimizerTestSuite(ABC):
 
         for i, candidate in enumerate(candidates):
             optimizer.update_with_results(
-                trial_index=i,
-                parameters=candidate,
-                metrics=metrics_list[i]
+                trial_index=i, parameters=candidate, metrics=metrics_list[i]
             )
 
         # Verify best trial
@@ -257,9 +244,7 @@ class AbstractOptimizerTestSuite(ABC):
         objective_names = self.get_objective_names()  # Single objective
 
         optimizer = self.create_optimizer(
-            search_space=search_space,
-            config=config,
-            objective_names=objective_names
+            search_space=search_space, config=config, objective_names=objective_names
         )
 
         # Initially empty
@@ -271,9 +256,7 @@ class AbstractOptimizerTestSuite(ABC):
         for i, candidate in enumerate(candidates):
             metrics = {objective_names[0]: float(i + 1)}
             optimizer.update_with_results(
-                trial_index=i,
-                parameters=candidate,
-                metrics=metrics
+                trial_index=i, parameters=candidate, metrics=metrics
             )
 
         # For single objective, Pareto front = best trial
@@ -288,9 +271,7 @@ class AbstractOptimizerTestSuite(ABC):
         objective_names = ["f1", "f2"]
 
         optimizer = self.create_optimizer(
-            search_space=search_space,
-            config=config,
-            objective_names=objective_names
+            search_space=search_space, config=config, objective_names=objective_names
         )
 
         # Add trials with known Pareto structure
@@ -306,9 +287,7 @@ class AbstractOptimizerTestSuite(ABC):
 
         for i, candidate in enumerate(candidates):
             optimizer.update_with_results(
-                trial_index=i,
-                parameters=candidate,
-                metrics=metrics_list[i]
+                trial_index=i, parameters=candidate, metrics=metrics_list[i]
             )
 
         pareto = optimizer.get_pareto_front()
@@ -324,7 +303,7 @@ class AbstractOptimizerTestSuite(ABC):
             search_space=search_space,
             config=config,
             objective_names=objective_names,
-            seed=42
+            seed=42,
         )
 
         # Add some trials
@@ -332,9 +311,7 @@ class AbstractOptimizerTestSuite(ABC):
         for i, candidate in enumerate(candidates):
             metrics = {obj: np.random.random() for obj in objective_names}
             optimizer.update_with_results(
-                trial_index=i,
-                parameters=candidate,
-                metrics=metrics
+                trial_index=i, parameters=candidate, metrics=metrics
             )
 
         # Serialize state
@@ -350,7 +327,7 @@ class AbstractOptimizerTestSuite(ABC):
             search_space=search_space,
             config=config,
             objective_names=objective_names,
-            seed=42
+            seed=42,
         )
         optimizer2.load_state(state)
 
@@ -374,7 +351,7 @@ class AbstractOptimizerTestSuite(ABC):
         assert config is not None
 
         # Test with custom parameters if config_class is Pydantic
-        if hasattr(config_class, 'model_validate'):
+        if hasattr(config_class, "model_validate"):
             config_dict = {}
             config2 = config_class.model_validate(config_dict)
             assert config2 is not None
@@ -387,6 +364,7 @@ class TestAxOptimizer(AbstractOptimizerTestSuite):
     optimizer implementation. It provides the necessary configuration methods
     and can add Ax-specific tests if needed.
     """
+
     config_class = None
 
     def test_fitted_model_export_preserves_predictions(self, tmp_path):
@@ -394,40 +372,62 @@ class TestAxOptimizer(AbstractOptimizerTestSuite):
         import torch
         from ax.core.observation import ObservationFeatures
 
-        optimizer = self.create_optimizer(self.get_search_space(), self.get_config_class()(n_initial_samples=2), ['loss'])
+        optimizer = self.create_optimizer(
+            self.get_search_space(),
+            self.get_config_class()(n_initial_samples=2),
+            ["loss"],
+        )
         for index in range(2):
             point = optimizer.suggest_candidates(1)[0]
-            optimizer.update_with_results(index, point, {'loss': point['x'] ** 2 + point['y']}, uncertainties={'loss': 0.1})
-        assert 'ax_model' not in optimizer.save_optimization_results(tmp_path)
-        assert not (tmp_path / 'ax_models').exists()
+            optimizer.update_with_results(
+                index,
+                point,
+                {"loss": point["x"] ** 2 + point["y"]},
+                uncertainties={"loss": 0.1},
+            )
+        assert "ax_model" not in optimizer.save_optimization_results(tmp_path)
+        assert not (tmp_path / "ax_models").exists()
         optimizer.config.save_model_history = True
         candidates = optimizer.suggest_candidates(2)
         adapter = optimizer.generation_strategy.adapter
-        features = [ObservationFeatures(parameters={'x': 0.3, 'y': 0.6})]
+        features = [ObservationFeatures(parameters={"x": 0.3, "y": 0.6})]
         expected = adapter.predict(features)
         query = torch.tensor([[[0.3, 0.6], [0.4, 0.5]]], dtype=torch.double)
         expected_acquisition = adapter.generator._acquisition.evaluate(query).detach()
         for index, point in enumerate(candidates, start=2):
-            optimizer.update_with_results(index, point, {'loss': point['x'] ** 2 + point['y']}, uncertainties={'loss': 0.1})
+            optimizer.update_with_results(
+                index,
+                point,
+                {"loss": point["x"] ** 2 + point["y"]},
+                uncertainties={"loss": 0.1},
+            )
         paths = optimizer.save_optimization_results(tmp_path)
-        assert paths['ax_client_snapshot'] == tmp_path / 'ax_snapshot.json'
-        with paths['ax_model'].open('rb') as handle:
+        assert paths["ax_client_snapshot"] == tmp_path / "ax_snapshot.json"
+        with paths["ax_model"].open("rb") as handle:
             actual = pickle.load(handle).predict(features)
-        np.testing.assert_allclose(actual[0]['loss'], expected[0]['loss'])
-        np.testing.assert_allclose(actual[1]['loss']['loss'], expected[1]['loss']['loss'])
+        np.testing.assert_allclose(actual[0]["loss"], expected[0]["loss"])
+        np.testing.assert_allclose(
+            actual[1]["loss"]["loss"], expected[1]["loss"]["loss"]
+        )
 
-        with paths['ax_model_history'].open('rb') as handle:
+        with paths["ax_model_history"].open("rb") as handle:
             history = pickle.load(handle)
-        assert history['trial_indices'] == [2, 3]
-        assert history['adapter']._experiment.trials[2].status.name == 'RUNNING'
-        np.testing.assert_allclose(history['adapter'].predict(features)[0]['loss'], expected[0]['loss'])
-        torch.testing.assert_close(history['adapter'].generator._acquisition.evaluate(query).detach(), expected_acquisition)
+        assert history["trial_indices"] == [2, 3]
+        assert history["adapter"]._experiment.trials[2].status.name == "RUNNING"
+        np.testing.assert_allclose(
+            history["adapter"].predict(features)[0]["loss"], expected[0]["loss"]
+        )
+        torch.testing.assert_close(
+            history["adapter"].generator._acquisition.evaluate(query).detach(),
+            expected_acquisition,
+        )
 
     @classmethod
     def setup_class(cls):
         """Setup test class by importing AxOptimizer."""
         from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
         from aid2e.optimizers.ax import optimizer as ax_optimizer_module
+
         if not ax_optimizer_module.AX_NODE_STRATEGY_AVAILABLE:
             pytest.skip(
                 "Installed Ax runtime lacks required node-based generation APIs.",
@@ -438,22 +438,21 @@ class TestAxOptimizer(AbstractOptimizerTestSuite):
 
     @staticmethod
     def create_optimizer(
-        search_space: SearchSpace,
-        config: Any,
-        objective_names: list,
-        seed: int = 42
+        search_space: SearchSpace, config: Any, objective_names: list, seed: int = 42
     ) -> BaseOptimizer:
         """Create an AxOptimizer instance for testing."""
         from aid2e.optimizers.ax import AxOptimizer
+
         return AxOptimizer(
             search_space=search_space,
             config=config,
             objective_names=objective_names,
-            seed=seed
+            seed=seed,
         )
 
     @staticmethod
     def get_config_class() -> type:
         """Get the AxOptimizerConfig class."""
         from aid2e.optimizers.ax import AxOptimizerConfig
+
         return AxOptimizerConfig

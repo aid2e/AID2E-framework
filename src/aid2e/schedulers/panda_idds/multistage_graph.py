@@ -41,8 +41,8 @@ _JOB_INSTANCE_KEYS = {
 
 @dataclass
 class PanDAMultiStageGraphBuilder:
-    """Build a ``panda_multistage`` payload from scheduler-local stage records.
-    """
+    """Build a ``panda_multistage`` payload from scheduler-local stage records."""
+
     default_dep_type: str = "datasets"
 
     def build_payload(
@@ -66,7 +66,9 @@ class PanDAMultiStageGraphBuilder:
         """
         stages = [self._build_stage(record) for record in stage_records]
         if not stages:
-            raise ValueError("panda_multistage_graph requires at least one stage record")
+            raise ValueError(
+                "panda_multistage_graph requires at least one stage record"
+            )
 
         payload: Dict[str, Any] = {
             "engine_type": "panda_multistage",
@@ -92,7 +94,9 @@ class PanDAMultiStageGraphBuilder:
         payload = dict(job_definition.get("payload") or {})
         stage_records = payload.get("stage_records") or payload.get("stages")
         if stage_records is None:
-            raise ValueError("panda_multistage_graph payload must define 'stage_records'")
+            raise ValueError(
+                "panda_multistage_graph payload must define 'stage_records'"
+            )
 
         graph_payload = self.build_payload(
             stage_records,
@@ -112,12 +116,21 @@ class PanDAMultiStageGraphBuilder:
         if not stage_name:
             raise ValueError("panda_multistage_graph stage record is missing 'name'")
 
-        jobs = list(record.get("jobs") or record.get("children") or record.get("instances") or [])
+        jobs = list(
+            record.get("jobs")
+            or record.get("children")
+            or record.get("instances")
+            or []
+        )
         payloads = [self._job_payload(job) for job in jobs]
         representative = self._representative_payload(record, payloads)
-        python_callable = representative.get("python_callable") or record.get("python_callable")
+        python_callable = representative.get("python_callable") or record.get(
+            "python_callable"
+        )
         if python_callable is None:
-            raise ValueError(f"panda_multistage_graph stage '{stage_name}' is missing python_callable")
+            raise ValueError(
+                f"panda_multistage_graph stage '{stage_name}' is missing python_callable"
+            )
         python_callable = self._resolve_python_callable(python_callable)
 
         stage: Dict[str, Any] = {
@@ -135,8 +148,7 @@ class PanDAMultiStageGraphBuilder:
 
         if jobs:
             stage["jobs"] = [
-                self._build_instance(stage_name, job, python_callable)
-                for job in jobs
+                self._build_instance(stage_name, job, python_callable) for job in jobs
             ]
         return stage
 
@@ -158,22 +170,31 @@ class PanDAMultiStageGraphBuilder:
         stage_callable: Any,
     ) -> Dict[str, Any]:
         if not isinstance(job, dict):
-            raise ValueError(f"panda_multistage_graph stage '{stage_name}' jobs must be mappings")
+            raise ValueError(
+                f"panda_multistage_graph stage '{stage_name}' jobs must be mappings"
+            )
         payload = self._job_payload(job)
         python_callable = payload.get("python_callable")
-        if python_callable is not None and self._resolve_python_callable(python_callable) != stage_callable:
+        if (
+            python_callable is not None
+            and self._resolve_python_callable(python_callable) != stage_callable
+        ):
             raise ValueError(
                 f"panda_multistage_graph stage '{stage_name}' has mixed python_callable values"
             )
 
         key = job.get("key") or job.get("name") or job.get("job_id")
         if key is None:
-            raise ValueError(f"panda_multistage_graph stage '{stage_name}' job is missing name/key")
+            raise ValueError(
+                f"panda_multistage_graph stage '{stage_name}' job is missing name/key"
+            )
 
         instance: Dict[str, Any] = {"key": str(key)}
         if "params" in job:
             instance["params"] = copy.deepcopy(job["params"])
-        op_kwargs = copy.deepcopy(job.get("op_kwargs") or payload.get("op_kwargs") or {})
+        op_kwargs = copy.deepcopy(
+            job.get("op_kwargs") or payload.get("op_kwargs") or {}
+        )
         if op_kwargs:
             instance["op_kwargs"] = op_kwargs
         for key_name in _JOB_INSTANCE_KEYS:

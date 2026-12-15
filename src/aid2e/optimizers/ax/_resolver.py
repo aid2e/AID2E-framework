@@ -219,7 +219,10 @@ def _resolve_model_config(raw_value: Any) -> ModelConfig:
             kind="GPyTorch likelihood class",
         )
 
-    if "input_transform_classes" in payload and payload["input_transform_classes"] is not None:
+    if (
+        "input_transform_classes" in payload
+        and payload["input_transform_classes"] is not None
+    ):
         payload["input_transform_classes"] = [
             _resolve_symbol(
                 transform_class,

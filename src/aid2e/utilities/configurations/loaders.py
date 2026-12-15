@@ -41,8 +41,7 @@ def load_raw_config(config_file: str) -> Dict[str, Any]:
         return json.loads(text)
 
     raise ValueError(
-        f"Unsupported config extension '{suffix}'. "
-        "Use .yaml, .yml, or .json."
+        f"Unsupported config extension '{suffix}'. " "Use .yaml, .yml, or .json."
     )
 
 

@@ -65,6 +65,7 @@ class SearchSpace:
         >>> space.validate({"x": 0.4})
         (True, [])
     """
+
     parameters: Dict[str, BaseParameter]
     constraints: List[ParameterConstraint] = field(default_factory=list)
     name: Optional[str] = None
@@ -194,6 +195,7 @@ class Trial:
         >>> trial.metadata
         {}
     """
+
     index: int
     parameters: Dict[str, Any]
     metrics: Optional[Dict[str, float]] = None
@@ -274,8 +276,11 @@ def compute_pareto_front(
         thousands of trials, the NumPy path is strongly recommended.
     """
     completed = [
-        t for t in trials
-        if t is not None and t.status == "completed" and t.metrics
+        t
+        for t in trials
+        if t is not None
+        and t.status == "completed"
+        and t.metrics
         and not (t.metadata or {}).get("penalized", False)
     ]
     if not completed:
@@ -286,7 +291,9 @@ def compute_pareto_front(
     directions = objective_directions or {}
     objective_signs = []
     for obj in objective_names:
-        direction = getattr(directions.get(obj), "value", directions.get(obj, "minimize"))
+        direction = getattr(
+            directions.get(obj), "value", directions.get(obj, "minimize")
+        )
         objective_signs.append(-1.0 if str(direction).lower() == "maximize" else 1.0)
 
     def score(trial: "Trial", obj: str, sign: float) -> float:
@@ -299,7 +306,10 @@ def compute_pareto_front(
         n = len(completed)
         F = np.array(
             [
-                [score(t, obj, sign) for obj, sign in zip(objective_names, objective_signs)]
+                [
+                    score(t, obj, sign)
+                    for obj, sign in zip(objective_names, objective_signs)
+                ]
                 for t in completed
             ],
             dtype=float,
@@ -318,7 +328,9 @@ def compute_pareto_front(
         return [t for t, dom in zip(completed, is_dominated) if not dom]
 
     except ImportError:  # pragma: no cover – NumPy should always be present
-        logger.warning("NumPy not available; falling back to pure-Python Pareto computation.")
+        logger.warning(
+            "NumPy not available; falling back to pure-Python Pareto computation."
+        )
         n = len(completed)
         is_dominated = [False] * n
         for i in range(n):
@@ -356,6 +368,7 @@ class BaseOptimizer(ABC):
     may override these when native support (e.g. PyMOO's built-in Pareto tools)
     is preferable.
     """
+
     def __init__(
         self,
         search_space: Union[SearchSpace, DesignConfig],
@@ -470,7 +483,11 @@ class BaseOptimizer(ABC):
         """
         pass
 
-    def validate_results(self, metrics: Dict[str, float], uncertainties: Optional[Dict[str, float]] = None) -> Tuple[Dict[str, float], Dict[str, float]]:
+    def validate_results(
+        self,
+        metrics: Dict[str, float],
+        uncertainties: Optional[Dict[str, float]] = None,
+    ) -> Tuple[Dict[str, float], Dict[str, float]]:
         """Return finite objective values and supplied nonnegative standard errors."""
         metrics, uncertainties = dict(metrics), dict(uncertainties or {})
         for name in self.objective_names:
@@ -542,7 +559,9 @@ class BaseOptimizer(ABC):
         existing = self._trials[trial_index]
         existing_parameters = existing.parameters if existing else {}
         existing_metrics = existing.metrics if existing else None
-        existing_metadata = dict(existing.metadata) if existing and existing.metadata else {}
+        existing_metadata = (
+            dict(existing.metadata) if existing and existing.metadata else {}
+        )
 
         trial = Trial(
             index=trial_index,
@@ -586,7 +605,12 @@ class BaseOptimizer(ABC):
         errors_by_trial = errors_by_trial or {}
         trials_payload: List[Dict[str, Any]] = []
         for trial in self.get_trials():
-            errors = {f"{name}_err": error for name, error in (trial.metadata or {}).get("uncertainties", {}).items()}
+            errors = {
+                f"{name}_err": error
+                for name, error in (trial.metadata or {})
+                .get("uncertainties", {})
+                .items()
+            }
             trials_payload.append(
                 {
                     "trial_index": trial.index,
@@ -633,7 +657,10 @@ class BaseOptimizer(ABC):
         with results_path.open("w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, sort_keys=True)
 
-        errors_by_trial = {trial["trial_index"]: trial["objective_errors"] for trial in payload["trials"]}
+        errors_by_trial = {
+            trial["trial_index"]: trial["objective_errors"]
+            for trial in payload["trials"]
+        }
         pareto_payload = [
             {
                 "trial_index": trial.index,

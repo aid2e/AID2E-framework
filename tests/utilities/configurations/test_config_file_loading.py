@@ -97,6 +97,7 @@ def test_scheduler_config_loader_loads_scheduler_sections(tmp_path):
             assert config.parameters == parameters
             assert config.parse_runner_params() is not None
 
+
 def test_problem_config_loader_stack_registry(tmp_path):
     """Load problem config with stack configurations and registry deserialization."""
     fixture_dir = _fixture_dir()
@@ -118,8 +119,12 @@ def test_problem_config_loader_stack_registry(tmp_path):
             "work_location": str(work_dir),
             "inline_design": {
                 "design_space": {
-                    "design_parameters": design_data["design_space"]["design_parameters"],
-                    "parameter_constraints": design_data["design_space"].get("design_constraints", []),
+                    "design_parameters": design_data["design_space"][
+                        "design_parameters"
+                    ],
+                    "parameter_constraints": design_data["design_space"].get(
+                        "design_constraints", []
+                    ),
                 }
             },
             "objectives": [
@@ -308,9 +313,7 @@ def test_design_loader_rejects_legacy_design_constraints(tmp_path):
                 "design_space": {
                     "design_parameters": {
                         "group": {
-                            "parameters": {
-                                "x": {"value": 0.5, "bounds": [0.0, 1.0]}
-                            }
+                            "parameters": {"x": {"value": 0.5, "bounds": [0.0, 1.0]}}
                         }
                     },
                     "design_constraints": [{"name": "c1", "rule": "group.x < 1.0"}],
@@ -350,7 +353,6 @@ def test_problem_loader_rejects_legacy_problem_type_and_minimize_keys(tmp_path):
         ProblemConfigLoader.load(str(problem_path))
 
 
-
 def _minimal_full_payload(tmp_path: Path) -> dict:
     return {
         "problem": {
@@ -362,9 +364,7 @@ def _minimal_full_payload(tmp_path: Path) -> dict:
                 "design_space": {
                     "design_parameters": {
                         "group": {
-                            "parameters": {
-                                "x": {"value": 0.5, "bounds": [0.0, 1.0]}
-                            }
+                            "parameters": {"x": {"value": 0.5, "bounds": [0.0, 1.0]}}
                         }
                     }
                 }
@@ -377,6 +377,7 @@ def _minimal_full_payload(tmp_path: Path) -> dict:
             "parameters": {"n_iterations": 2},
         },
     }
+
 
 def test_full_config_rejects_legacy_scheduler_shape(tmp_path):
     """Nested scheduler runner blocks should be rejected."""
@@ -463,6 +464,7 @@ def test_full_config_rejects_legacy_workflow_shape(tmp_path):
     with pytest.raises(ValueError, match="workflow"):
         load_config(str(config_path))
 
+
 def test_full_config_resolves_scheduler_init_env_file(tmp_path):
     """PanDA init_env_file should resolve relative to the full config file."""
     setup_dir = tmp_path / "machine"
@@ -517,13 +519,15 @@ def test_full_config_rejects_init_env_and_init_env_file_together(tmp_path):
         load_config(str(config_path))
 
 
-def test_full_config_adds_config_dir_for_workflow_callable_imports(tmp_path, monkeypatch):
+def test_full_config_adds_config_dir_for_workflow_callable_imports(
+    tmp_path, monkeypatch
+):
     """Workflow callables beside the config should import without PYTHONPATH."""
     package_dir = tmp_path / "local_examples"
     package_dir.mkdir()
     (package_dir / "__init__.py").write_text("", encoding="utf-8")
     (package_dir / "evaluator.py").write_text(
-        "def evaluate(context):\n    return {\"f1\": 1.0}\n",
+        'def evaluate(context):\n    return {"f1": 1.0}\n',
         encoding="utf-8",
     )
     payload = _minimal_full_payload(tmp_path)

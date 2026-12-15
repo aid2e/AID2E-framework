@@ -91,7 +91,11 @@ def create_scheduler_context(
         >>> print(context["effective_scheduler"])  # Will show the effective one
     """
     effective = resolve_scheduler_cascade(
-        stage_scheduler, branch_scheduler, workflow_scheduler, objective_scheduler, global_scheduler
+        stage_scheduler,
+        branch_scheduler,
+        workflow_scheduler,
+        objective_scheduler,
+        global_scheduler,
     )
 
     return {

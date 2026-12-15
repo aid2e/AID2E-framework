@@ -21,22 +21,30 @@ try:
     from ax.core.search_space import SearchSpace as AxSearchSpace
     from ax.core.parameter import ChoiceParameter as AxChoiceParameter
     from ax.core.parameter import ParameterType, RangeParameter as AxRangeParameter
-    from ax.core.parameter_constraint import ParameterConstraint as AxParameterConstraint
+    from ax.core.parameter_constraint import (
+        ParameterConstraint as AxParameterConstraint,
+    )
+
     try:
         from ax.core.parameter_constraint import SumConstraint as AxSumConstraint
     except ImportError:
         AxSumConstraint = None
     from ax.api.client import Client
     from ax.core.objective import MultiObjective, Objective
-    from ax.core.optimization_config import MultiObjectiveOptimizationConfig, OptimizationConfig
+    from ax.core.optimization_config import (
+        MultiObjectiveOptimizationConfig,
+        OptimizationConfig,
+    )
     from ax.core.metric import Metric
     from ax.core.outcome_constraint import ComparisonOp, ObjectiveThreshold
     from ax.generation_strategy.generation_strategy import GenerationStrategy
+
     try:
         from ax.generation_strategy.center_generation_node import CenterGenerationNode
         from ax.generation_strategy.generation_node import GenerationNode
         from ax.generation_strategy.generator_spec import GeneratorSpec
         from ax.generation_strategy.transition_criterion import MinTrials
+
         # Treat successful imports as the compatibility gate. In the Ax build
         # shipped in env_AID2E, the node-based APIs exist and work even though
         # `GenerationStrategy` does not expose `nodes` as a class attribute.
@@ -49,6 +57,7 @@ try:
         AX_NODE_STRATEGY_AVAILABLE = False
     from ax.adapter.registry import Generators
     from ax.adapter.torch import TorchAdapter
+
     AX_AVAILABLE = True
 except ImportError as e:
     AX_AVAILABLE = False
@@ -73,7 +82,9 @@ except ImportError as e:
         GenerationNode = None
         GeneratorSpec = None
         AX_NODE_STRATEGY_AVAILABLE = False
-    logger.warning(f"Ax not available: {e}. Install with: pip install ax-platform==1.0.0")
+    logger.warning(
+        f"Ax not available: {e}. Install with: pip install ax-platform==1.0.0"
+    )
 
 from aid2e.optimizers.base import (
     BaseOptimizer,
@@ -187,7 +198,7 @@ class AxOptimizer(BaseOptimizer):
         self.experiment = Experiment(
             name=f"aid2e_optimization",
             search_space=self.ax_search_space,
-            optimization_config=self.optimization_config
+            optimization_config=self.optimization_config,
         )
 
         # Create generation strategy
@@ -228,8 +239,8 @@ class AxOptimizer(BaseOptimizer):
 
     def save_optimization_results(self, output_path, *, errors_by_trial=None):
         outputs = super().save_optimization_results(
-            output_path,
-            errors_by_trial=errors_by_trial)
+            output_path, errors_by_trial=errors_by_trial
+        )
 
         if self.config.save_snapshot:
             outputs["ax_client_snapshot"] = self.save_ax_client_snapshot(output_path)
@@ -243,7 +254,9 @@ class AxOptimizer(BaseOptimizer):
             outputs["ax_model"] = model_path
         if self._model_history is not None:
             first_trial, snapshot = self._model_history
-            history_path = Path(output_path) / "ax_models" / f"generation_{first_trial}.pkl"
+            history_path = (
+                Path(output_path) / "ax_models" / f"generation_{first_trial}.pkl"
+            )
             history_path.parent.mkdir(parents=True, exist_ok=True)
             temporary = history_path.with_suffix(".pkl.tmp")
             temporary.write_bytes(snapshot)
@@ -256,7 +269,7 @@ class AxOptimizer(BaseOptimizer):
         """Seed this new AID2E Ax experiment from an Ax Client JSON snapshot."""
         path = Path(warm_start_path)
         if not path.is_absolute():
-            path = (Path.cwd()/path).resolve()
+            path = (Path.cwd() / path).resolve()
 
         if not path.is_file():
             raise FileNotFoundError(f"Ax warm-start JSON file does not exist: {path}")
@@ -270,23 +283,30 @@ class AxOptimizer(BaseOptimizer):
         copied_trials = self.experiment.warm_start_from_old_experiment(
             old_experiment=old_experiment,
             trial_statuses_to_copy=[TrialStatus.COMPLETED],
-            search_space_check_membership_raise_error=True)
+            search_space_check_membership_raise_error=True,
+        )
 
         self._restore_aid2e_trials_from_ax(copied_trials)
-        logger.info("warm-started Ax optimization from %s with %d copied trials(s).", 
-                    path, len(copied_trials))
+        logger.info(
+            "warm-started Ax optimization from %s with %d copied trials(s).",
+            path,
+            len(copied_trials),
+        )
 
     @staticmethod
     def _load_ax_client_snapshot(path: Path) -> Any:
         """Load an Ax 1.3+ Client JSON snapshot."""
         from ax.api.client import Client
+
         try:
             return Client.load_from_json_file(filepath=str(path))
         except Exception as error:
-            raise ValueError(f"Could not load Ax Client snapshot '{path}': {error}") from error
+            raise ValueError(
+                f"Could not load Ax Client snapshot '{path}': {error}"
+            ) from error
 
     @staticmethod
-    def _get_client_experiment(client:Any) -> Any:
+    def _get_client_experiment(client: Any) -> Any:
         """Return the experiment restored by an Ax Client snapshot."""
         return client._experiment
 
@@ -296,33 +316,45 @@ class AxOptimizer(BaseOptimizer):
         new_parameters = self.experiment.search_space.parameters
 
         if set(old_parameters) != set(new_parameters):
-          raise ValueError(
-            "Warm-start search-space parameter names do not match the current "
-            f"AID2E problem. Saved={sorted(old_parameters)}, "
-            f"current={sorted(new_parameters)}.")
+            raise ValueError(
+                "Warm-start search-space parameter names do not match the current "
+                f"AID2E problem. Saved={sorted(old_parameters)}, "
+                f"current={sorted(new_parameters)}."
+            )
 
         for name, new_parameter in new_parameters.items():
             old_parameter = old_parameters[name]
             if type(old_parameter) is not type(new_parameter):
-                raise ValueError(f"Warm-start parameter '{name}' has a different Ax parameter type.")
+                raise ValueError(
+                    f"Warm-start parameter '{name}' has a different Ax parameter type."
+                )
 
             if isinstance(new_parameter, AxRangeParameter):
-                if (old_parameter.lower != new_parameter.lower
+                if (
+                    old_parameter.lower != new_parameter.lower
                     or old_parameter.upper != new_parameter.upper
                     or old_parameter.parameter_type != new_parameter.parameter_type
                 ):
-                    raise ValueError(f"Warm-start range parameter '{name}' has different bounds "
-                        "or a different value type.")
+                    raise ValueError(
+                        f"Warm-start range parameter '{name}' has different bounds "
+                        "or a different value type."
+                    )
 
             elif isinstance(new_parameter, AxChoiceParameter):
-                if (list(old_parameter.values) != list(new_parameter.values)
-                    or old_parameter.parameter_type != new_parameter.parameter_type):
-                    raise ValueError(f"Warm-start choice parameter '{name}' has different values "
-                        "or a different value type.")
+                if (
+                    list(old_parameter.values) != list(new_parameter.values)
+                    or old_parameter.parameter_type != new_parameter.parameter_type
+                ):
+                    raise ValueError(
+                        f"Warm-start choice parameter '{name}' has different values "
+                        "or a different value type."
+                    )
 
         old_optimization_config = old_experiment.optimization_config
         if old_optimization_config is None:
-            raise ValueError("Warm-start Ax experiment has no optimization configuration.")
+            raise ValueError(
+                "Warm-start Ax experiment has no optimization configuration."
+            )
 
         old_objective = old_optimization_config.objective
         old_objectives = getattr(old_objective, "objectives", [old_objective])
@@ -330,14 +362,21 @@ class AxOptimizer(BaseOptimizer):
         old_directions = {}
         for objective in old_objectives:
             if hasattr(objective, "expression"):
-                from ax.utils.common.sympy import parse_objective_expression, extract_metric_weights_from_objective_expr
+                from ax.utils.common.sympy import (
+                    parse_objective_expression,
+                    extract_metric_weights_from_objective_expr,
+                )
 
                 expressions = parse_objective_expression(objective.expression)
-                for expression in expressions if isinstance(expressions, tuple) else (expressions,):
+                for expression in (
+                    expressions if isinstance(expressions, tuple) else (expressions,)
+                ):
                     weights = extract_metric_weights_from_objective_expr(expression)
                     if len(weights) != 1:
-                        raise ValueError("Warm-start requires each Ax objective to contain exactly one metric. "
-                            f"Saved objective {objective!r} contains: {weights}.")
+                        raise ValueError(
+                            "Warm-start requires each Ax objective to contain exactly one metric. "
+                            f"Saved objective {objective!r} contains: {weights}."
+                        )
                     name, weight = weights[0]
                     old_directions[name] = weight < 0
 
@@ -346,12 +385,23 @@ class AxOptimizer(BaseOptimizer):
                 old_directions[objective.metric.name] = bool(objective.minimize)
 
             else:
-                raise ValueError(f"Cannot read metric name and direction from saved Ax objective: {objective!r}")
+                raise ValueError(
+                    f"Cannot read metric name and direction from saved Ax objective: {objective!r}"
+                )
 
-        current_directions = {name: (str(getattr(
-                self.objective_directions.get(name, "minimize"), "value",
-                self.objective_directions.get(name, "minimize"))).lower()
-            != "maximize") for name in self.objective_names}
+        current_directions = {
+            name: (
+                str(
+                    getattr(
+                        self.objective_directions.get(name, "minimize"),
+                        "value",
+                        self.objective_directions.get(name, "minimize"),
+                    )
+                ).lower()
+                != "maximize"
+            )
+            for name in self.objective_names
+        }
 
         if old_directions != current_directions:
             raise ValueError(
@@ -360,7 +410,7 @@ class AxOptimizer(BaseOptimizer):
             )
 
     def _restore_aid2e_trials_from_ax(self, ax_trials: List[Any]) -> None:
-        """Mirror imported Ax trials in AID2E's shared trial ledger.""" 
+        """Mirror imported Ax trials in AID2E's shared trial ledger."""
         status_map = {
             "CANDIDATE": "suggested",
             "STAGED": "running",
@@ -370,7 +420,7 @@ class AxOptimizer(BaseOptimizer):
             "ABANDONED": "aborted",
             "EARLY_STOPPED": "aborted",
             "STALE": "cancelled",
-        }   
+        }
 
         data_frame = self.experiment.lookup_data().df
         self._trials = []
@@ -378,13 +428,19 @@ class AxOptimizer(BaseOptimizer):
             # Ax's native warm_start_from_old_experiment currently supports
             # single-arm Trial objects, so this should always be present.
             if ax_trial.arm is None:
-                raise ValueError(f"Warm-start trial {ax_trial.index} has no arm and cannot be represented by AID2E.")
-            rows = data_frame[(data_frame["trial_index"] == ax_trial.index)
-                            & (data_frame["arm_name"] == ax_trial.arm.name)
-                            & (data_frame["metric_name"].isin(self.objective_names))]
+                raise ValueError(
+                    f"Warm-start trial {ax_trial.index} has no arm and cannot be represented by AID2E."
+                )
+            rows = data_frame[
+                (data_frame["trial_index"] == ax_trial.index)
+                & (data_frame["arm_name"] == ax_trial.arm.name)
+                & (data_frame["metric_name"].isin(self.objective_names))
+            ]
 
-            metrics = {metric_name: float(metric_rows.iloc[-1]["mean"])
-                for metric_name, metric_rows in rows.groupby("metric_name")}
+            metrics = {
+                metric_name: float(metric_rows.iloc[-1]["mean"])
+                for metric_name, metric_rows in rows.groupby("metric_name")
+            }
 
             status = status_map.get(ax_trial.status.name, "pending")
             saved_metadata = dict(
@@ -392,21 +448,21 @@ class AxOptimizer(BaseOptimizer):
                     "aid2e_trial_info", {}
                 )
             )
-            self.set_trial_status(trial_index = ax_trial.index,
-                                status = status,            
-                                parameters=dict(ax_trial.arm.parameters),
-                                metrics=metrics or None,
-                                metadata={
-                                    **saved_metadata,
-                                    "ax_status": ax_trial.status.name,
-                                    "warm_started": True,
-                                })
+            self.set_trial_status(
+                trial_index=ax_trial.index,
+                status=status,
+                parameters=dict(ax_trial.arm.parameters),
+                metrics=metrics or None,
+                metadata={
+                    **saved_metadata,
+                    "ax_status": ax_trial.status.name,
+                    "warm_started": True,
+                },
+            )
 
-        self._trial_counter = (max((trial.index for trial in ax_trials), default=-1) + 1)
+        self._trial_counter = max((trial.index for trial in ax_trials), default=-1) + 1
 
-    def _parse_constraint_to_ax(
-        self, constraint
-    ) -> Optional[Any]:
+    def _parse_constraint_to_ax(self, constraint) -> Optional[Any]:
         """Parse a ParameterConstraint rule to an Ax constraint object.
 
         Args:
@@ -431,7 +487,7 @@ class AxOptimizer(BaseOptimizer):
 
         # Pattern: captures parameters, operator, and bound
         # Example: "DTLZ2.x1 + DTLZ2.x2 <= 1.5"
-        pattern = r'^([^<>=]+)\s*([<>]=?)\s*([\d.]+)$'
+        pattern = r"^([^<>=]+)\s*([<>]=?)\s*([\d.]+)$"
         match = re.match(pattern, rule.strip())
 
         if not match:
@@ -447,7 +503,7 @@ class AxOptimizer(BaseOptimizer):
         # Parse left-hand side to extract parameters and coefficients
         # For now, only handle simple addition with coefficient 1
         # Pattern: param_name optionally preceded by + or -
-        param_pattern = r'([+-]?)\s*([a-zA-Z_][a-zA-Z0-9_.]*)'
+        param_pattern = r"([+-]?)\s*([a-zA-Z_][a-zA-Z0-9_.]*)"
         terms = re.findall(param_pattern, lhs)
 
         if not terms:
@@ -459,24 +515,26 @@ class AxOptimizer(BaseOptimizer):
         # Build constraint_dict: {param_name: coefficient}
         constraint_dict = {}
         for sign, param_name in terms:
-            coeff = 1.0 if sign != '-' else -1.0
+            coeff = 1.0 if sign != "-" else -1.0
             constraint_dict[param_name.strip()] = coeff
 
-        strict_epsilon = sys.float_info.epsilon # this is the smallest representable positive number such that 1.0 + eps != 1.0, used to convert strict inequalities to non-strict
+        strict_epsilon = (
+            sys.float_info.epsilon
+        )  # this is the smallest representable positive number such that 1.0 + eps != 1.0, used to convert strict inequalities to non-strict
 
         # Determine if upper or lower bound based on operator
         # sum <= bound or sum < bound: upper bound
         # sum >= bound or sum > bound: flip to -sum <= -bound (upper bound with negated coeffs)
-        if operator in ['<=', '<']:
+        if operator in ["<=", "<"]:
             is_upper_bound = True
-            if operator == '<':
+            if operator == "<":
                 bound -= strict_epsilon
-        elif operator in ['>=', '>']:
+        elif operator in [">=", ">"]:
             # Convert sum >= bound to -sum <= -bound
             is_upper_bound = True
             constraint_dict = {k: -v for k, v in constraint_dict.items()}
             bound = -bound
-            if operator == '>':
+            if operator == ">":
                 bound -= strict_epsilon
         else:
             logger.warning(f"Unsupported operator in constraint: {operator}")
@@ -563,7 +621,7 @@ class AxOptimizer(BaseOptimizer):
 
         return AxSearchSpace(
             parameters=ax_params,
-            parameter_constraints=ax_constraints if ax_constraints else None
+            parameter_constraints=ax_constraints if ax_constraints else None,
         )
 
     def _create_optimization_config(self):
@@ -798,9 +856,15 @@ class AxOptimizer(BaseOptimizer):
                 arms=[arm],
                 weights=[weight],
                 # Record generation timing once when splitting a batch.
-                fit_time=getattr(generator_run, "fit_time", None) if index == 0 else None,
-                gen_time=getattr(generator_run, "gen_time", None) if index == 0 else None,
-                generation_node_name=getattr(generator_run, "_generation_node_name", None),
+                fit_time=(
+                    getattr(generator_run, "fit_time", None) if index == 0 else None
+                ),
+                gen_time=(
+                    getattr(generator_run, "gen_time", None) if index == 0 else None
+                ),
+                generation_node_name=getattr(
+                    generator_run, "_generation_node_name", None
+                ),
             )
             for attr_name in ("_model_key", "_generation_node_name"):
                 if hasattr(generator_run, attr_name):
@@ -847,8 +911,7 @@ class AxOptimizer(BaseOptimizer):
             return self._normalize_generator_runs(getattr(gen_result, "generator_run"))
 
         raise TypeError(
-            "Unsupported Ax generation result type: "
-            f"{type(gen_result).__name__}"
+            "Unsupported Ax generation result type: " f"{type(gen_result).__name__}"
         )
 
     def _get_generation_strategy_metadata(self) -> Dict[str, Any]:
@@ -902,12 +965,16 @@ class AxOptimizer(BaseOptimizer):
         from ax.core.data import Data
 
         data = self.experiment.lookup_data().df.copy()
-        penalties = {t.index for t in self.get_trials() if (t.metadata or {}).get("penalized")}
+        penalties = {
+            t.index for t in self.get_trials() if (t.metadata or {}).get("penalized")
+        }
         for name, rows in data.groupby("metric_name"):
             penalized = rows["trial_index"].isin(penalties)
             known = rows.loc[~penalized, "sem"].notna()
             if known.any() and not known.all():
-                raise ValueError(f"Objective '{name}' requires standard errors for all real evaluations or none.")
+                raise ValueError(
+                    f"Objective '{name}' requires standard errors for all real evaluations or none."
+                )
             # Synthetic penalties are fixed only when real observation errors are supplied.
             data.loc[rows.index[penalized], "sem"] = 0.0 if known.any() else np.nan
 
@@ -938,10 +1005,14 @@ class AxOptimizer(BaseOptimizer):
                 metadata={
                     "ax_model_key": model_key,
                     **strategy_metadata,
-                    **{key: value for key, value in (
-                        ("ax_fit_duration", generator_run.fit_time),
-                        ("ax_generation_duration", generator_run.gen_time),
-                    ) if value is not None},
+                    **{
+                        key: value
+                        for key, value in (
+                            ("ax_fit_duration", generator_run.fit_time),
+                            ("ax_generation_duration", generator_run.gen_time),
+                        )
+                        if value is not None
+                    },
                 },
             )
             candidates.append(candidate_params)
@@ -949,11 +1020,19 @@ class AxOptimizer(BaseOptimizer):
             trial_indices.append(trial.index)
 
         adapter = self.generation_strategy.adapter
-        if self.config.save_model_history and trial_indices and isinstance(adapter, TorchAdapter):
+        if (
+            self.config.save_model_history
+            and trial_indices
+            and isinstance(adapter, TorchAdapter)
+        ):
             # Capture the model used to propose this batch before attaching its results.
-            self._model_history = (trial_indices[0], cloudpickle.dumps(
-                {"adapter": adapter, "trial_indices": trial_indices}, protocol=pickle.HIGHEST_PROTOCOL,
-            ))
+            self._model_history = (
+                trial_indices[0],
+                cloudpickle.dumps(
+                    {"adapter": adapter, "trial_indices": trial_indices},
+                    protocol=pickle.HIGHEST_PROTOCOL,
+                ),
+            )
 
         self._trial_counter = max(self._trial_counter, len(self.experiment.trials))
         strategy_metadata = self._get_generation_strategy_metadata()
@@ -994,7 +1073,7 @@ class AxOptimizer(BaseOptimizer):
             ...     parameters={'x': 0.5, 'y': 0.3},
             ...     metrics={'loss': 0.1, 'accuracy': 0.9}
             ... )
-        
+
         Notes:
             Completes the trial in Ax experiment and attaches data.
             This allows the surrogate model to learn from the evaluation.
@@ -1015,14 +1094,18 @@ class AxOptimizer(BaseOptimizer):
             data_rows = []
             for metric_name, metric_value in metrics.items():
                 if metric_name in self.objective_names:
-                    data_rows.append({
-                        'trial_index': trial_index,
-                        'metric_name': metric_name,
-                        'metric_signature': metric_name,
-                        'arm_name': trial.arm.name if trial.arm else f"arm_{trial_index}",
-                        'mean': float(metric_value),
-                        'sem': uncertainties.get(metric_name, np.nan),
-                    })
+                    data_rows.append(
+                        {
+                            "trial_index": trial_index,
+                            "metric_name": metric_name,
+                            "metric_signature": metric_name,
+                            "arm_name": (
+                                trial.arm.name if trial.arm else f"arm_{trial_index}"
+                            ),
+                            "mean": float(metric_value),
+                            "sem": uncertainties.get(metric_name, np.nan),
+                        }
+                    )
 
             if data_rows:
                 df = pd.DataFrame(data_rows)
@@ -1038,9 +1121,7 @@ class AxOptimizer(BaseOptimizer):
             metadata={"uncertainties": uncertainties},
         )
 
-        logger.debug(
-            f"Updated trial {trial_index} with {len(metrics)} metrics"
-        )
+        logger.debug(f"Updated trial {trial_index} with {len(metrics)} metrics")
 
     def mark_trial_failed(
         self,
@@ -1060,7 +1141,7 @@ class AxOptimizer(BaseOptimizer):
 
     def serialize_state(self) -> Dict[str, Any]:
         """Serialize optimizer state for distributed execution.
-        
+
         Returns:
             Dictionary containing all necessary state to reconstruct the optimizer.
 
@@ -1073,8 +1154,7 @@ class AxOptimizer(BaseOptimizer):
             for name, param in self.search_space.parameters.items()
         }
         constraints_payload = [
-            constraint.model_dump()
-            for constraint in self.search_space.constraints
+            constraint.model_dump() for constraint in self.search_space.constraints
         ]
 
         return {
@@ -1109,11 +1189,12 @@ class AxOptimizer(BaseOptimizer):
                     "parameters": t.parameters,
                     "metrics": t.metrics,
                     "status": t.status,
-                    "metadata": t.metadata
+                    "metadata": t.metadata,
                 }
-                for t in self._trials if t is not None
+                for t in self._trials
+                if t is not None
             ],
-            "trial_counter": self._trial_counter
+            "trial_counter": self._trial_counter,
         }
 
     def load_state(self, state: Dict[str, Any]) -> None:
@@ -1167,7 +1248,7 @@ class AxOptimizer(BaseOptimizer):
                 parameters=trial_data["parameters"],
                 metrics=trial_data.get("metrics"),
                 status=trial_data.get("status", "pending"),
-                metadata=trial_data.get("metadata", {})
+                metadata=trial_data.get("metadata", {}),
             )
 
             while len(self._trials) <= trial.index:

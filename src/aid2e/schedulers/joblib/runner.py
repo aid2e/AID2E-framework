@@ -25,17 +25,23 @@ class JobLibScheduler(BaseScheduler):
         self.logger = logging.getLogger("JobLibScheduler")
         self.running_jobs: Dict[str, Dict[str, Any]] = {}
 
-    def _execute_job(self, job_def: Dict[str, Any], working_dir: Optional[str] = None) -> Dict[str, Any]:
+    def _execute_job(
+        self, job_def: Dict[str, Any], working_dir: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Execute a job and record its start and end times."""
         started_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
         result = self._run_job(job_def, working_dir)
         result["metrics"] = {
             "started_at": started_at,
-            "finished_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
+            "finished_at": datetime.now(timezone.utc).isoformat(
+                timespec="microseconds"
+            ),
         }
         return result
 
-    def _run_job(self, job_def: Dict[str, Any], working_dir: Optional[str] = None) -> Dict[str, Any]:
+    def _run_job(
+        self, job_def: Dict[str, Any], working_dir: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Execute a single job command and collect outputs."""
         job_name = job_def.get("name", "unknown_job")
         command = job_def.get("command", "")
@@ -53,11 +59,16 @@ class JobLibScheduler(BaseScheduler):
             # Try to serialize payload with pickle first (handles more types including functions)
             try:
                 import base64
+
                 pickled_payload = pickle.dumps(payload)
-                env["JOB_PAYLOAD_PICKLE"] = base64.b64encode(pickled_payload).decode('ascii')
+                env["JOB_PAYLOAD_PICKLE"] = base64.b64encode(pickled_payload).decode(
+                    "ascii"
+                )
                 env["JOB_PAYLOAD_TYPE"] = "pickle"
             except Exception as pickle_err:
-                self.logger.debug("Cannot pickle payload, falling back to JSON: %s", pickle_err)
+                self.logger.debug(
+                    "Cannot pickle payload, falling back to JSON: %s", pickle_err
+                )
                 # Fall back to JSON for simple payloads
                 serializable_payload = {}
                 for key, value in payload.items():
@@ -68,7 +79,9 @@ class JobLibScheduler(BaseScheduler):
                             serializable_payload[key] = value
                         except (TypeError, ValueError):
                             # Skip non-serializable values
-                            self.logger.debug("Skipping non-serializable payload key: %s", key)
+                            self.logger.debug(
+                                "Skipping non-serializable payload key: %s", key
+                            )
 
                 env["JOB_PAYLOAD"] = json.dumps(serializable_payload)
                 env["JOB_PAYLOAD_TYPE"] = "json"
@@ -110,7 +123,9 @@ class JobLibScheduler(BaseScheduler):
             }
 
         except subprocess.TimeoutExpired:
-            self.logger.error("Job '%s' timed out after %ss", job_name, self.config.timeout)
+            self.logger.error(
+                "Job '%s' timed out after %ss", job_name, self.config.timeout
+            )
             return {
                 "stdout": "",
                 "stderr": f"Job timed out after {self.config.timeout}s",
@@ -127,10 +142,13 @@ class JobLibScheduler(BaseScheduler):
             }
 
     def _execute_python_callable(
-        self, job_def: Dict[str, Any], python_callable, working_dir: Optional[str] = None
+        self,
+        job_def: Dict[str, Any],
+        python_callable,
+        working_dir: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Execute a Python callable directly (for function-based jobs).
-        
+
         Args:
             job_def: Job definition dict.
             python_callable: The Python function to call.
@@ -149,7 +167,9 @@ class JobLibScheduler(BaseScheduler):
             context = params.get("context")
             if context:
                 # Call with context as first argument
-                result = python_callable(context, **{k: v for k, v in params.items() if k != "context"})
+                result = python_callable(
+                    context, **{k: v for k, v in params.items() if k != "context"}
+                )
             else:
                 # Call with just kwargs
                 result = python_callable(**params)
@@ -159,13 +179,13 @@ class JobLibScheduler(BaseScheduler):
 
             # Extract xcom data from context (if context was provided)
             outputs = {"result": result}
-            if context and hasattr(context, 'xcom'):
+            if context and hasattr(context, "xcom"):
                 # Extract xcom entries pushed by the callable
                 # XCom keys are in format "job_id:key", extract just the key part
                 for xcom_key, xcom_value in context.xcom.items():
                     # Extract the key after the job_id prefix
-                    if ':' in xcom_key:
-                        key = xcom_key.split(':', 1)[1]
+                    if ":" in xcom_key:
+                        key = xcom_key.split(":", 1)[1]
                         outputs[key] = xcom_value
 
             return {
@@ -196,8 +216,12 @@ class JobLibScheduler(BaseScheduler):
         max_concurrent = policy.get("max_concurrent", self.config.n_jobs)
         retry_max = policy.get("retry_max", 2)
 
-        self.logger.info("Running stage '%s' with %d jobs", stage_name, len(job_definitions))
-        self.logger.info("  Max concurrent: %s, Max retries: %s", max_concurrent, retry_max)
+        self.logger.info(
+            "Running stage '%s' with %d jobs", stage_name, len(job_definitions)
+        )
+        self.logger.info(
+            "  Max concurrent: %s, Max retries: %s", max_concurrent, retry_max
+        )
 
         n_jobs = self.config.n_jobs
         if max_concurrent and n_jobs != -1:
@@ -221,7 +245,9 @@ class JobLibScheduler(BaseScheduler):
             all_artifacts: Dict[str, Any] = {}
             all_success = True
 
-            for index, (job_def, result) in enumerate(zip(job_definitions, job_results)):
+            for index, (job_def, result) in enumerate(
+                zip(job_definitions, job_results)
+            ):
                 job_name = job_def.get("name", f"job_{index}")
                 job_id = job_def.get("job_id") or f"{stage_name}_{job_name}_{index}"
 
@@ -246,14 +272,18 @@ class JobLibScheduler(BaseScheduler):
 
                 if not success:
                     all_success = False
-                    self.logger.warning("Job '%s' failed with code %s", job_id, return_code)
+                    self.logger.warning(
+                        "Job '%s' failed with code %s", job_id, return_code
+                    )
 
             return StageExecutionResult(
                 stage_name=stage_name,
                 job_statuses=job_statuses,
                 artifacts=all_artifacts,
                 success=all_success,
-                error_message=None if all_success else f"Some jobs failed in stage '{stage_name}'",
+                error_message=(
+                    None if all_success else f"Some jobs failed in stage '{stage_name}'"
+                ),
             )
 
         except Exception as exc:  # pragma: no cover - safety net
@@ -280,7 +310,9 @@ class JobLibScheduler(BaseScheduler):
 
     def cancel_job(self, job_id: str) -> bool:
         """Indicate that cancellation is not supported for synchronous JobLib jobs."""
-        self.logger.warning("Cannot cancel job '%s' (JobLib execution is synchronous)", job_id)
+        self.logger.warning(
+            "Cannot cancel job '%s' (JobLib execution is synchronous)", job_id
+        )
         return False
 
     def submit_stage(
@@ -298,18 +330,22 @@ class JobLibScheduler(BaseScheduler):
         import uuid
 
         stage_id = uuid.uuid4().hex
-        self.logger.info("Submitting stage '%s' as %s (synchronous execution)", stage_name, stage_id)
+        self.logger.info(
+            "Submitting stage '%s' as %s (synchronous execution)", stage_name, stage_id
+        )
 
         # Execute the stage immediately (JobLib is synchronous)
-        result = self.run_stage(stage_name, job_definitions, parallelism_policy, working_dir)
+        result = self.run_stage(
+            stage_name, job_definitions, parallelism_policy, working_dir
+        )
 
         # Cache the result
-        if not hasattr(self, '_stage_results'):
+        if not hasattr(self, "_stage_results"):
             self._stage_results = {}
         self._stage_results[stage_id] = {
-            'stage_name': stage_name,
-            'result': result,
-            'status': 'completed' if result.success else 'failed',
+            "stage_name": stage_name,
+            "result": result,
+            "status": "completed" if result.success else "failed",
         }
 
         return stage_id
@@ -321,18 +357,18 @@ class JobLibScheduler(BaseScheduler):
         """
         from aid2e.schedulers.base import StageStatus
 
-        if not hasattr(self, '_stage_results'):
+        if not hasattr(self, "_stage_results"):
             self._stage_results = {}
 
         if stage_id not in self._stage_results:
             raise KeyError(f"Unknown stage_id: {stage_id}")
 
         stage_data = self._stage_results[stage_id]
-        result = stage_data['result']
+        result = stage_data["result"]
 
         return StageStatus(
             stage_id=stage_id,
-            status=stage_data['status'],
+            status=stage_data["status"],
             completed_jobs=len(result.job_statuses),
             total_jobs=len(result.job_statuses),
             progress=1.0,  # Always complete for synchronous execution
@@ -344,14 +380,14 @@ class JobLibScheduler(BaseScheduler):
 
         Since JobLib is synchronous, results are available immediately after submit_stage.
         """
-        if not hasattr(self, '_stage_results'):
+        if not hasattr(self, "_stage_results"):
             self._stage_results = {}
 
         if stage_id not in self._stage_results:
             raise KeyError(f"Unknown stage_id: {stage_id}")
 
         stage_data = self._stage_results[stage_id]
-        return stage_data['result']
+        return stage_data["result"]
 
     def shutdown(self) -> None:
         """No-op shutdown hook for JobLib scheduler."""

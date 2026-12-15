@@ -16,9 +16,19 @@ from aid2e.utilities.runtime_builders import run_optimization
 @click.command(name="optimize")
 @click.argument("config_file", type=click.Path(exists=True))
 @click.option("--validate-only", is_flag=True, help="Validate config but do not run")
-@click.option("-v", "--verbosity", count=True, help="Increase verbosity (can be used multiple times)")
+@click.option(
+    "-v",
+    "--verbosity",
+    count=True,
+    help="Increase verbosity (can be used multiple times)",
+)
 @click.option("--workflow", "workflow_name", help="Workflow name to execute")
-@click.option("--output", "output_dir", type=click.Path(file_okay=False), help="Output directory for this run")
+@click.option(
+    "--output",
+    "output_dir",
+    type=click.Path(file_okay=False),
+    help="Output directory for this run",
+)
 @click.option("--run-id", help="Run directory name under the output directory")
 def optimize(
     config_file: str,
@@ -45,7 +55,11 @@ def optimize(
         config = load_config(config_file)
 
         if validate_only:
-            click.echo(click.style("✓ Configuration validated; skipping execution.", fg="green"))
+            click.echo(
+                click.style(
+                    "✓ Configuration validated; skipping execution.", fg="green"
+                )
+            )
             return
 
         run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M")
@@ -53,9 +67,15 @@ def optimize(
         log_path = Path(output_dir) / run_id / "run.log"
 
         # Display optimization info
-        click.echo(click.style(f"Running optimization: {config.optimizer.name}", fg="cyan", bold=True))
+        click.echo(
+            click.style(
+                f"Running optimization: {config.optimizer.name}", fg="cyan", bold=True
+            )
+        )
         click.echo(f"  Algorithm: {config.optimizer.name} ({config.optimizer.type})")
-        click.echo(f"  Iterations: {config.optimizer.parameters.get('n_iterations', 'N/A')}")
+        click.echo(
+            f"  Iterations: {config.optimizer.parameters.get('n_iterations', 'N/A')}"
+        )
         click.echo(f"  Verbosity: {verbosity}")
         click.echo(f"  Log file: {log_path}")
         if workflow_name:
@@ -68,7 +88,8 @@ def optimize(
         log_path.parent.mkdir(parents=True, exist_ok=True)
         handler = logging.FileHandler(log_path)
         formatter = logging.Formatter(
-            "%(asctime)s [%(name)s] %(levelname)s: %(message)s", datefmt="%Y-%m-%dT%H:%M:%S+00:00"
+            "%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+            datefmt="%Y-%m-%dT%H:%M:%S+00:00",
         )
         formatter.converter = time.gmtime
         handler.setFormatter(formatter)
@@ -93,11 +114,13 @@ def optimize(
         click.echo(click.style(f"✗ Error: {e}", fg="red"), err=True)
         if verbosity > 1:
             import traceback
+
             traceback.print_exc()
         sys.exit(1)
 
 
 # Future commands (planned, not registered yet)
+
 
 def run_command():
     """

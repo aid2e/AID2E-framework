@@ -366,7 +366,9 @@ def run_optimization(
     if scheduler is None:
         raise ValueError("Optimization execution requires a scheduler configuration")
 
-    logger = ExecutionLogger("optimizer", str(run_dir), log_level=log_level, enable_file_logging=False)
+    logger = ExecutionLogger(
+        "optimizer", str(run_dir), log_level=log_level, enable_file_logging=False
+    )
     outputs["optimizer_checkpoints"] = logger.checkpoint_file
     completed = 0
     batch_id = 0
@@ -374,17 +376,34 @@ def run_optimization(
     def save_summary(status: str, error: Optional[str] = None) -> None:
         trials = optimizer.get_trials()
         summary = {
-            "run_id": run_name, "started_at": run_started_at, "config_path": str(config_path_obj),
-            "workflow": select_workflow(config.workflows, workflow_name=workflow_name).name,
-            "run_dir": str(run_dir), "work_dir": str(run_work_dir),
-            "updated_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"), "status": status, "error": error,
+            "run_id": run_name,
+            "started_at": run_started_at,
+            "config_path": str(config_path_obj),
+            "workflow": select_workflow(
+                config.workflows, workflow_name=workflow_name
+            ).name,
+            "run_dir": str(run_dir),
+            "work_dir": str(run_work_dir),
+            "updated_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
+            "status": status,
+            "error": error,
             "n_trials": len(trials),
-            "completed_trials": sum(t.status == "completed" and t.index not in failed_trials for t in trials),
+            "completed_trials": sum(
+                t.status == "completed" and t.index not in failed_trials for t in trials
+            ),
             "failed_trials": len(failed_trials),
-            "penalized_trials": sum(bool((t.metadata or {}).get("penalized")) for t in trials),
-            "pending_trials": sum(t.index not in failed_trials and t.status not in {"completed", "failed", "aborted", "cancelled"} for t in trials),
+            "penalized_trials": sum(
+                bool((t.metadata or {}).get("penalized")) for t in trials
+            ),
+            "pending_trials": sum(
+                t.index not in failed_trials
+                and t.status not in {"completed", "failed", "aborted", "cancelled"}
+                for t in trials
+            ),
         }
-        outputs["summary"].write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        outputs["summary"].write_text(
+            json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+        )
 
     try:
         snapshot = config.model_dump(mode="python", serialize_as_any=True)
@@ -397,7 +416,16 @@ def run_optimization(
             for parameter in group["parameters"].values():
                 parameter["type"] = "range" if "bounds" in parameter else "choice"
         outputs["resolved_config"].write_text(
-            json.dumps(snapshot, indent=2, default=lambda value: f"{value.__module__}:{value.__qualname__}" if callable(value) else str(value)) + "\n",
+            json.dumps(
+                snapshot,
+                indent=2,
+                default=lambda value: (
+                    f"{value.__module__}:{value.__qualname__}"
+                    if callable(value)
+                    else str(value)
+                ),
+            )
+            + "\n",
             encoding="utf-8",
         )
         save_summary("running")
@@ -409,9 +437,19 @@ def run_optimization(
                 else 1
             )
             existing_trial_indices = {trial.index for trial in optimizer.get_trials()}
-            logger.checkpoint("candidate_generation_start", "start", "Generating candidates", context={"batch_id": batch_id})
+            logger.checkpoint(
+                "candidate_generation_start",
+                "start",
+                "Generating candidates",
+                context={"batch_id": batch_id},
+            )
             design_points = optimizer.suggest_candidates(n_candidates=n_new)
-            logger.checkpoint("candidate_generation_complete", "success", "Candidates generated", context={"batch_id": batch_id})
+            logger.checkpoint(
+                "candidate_generation_complete",
+                "success",
+                "Candidates generated",
+                context={"batch_id": batch_id},
+            )
             if not design_points:
                 raise RuntimeError("Optimizer did not suggest any candidates")
             new_trials = [
@@ -445,10 +483,13 @@ def run_optimization(
                 logger,
             )
             update_started = perf_counter()
-            for trial_index, (design_point, raw_metrics, metadata) in batch_results.items():
+            for trial_index, (
+                design_point,
+                raw_metrics,
+                metadata,
+            ) in batch_results.items():
                 metrics = {
-                    name: float(raw_metrics[name])
-                    for name in optimizer.objective_names
+                    name: float(raw_metrics[name]) for name in optimizer.objective_names
                 }
                 errors_by_trial[trial_index] = {
                     f"{name}_err": float(raw_metrics[f"{name}_err"])
@@ -456,8 +497,13 @@ def run_optimization(
                     if f"{name}_err" in raw_metrics
                 }
                 optimizer.update_with_results(
-                    trial_index, design_point, metrics,
-                    uncertainties={name.removesuffix("_err"): error for name, error in errors_by_trial[trial_index].items()},
+                    trial_index,
+                    design_point,
+                    metrics,
+                    uncertainties={
+                        name.removesuffix("_err"): error
+                        for name, error in errors_by_trial[trial_index].items()
+                    },
                 )
                 if metadata:
                     optimizer.set_trial_status(
@@ -465,11 +511,21 @@ def run_optimization(
                         "completed",
                         metadata=metadata,
                     )
-            logger.checkpoint("optimizer_update_complete", "success", "Optimizer updated", context={"batch_id": batch_id, "duration": perf_counter() - update_started})
-            outputs.update(optimizer.save_optimization_results(
-                run_dir,
-                errors_by_trial=errors_by_trial,
-            ))
+            logger.checkpoint(
+                "optimizer_update_complete",
+                "success",
+                "Optimizer updated",
+                context={
+                    "batch_id": batch_id,
+                    "duration": perf_counter() - update_started,
+                },
+            )
+            outputs.update(
+                optimizer.save_optimization_results(
+                    run_dir,
+                    errors_by_trial=errors_by_trial,
+                )
+            )
             save_summary("running")
             if len(failed_trials) > max_failed_trials:
                 raise RuntimeError(
@@ -482,7 +538,14 @@ def run_optimization(
             outputs.update(optimizer.save_optimization_results(run_dir))
         except Exception as save_error:
             logger.log_error(f"Could not save optimization results: {save_error}")
-        save_summary("interrupted" if isinstance(error, (KeyboardInterrupt, SystemExit)) else "failed", str(error))
+        save_summary(
+            (
+                "interrupted"
+                if isinstance(error, (KeyboardInterrupt, SystemExit))
+                else "failed"
+            ),
+            str(error),
+        )
         raise
     finally:
         scheduler.shutdown()
@@ -514,7 +577,9 @@ def _run_trial_batch(
             "job_id": str(trial_index),
             "name": f"trial_{trial_index}",
             "function": run_trial_workflow,
-            "payload": {"output_dir": str(run_dir / "trials" / f"trial_{trial_index}" / "log")},
+            "payload": {
+                "output_dir": str(run_dir / "trials" / f"trial_{trial_index}" / "log")
+            },
             "params": {
                 "config_path": str(config_path),
                 "run_dir": str(run_dir),
@@ -528,7 +593,12 @@ def _run_trial_batch(
         for trial_index, design_point in assignments
     ]
 
-    logger.checkpoint("batch_execution_start", "start", "Executing trial batch", context={"batch_id": batch_id})
+    logger.checkpoint(
+        "batch_execution_start",
+        "start",
+        "Executing trial batch",
+        context={"batch_id": batch_id},
+    )
     result = scheduler.run_stage(
         f"optimizer_batch_{batch_id}_trials",
         job_definitions,
@@ -536,7 +606,9 @@ def _run_trial_batch(
         working_dir=str(run_work_dir),
     )
     logger.checkpoint(
-        "batch_execution_complete", "success" if result.success else "error", "Trial batch returned",
+        "batch_execution_complete",
+        "success" if result.success else "error",
+        "Trial batch returned",
         context={"batch_id": batch_id},
     )
     failed_reasons = {}
@@ -547,7 +619,9 @@ def _run_trial_batch(
             trial_index = int(status.job_id)
             if status.status == "completed":
                 try:
-                    completed_payloads[trial_index] = _completed_status_payload(status.outputs or {}, optimizer)
+                    completed_payloads[trial_index] = _completed_status_payload(
+                        status.outputs or {}, optimizer
+                    )
                 except ValueError as error:
                     failed_reasons[trial_index] = str(error)
                     if isinstance(error, InvalidDesignError):
@@ -556,10 +630,17 @@ def _run_trial_batch(
                 failed_reasons[trial_index] = status.stderr or result.error_message
             failed = trial_index in failed_reasons
             logger.checkpoint(
-                "trial_collected", "error" if failed else "success", "Trial result collected",
+                "trial_collected",
+                "error" if failed else "success",
+                "Trial result collected",
                 context={
-                    "batch_id": batch_id, "trial_index": trial_index, "status": "failed" if failed else status.status, "metrics": status.metrics,
-                    "parameters": active_trials[trial_index], "outputs": status.outputs, "return_code": status.return_code,
+                    "batch_id": batch_id,
+                    "trial_index": trial_index,
+                    "status": "failed" if failed else status.status,
+                    "metrics": status.metrics,
+                    "parameters": active_trials[trial_index],
+                    "outputs": status.outputs,
+                    "return_code": status.return_code,
                     "error": failed_reasons.get(trial_index),
                 },
             )
@@ -584,7 +665,12 @@ def _run_trial_batch(
             )
 
     if failed_reasons:
-        logger.checkpoint("optimizer_update_complete", "success", "Failed trials updated", context={"batch_id": batch_id, "duration": perf_counter() - update_started})
+        logger.checkpoint(
+            "optimizer_update_complete",
+            "success",
+            "Failed trials updated",
+            context={"batch_id": batch_id, "duration": perf_counter() - update_started},
+        )
 
     missing_results = sorted(set(active_trials) - set(completed_payloads))
     if missing_results:
@@ -592,14 +678,16 @@ def _run_trial_batch(
             "Completed optimizer batch missing trial results: "
             + ", ".join(str(index) for index in missing_results)
         )
-    trial_results.update({
-        trial_index: (
-            design_point,
-            completed_payloads[trial_index],
-            {},
-        )
-        for trial_index, design_point in active_trials.items()
-    })
+    trial_results.update(
+        {
+            trial_index: (
+                design_point,
+                completed_payloads[trial_index],
+                {},
+            )
+            for trial_index, design_point in active_trials.items()
+        }
+    )
     return trial_results
 
 
@@ -620,6 +708,10 @@ def _completed_status_payload(
         raise InvalidDesignError(payload.get("reason") or "Invalid design")
     optimizer.validate_results(
         {name: payload[name] for name in optimizer.objective_names if name in payload},
-        {name: payload[f"{name}_err"] for name in optimizer.objective_names if f"{name}_err" in payload},
+        {
+            name: payload[f"{name}_err"]
+            for name in optimizer.objective_names
+            if f"{name}_err" in payload
+        },
     )
     return payload

@@ -84,8 +84,7 @@ class TestPanDAiDDSRunnerConfig:
             ]
         )
         assert (
-            config.init_env
-            == "source setup_aid2e.sh; source setup_panda.sh; "
+            config.init_env == "source setup_aid2e.sh; source setup_panda.sh; "
             "curl -fsS https://example.test/setup.sh -o /tmp/setup.sh;"
         )
 
@@ -93,9 +92,7 @@ class TestPanDAiDDSRunnerConfig:
         """Test that source_dir defaults to the project root."""
         with patch.dict(os.environ, {"PANDA_USERNAME": "", "PANDA_SOURCE_DIR": ""}):
             config = PanDAiDDSRunnerConfig()
-        repo_root = os.path.abspath(
-            os.path.join(os.path.dirname(__file__), "..", "..")
-        )
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
         expected = os.path.join(repo_root, "src")
         assert config.source_dir == expected
 

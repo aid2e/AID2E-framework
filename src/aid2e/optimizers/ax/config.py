@@ -61,6 +61,7 @@ class AxOptimizerConfig(BaseModel):
         Legacy fields such as ``surrogate_model`` and
         ``acquisition_function`` are explicitly rejected.
     """
+
     # TODO: Remove the extra fields once the legacy config surface is fully retired.
     model_config = ConfigDict(extra="forbid")
     initialization_strategy: Literal["sobol", "uniform", "center"] = Field(
@@ -165,5 +166,6 @@ class AxOptimizerConfig(BaseModel):
     def normalize_generator(cls, value: str) -> str:
         """Normalize the configured generator to an Ax enum-style name."""
         return validate_generator_name(value)
+
 
 register("ax", AxOptimizerConfig)

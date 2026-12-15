@@ -31,31 +31,29 @@ class SchedulerConfiguration(BaseModel):
         ...     output_location="./output"
         ... )
     """
+
     model_config = ConfigDict(extra="forbid")
 
     runner_type: Literal["JobLibRunner", "SlurmRunner", "PanDAiDDSRunner"] = Field(
-        default="JobLibRunner",
-        description="Type of runner/scheduler to use"
+        default="JobLibRunner", description="Type of runner/scheduler to use"
     )
 
     parameters: Dict[str, Any] = Field(
         default_factory=dict,
-        description="Runner-specific parameters (validated by scheduler registry)"
+        description="Runner-specific parameters (validated by scheduler registry)",
     )
 
     max_retries: int = Field(
-        default=3,
-        ge=0,
-        description="Global maximum retries for failed jobs"
+        default=3, ge=0, description="Global maximum retries for failed jobs"
     )
     output_location: str = Field(
         default="./scheduler_output",
-        description="Base directory for scheduler output files"
+        description="Base directory for scheduler output files",
     )
     monitor_interval: int = Field(
         default=30,
         ge=1,
-        description="Monitoring interval in seconds for job status checks"
+        description="Monitoring interval in seconds for job status checks",
     )
 
     def parse_runner_params(self) -> Optional[BaseModel]:
@@ -113,11 +111,15 @@ class SchedulerConfigLoader:
         required_keys = ["runner_type", "parameters"]
         missing = [key for key in required_keys if key not in scheduler_payload]
         if missing:
-            raise ValueError("Invalid scheduler definition, missing keys: " + ", ".join(missing))
+            raise ValueError(
+                "Invalid scheduler definition, missing keys: " + ", ".join(missing)
+            )
         if scheduler_payload.get("runner_type") == "PanDAiDDSRunner":
-            scheduler_payload["parameters"] = SchedulerConfigLoader._normalize_panda_parameters(
-                scheduler_payload.get("parameters") or {},
-                base_dir,
+            scheduler_payload["parameters"] = (
+                SchedulerConfigLoader._normalize_panda_parameters(
+                    scheduler_payload.get("parameters") or {},
+                    base_dir,
+                )
             )
         config = SchedulerConfiguration(**scheduler_payload)
         parameters = dict(config.parameters)
@@ -125,23 +127,31 @@ class SchedulerConfigLoader:
             template_file = parameters.get("template_file")
             if template_file is None:
                 if not parameters:
-                    raise ValueError("Invalid SlurmRunner scheduler parameters, provide inline definitions or template_file")
+                    raise ValueError(
+                        "Invalid SlurmRunner scheduler parameters, provide inline definitions or template_file"
+                    )
             else:
                 template_path = Path(template_file).expanduser()
                 if base_dir and not template_path.is_absolute():
                     template_path = (base_dir / template_path).resolve()
                 if not template_path.exists():
-                    raise FileNotFoundError(f"Slurm template file not found: {template_file}")
+                    raise FileNotFoundError(
+                        f"Slurm template file not found: {template_file}"
+                    )
 
                 with open(template_path, "r") as f:
                     template_data = json.load(f)
                 if not isinstance(template_data, dict):
-                    raise ValueError("Invalid Slurm template file: expected a JSON object")
+                    raise ValueError(
+                        "Invalid Slurm template file: expected a JSON object"
+                    )
 
                 inline_parameters = dict(parameters)
                 inline_parameters.pop("template_file")
                 if not template_data and not inline_parameters:
-                    raise ValueError("Invalid Slurm template file: expected scheduler parameters")
+                    raise ValueError(
+                        "Invalid Slurm template file: expected scheduler parameters"
+                    )
                 scheduler_payload["parameters"] = {
                     **template_data,
                     **inline_parameters,
@@ -150,11 +160,15 @@ class SchedulerConfigLoader:
             parameters = dict(config.parameters)
         if config.runner_type == "PanDAiDDSRunner":
             if not parameters:
-                raise ValueError("Invalid PanDAiDDSRunner scheduler parameters, provide PanDA definitions")
+                raise ValueError(
+                    "Invalid PanDAiDDSRunner scheduler parameters, provide PanDA definitions"
+                )
 
         Model = get(config.runner_type)
         if Model is None:
-            raise ValueError(f"No scheduler config model registered for {config.runner_type}")
+            raise ValueError(
+                f"No scheduler config model registered for {config.runner_type}"
+            )
         unknown_keys = sorted(set(parameters) - set(Model.model_fields))
         if unknown_keys:
             raise ValueError(
@@ -202,7 +216,9 @@ class SchedulerConfigLoader:
                 data = data.get("init_env", [])
             if isinstance(data, str):
                 return data
-            if not isinstance(data, list) or not all(isinstance(item, str) for item in data):
+            if not isinstance(data, list) or not all(
+                isinstance(item, str) for item in data
+            ):
                 raise ValueError(
                     "PanDA init_env_file YAML must contain a string list or an "
                     "init_env string/list field"

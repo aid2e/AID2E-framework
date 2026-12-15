@@ -23,7 +23,6 @@ class Checkpoint:
         context: Contextual data (job_id, payload, resolved values, etc.)
         details: Additional details (error messages, stack traces, etc.)
     """
-
     stage: str
     status: str
     timestamp: str

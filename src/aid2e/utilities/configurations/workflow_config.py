@@ -17,7 +17,6 @@ class CombinedObjectiveMetric(BaseModel):
         direction: Optimization direction for this metric.
         metric_key: Key in the plan output to extract this metric.
     """
-
     name: str = Field(..., description="Objective metric name")
     direction: ObjectiveDirection = Field(..., description="Direction for this metric")
     metric_key: str = Field(..., description="Key in plan output for this metric")
@@ -32,7 +31,6 @@ class CombinedObjectivePlan(BaseModel):
         metrics: Metrics extracted from the plan output with their directions.
         scheduler: Optional scheduler default for this combined plan.
     """
-
     name: str = Field(..., description="Combined objective bundle name")
     objective_plan: ObjectivePlanSpec = Field(..., description="Plan producing multiple metrics")
     metrics: list[CombinedObjectiveMetric] = Field(
@@ -55,7 +53,6 @@ class ParallelismPolicy(BaseModel):
     Example:
         >>> policy = ParallelismPolicy(max_concurrent=4, retry_max=2, timeout_sec=300)
     """
-
     max_concurrent: int = Field(default=4, ge=1, description="Max concurrent jobs in stage")
     retry_max: int = Field(default=3, ge=0, description="Max retries per failed job")
     timeout_sec: int = Field(default=300, ge=1, description="Timeout per job (seconds)")
@@ -74,7 +71,6 @@ class ArtifactSpec(BaseModel):
     Example:
         >>> artifact = ArtifactSpec(path="objectives_*.json", format="json")
     """
-
     path: str = Field(..., description="File path pattern (e.g., 'output_*.json')")
     format: str = Field(default="json", pattern="^(json|yaml|csv|root)$", description="File format")
 
@@ -113,7 +109,6 @@ class JobDefinition(BaseModel):
         - Rule template follows experimental_stack.py StackLayer pattern
         - Resources dict is executor-dependent (e.g., JobLibRunner ignores, SlurmRunner uses)
     """
-
     name: str = Field(..., description="Job name")
     command: str = Field(..., description="Executable command")
     payload: Dict[str, Any] = Field(default_factory=dict, description="Command arguments and metadata")
@@ -145,7 +140,6 @@ class JobFactory(BaseModel):
         - "enumerate" type: creates one job per item in a list
         - "Cartesian" type: creates N_A * N_B jobs from two parameter sets
     """
-
     type: str = Field(default="range", description="Factory type (range, enumerate, Cartesian, etc)")
     params: Dict[str, Any] = Field(default_factory=dict, description="Factory parameters")
 
@@ -190,7 +184,6 @@ class StageDefinition(BaseModel):
         - scheduler overrides global scheduler (from WorkflowsConfiguration)
         - outputs are collected after all jobs complete
     """
-
     name: str = Field(..., description="Stage name")
     jobs: List[JobDefinition] = Field(default_factory=list, description="Job definitions")
     job_factory: Optional[JobFactory] = Field(default=None, description="Job expansion factory")
@@ -228,7 +221,6 @@ class BranchDefinition(BaseModel):
         - Multiple branches in one workflow execute independently
         - For complex DAGs, extend this model with explicit edge definitions
     """
-
     name: str = Field(..., description="Branch name")
     stages: List[StageDefinition] = Field(default_factory=list, description="Stages in execution order")
     scheduler: Optional[SchedulerConfiguration] = Field(
@@ -256,7 +248,6 @@ class WorkflowDefinition(BaseModel):
         - If branches is empty, executor creates single implicit branch
         - Objectives are unified model (ObjectiveDefinition) for consistency
     """
-
     name: str = Field(..., description="Workflow name")
     description: Optional[str] = Field(default=None, description="Workflow description")
     branches: List[BranchDefinition] = Field(default_factory=list, description="Workflow branches (optional)")
@@ -319,7 +310,6 @@ class WorkflowsConfiguration(BaseModel):
         - workflows list must be non-empty
         - Useful for Option B: multiple independent workflows per objective
     """
-
     workflows: List[WorkflowDefinition] = Field(..., min_items=1, description="List of workflows")
     global_scheduler: Optional[SchedulerConfiguration] = Field(
         default=None,

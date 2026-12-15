@@ -1,4 +1,5 @@
-"""Mocked PanDA/iDDS runner contract tests."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 import sys
 import threading
@@ -981,7 +982,6 @@ def test_panda_multistage_graph_builder_builds_all2one_dataset_payload():
             },
         }
     ]
-
 
 
 def test_panda_runner_converts_optimizer_trial_wrapper_to_multistage_graph(monkeypatch, tmp_path):

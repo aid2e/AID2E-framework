@@ -17,7 +17,6 @@ class JobLibRunnerConfig(BaseModel):
         timeout: Optional per-job timeout in seconds.
         verbose: JobLib verbosity level (0-11).
     """
-
     n_jobs: int = Field(
         default=-1,
         description="Number of jobs for parallel execution. -1 means use all processors",

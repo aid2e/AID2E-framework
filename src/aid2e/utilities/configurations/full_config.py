@@ -16,8 +16,8 @@ from .workflow_config import WorkflowDefinition, WorkflowsConfiguration
 
 
 class FullConfig(BaseModel):
-    """Complete configuration combining problem, optimizer, scheduler, and workflows."""
-
+    """Complete configuration combining problem, optimizer, scheduler, and workflows.
+    """
     problem: ProblemConfiguration
     optimizer: OptimizerConfiguration
     scheduler: Optional[SchedulerConfiguration] = None

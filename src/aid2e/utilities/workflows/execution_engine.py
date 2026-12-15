@@ -35,7 +35,6 @@ class WorkflowContext:
         parameters: Parameters available to all branches, stages, and
                     jobs in this workflow.
     """
-
     workflow_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
 
@@ -48,7 +47,6 @@ class BranchContext:
         branch_id: Unique branch identifier.
         parameters: Parameters available to all stages in this branch.
     """
-
     branch_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
 
@@ -62,7 +60,6 @@ class StageContext:
         parameters: Parameters available to all jobs in this stage.
         branch_context: Parent branch context (optional).
     """
-
     stage_id: str
     parameters: Dict[str, Any] = field(default_factory=dict)
     branch_context: Optional[BranchContext] = None
@@ -94,7 +91,6 @@ class JobContext:
         job_index: Index of job, will be 0 except when multiple jobs
                    have names (e.g. when using a JobFactory)
     """
-
     task_id: str
     job_id: str
     stage_id: str
@@ -204,7 +200,6 @@ class Template:
         _substitutions: Dictionary of template variables onto lambdas
                         to replace them. Format is {'pattern': 'rule'}.
     """
-
     _substitutions = {
         "{{design_point.key}}":
             (lambda text, context: reduce(lambda result, key: result.replace(f"{{{{design_point.{key[0]}}}}}", str(key[1])), context.design_point.items(), text)),
@@ -281,7 +276,6 @@ class BaseExecutionEngine(ABC):
         engine_id: Unique identifier.
         params: Task parameters (executor-dependent).
     """
-
     _template = Template
 
     def __init__(self, engine_id: str, **kwargs):

@@ -28,7 +28,6 @@ class ProblemConfiguration(BaseModel):
         - `design_config` accepts any subclass of `DesignConfig`.
         - `objectives` must be non-empty with unique names.
     """
-
     name: str
     output_location: str
     work_location: str

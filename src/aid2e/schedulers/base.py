@@ -19,7 +19,6 @@ class JobStatus(BaseModel):
         outputs: Optional output data (e.g., objectives, results from Python callables).
         metrics: Optional metrics (e.g., runtime, memory usage).
     """
-
     job_id: str
     status: str
     return_code: Optional[int] = None
@@ -39,7 +38,6 @@ class StageExecutionResult(BaseModel):
         success: Whether all jobs completed successfully.
         error_message: Optional error message if the stage failed.
     """
-
     stage_name: str
     job_statuses: List[JobStatus]
     artifacts: Dict[str, Any]
@@ -53,7 +51,6 @@ class StageStatus(BaseModel):
     This model is intended for polling asynchronous stage submissions. It
     provides progress information and optional per-job statuses when available.
     """
-
     stage_id: str
     status: str  # e.g. "queued", "running", "completed", "failed", "cancelled"
     completed_jobs: int = 0

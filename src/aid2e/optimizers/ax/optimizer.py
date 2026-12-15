@@ -527,7 +527,6 @@ class AxOptimizer(BaseOptimizer):
             Constraints from search_space.constraints are automatically converted
             to Ax ParameterConstraint objects and included in the search space.
         """
-
         ax_params = []
         for param_name, param in self.search_space.parameters.items():
             if isinstance(param, DesignRangeParameter):

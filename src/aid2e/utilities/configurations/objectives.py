@@ -16,7 +16,6 @@ class ObjectiveDirection(str, Enum):
         MINIMIZE: Minimize the objective value.
         MAXIMIZE: Maximize the objective value.
     """
-
     MINIMIZE = "minimize"
     MAXIMIZE = "maximize"
 
@@ -37,12 +36,11 @@ class ScriptObjective(BaseModel):
         ...     output_file="objectives_{job_id}.json"
         ... )
 
-Notes:
-    Scripts receive the design-point and output paths through
-    ``--design_params_file`` / ``--output_file`` and the corresponding
-    ``AID2E_PARAMS_FILE`` / ``AID2E_OUTPUT_FILE`` environment variables.
+    Notes:
+        - Scripts receive the design-point and output paths through
+          ``--design_params_file`` / ``--output_file`` and the corresponding
+          ``AID2E_PARAMS_FILE`` / ``AID2E_OUTPUT_FILE`` environment variables.
     """
-
     path: str = Field(..., description="Path to objective computation script")
     output_file: str = Field(..., description="Output file pattern (e.g., objectives_*.json)")
     timeout_sec: int = Field(default=300, ge=1, description="Computation timeout in seconds")
@@ -64,7 +62,6 @@ class InlineObjective(BaseModel):
     >>> #                extra_args, xcom, work_dir, output_dir):
     >>> #     return {"f1": 0.5}
     """
-
     entrypoint: str = Field(
         ...,
         description="Module path and function reference (e.g., 'my_objectives:compute_f1')"
@@ -104,7 +101,6 @@ class StepStage(BaseModel):
         produces_objective: Whether this stage emits the objective value.
         depends_on: Names of upstream stages this stage depends on.
     """
-
     model_config = ConfigDict(populate_by_name=True)
 
     name: str = Field(..., description="Stage name (unique within steps)")
@@ -155,7 +151,6 @@ class StepPlanSpec(BaseModel):
         produces_from_stage: Optional explicit producing stage name. If omitted,
             exactly one stage must set ``produces_objective=True``.
     """
-
     model_config = ConfigDict(populate_by_name=True)
 
     stages: List[StepStage] = Field(..., min_items=1, description="Stages composing the computation DAG")
@@ -204,7 +199,6 @@ class ObjectivePlanSpec(BaseModel):
 
     The canonical form is a step plan with one or more stages.
     """
-
     model_config = ConfigDict(populate_by_name=True)
 
     steps: StepPlanSpec = Field(
@@ -253,7 +247,6 @@ class ObjectiveDefinition(BaseModel):
             Example: plan outputs {"f1": 0.5, "f2": 0.3, "runtime": 10.2},
                     metrics_keys=["f1"] extracts only f1.
     """
-
     name: str = Field(..., description="Objective name (e.g., 'f1', 'efficiency')")
     direction: ObjectiveDirection = Field(
         ...,

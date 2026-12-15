@@ -19,7 +19,6 @@ class EpicRangeParameter(RangeParameter):
     Parameter with XML modification capability for ePIC detector.
     Extends RangeParameter with XML path, file path, and unit information.
     """
-
     xml_path: str  # XPath to XML element, e.g., "//constant[@name='...']/@value"
     unit: Optional[str] = None  # e.g., "mm", "cm", "um"
     attribute: Optional[str] = "value"  # the attribute of XML element to set, e.g. value
@@ -34,7 +33,6 @@ class EpicChoiceParameter(ChoiceParameter):
     Parameter with XML modification capability for ePIC detector.
     Extends ChoiceParameter with XML path, file path, and unit information.
     """
-
     xml_path: str  # XPath to XML element, e.g., "//constant[@name='...']/@value"
     unit: Optional[str] = None  # e.g., "mm", "cm", "um"
     attribute: Optional[str] = "value"  # the attribute of XML element to set, e.g. value
@@ -52,7 +50,6 @@ class EpicParameterGroup(BaseModel):
     """
     Group of ePIC parameters that share the same XML file.
     """
-
     file_path: str  # Path to XML file, can include $DETECTOR_PATH
     parameters: Dict[str, EpicParameter]
 
@@ -61,7 +58,6 @@ class EpicDesignParameters(RootModel[Dict[str, EpicParameterGroup]]):
     """
     Collection of ePIC parameter groups.
     """
-
     key: ClassVar[str] = 'epic_design_parameters'
 
     @model_validator(mode="before")
@@ -87,7 +83,6 @@ class EpicDesignConfig(DesignConfig):
     Note: Uses 'epic_design_parameters' instead of 'design_parameters' to distinguish
     from generic configs in YAML files.
     """
-
     # Override to use ePIC-specific parameters
     design_parameters: Optional[Any] = None  # Set to None to avoid conflicts
     epic_design_parameters: EpicDesignParameters
@@ -156,7 +151,6 @@ class EpicDesignConfigLoader(DesignConfigLoader):
     external files or inline YAML blocks. instantiates EpicDesignConfig
     objects.
     """
-
     space_key = EpicDesignConfig.key
     param_key = EpicDesignParameters.key
 

@@ -147,7 +147,6 @@ class AnaLayer(StackLayer):
         ...     arguments
         ... )
     """
-
     name = "ana"
     command = ""
     rule = ''
@@ -190,7 +189,6 @@ class ExperimentStack(ABC):
         ...     arguments
         ... )
     """
-
     layers: Dict[str, StackLayer] = field(init = False, repr = False)
 
     def __post_init__(self):

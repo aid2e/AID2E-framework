@@ -23,8 +23,8 @@ from aid2e.utilities.workflows.geometry_utils import modify_xml_files
 
 
 class EpicGeoLayer(StackLayer):
-    """Geometry layer of ePIC stack"""
-
+    """Geometry layer of ePIC stack
+    """
     name = "geo"
     command = "checkOverlaps"
     rule = '{{command}} {{arguments}} -c {{inputs}} {{outputs}}'
@@ -65,8 +65,8 @@ class EpicGeoLayer(StackLayer):
 
 
 class EpicSimLayer(StackLayer):
-    """Simulation layer of ePIC stack"""
-
+    """Simulation layer of ePIC stack
+    """
     name = "sim"
     command = "npsim"
     rule = '{{command}} --compactFile $DETECTOR_PATH/$DETECTOR_CONFIG.xml {{arguments}} {{inputs}} {{outputs}}'
@@ -106,8 +106,8 @@ class EpicSimLayer(StackLayer):
 
 
 class EpicRecLayer(StackLayer):
-    """Reconstruction layer of ePIC stack"""
-
+    """Reconstruction layer of ePIC stack
+    """
     name = "rec"
     command = "eicrecon"
     rule = '{{command}} {{arguments}} {{outputs}} {{inputs}}'
@@ -138,8 +138,8 @@ class EpicAnaLayer(AnaLayer):
 
 @dataclass
 class EpicStack(ExperimentStack):
-    """The ePIC software stack"""
-
+    """The ePIC software stack
+    """
     geo: EpicGeoLayer = field(default_factory = EpicGeoLayer)
     sim: EpicSimLayer = field(default_factory = EpicSimLayer)
     rec: EpicRecLayer = field(default_factory = EpicRecLayer)

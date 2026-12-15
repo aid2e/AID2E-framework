@@ -41,8 +41,8 @@ _JOB_INSTANCE_KEYS = {
 
 @dataclass
 class PanDAMultiStageGraphBuilder:
-    """Build a ``panda_multistage`` payload from scheduler-local stage records."""
-
+    """Build a ``panda_multistage`` payload from scheduler-local stage records.
+    """
     default_dep_type: str = "datasets"
 
     def build_payload(

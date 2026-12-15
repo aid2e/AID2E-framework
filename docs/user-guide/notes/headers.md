@@ -418,6 +418,30 @@ can be imported even when iDDS is not installed.
 """Runtime builder helpers for config-driven AID2E execution."""
 ```
 
+### `configurations/design_config.py`
+
+```python
+"""Design configuration models for detector parameter spaces.
+
+This module provides a framework for defining and managing design parameter
+spaces, including parameter groups, constraints, and constraint validation.
+It accepts only the canonical ``design_space`` schema.
+
+Key Classes:
+    - ParameterGroup: Container for related parameters with shared properties.
+    - ParameterConstraint: Mathematical constraint rule on design parameters.
+    - DesignParameters: Collection of parameter groups.
+    - DesignConfig: Complete design configuration with constraints and validation.
+    - DesignConfigLoader: YAML file loader with path/inline resolution.
+
+Typical Usage:
+    >>> config = DesignConfigLoader.load('design.params')
+    >>> param_names = config.get_parameter_names()
+    >>> bounds = config.get_parameter_bounds('group.param_name')
+    >>> is_valid, failures = config.validate_constraints(param_values)
+"""
+```
+
 ### `configurations/env_config.py`
 
 ```python
@@ -1021,6 +1045,12 @@ Tests cover:
 
 ```python
 """Tests for PanDAiDDS scheduler configuration."""
+```
+
+### `test_pandaidds_runner.py`
+
+```python
+"""Mocked PanDA/iDDS runner contract tests."""
 ```
 
 ### `test_schedulers_module.py`

@@ -31,7 +31,6 @@ class SchedulerConfiguration(BaseModel):
         ...     output_location="./output"
         ... )
     """
-
     model_config = ConfigDict(extra="forbid")
 
     runner_type: Literal["JobLibRunner", "SlurmRunner", "PanDAiDDSRunner"] = Field(

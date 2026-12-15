@@ -9,8 +9,8 @@ from aid2e.utilities.configurations.scheduler_registry import register as regist
 
 
 class SlurmRunnerConfig(BaseModel):
-    """Configuration for Slurm command-job execution."""
-
+    """Configuration for Slurm command-job execution.
+    """
     partition: Optional[str] = Field(default=None, description="Slurm partition to submit into.")
     account: Optional[str] = Field(default=None, description="Slurm account to charge.")
     qos: Optional[str] = Field(default=None, description="Slurm QoS value.")

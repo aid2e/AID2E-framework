@@ -35,7 +35,6 @@ class EpicEnvConfig(EnvironmentConfig):
         eic_recon_install: Optional path to EIC reconstruction installation
         eic_recon: Optional override for EIC reconstruction command
     """
-
     epic_install:Optional[str]
     epic_config: Optional[str]
     geometry_mode: Optional[str] = "build"

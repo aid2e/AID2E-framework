@@ -11,7 +11,6 @@ class BaseParameter(BaseModel):
     Abstract base class for all parameter types.
     Subclasses should define specific parameter characteristics.
     """
-
     name: str
     type: str  # Discriminator
     value: Union[float, str, int]  # Generic value field
@@ -21,8 +20,8 @@ class BaseParameter(BaseModel):
 
 
 class RangeParameter(BaseParameter):
-    """Continuous parameter with min/max bounds."""
-
+    """Continuous parameter with min/max bounds.
+    """
     value: float
     bounds: Tuple[float, float]
 
@@ -32,8 +31,8 @@ class RangeParameter(BaseParameter):
 
 
 class ChoiceParameter(BaseParameter):
-    """Categorical parameter with discrete choices."""
-
+    """Categorical parameter with discrete choices.
+    """
     value: Union[str, int]
     choices: Union[List[str], List[int]]
 
@@ -63,7 +62,6 @@ def parse_parameter(name: str, data: dict) -> Parameter:
     Parses a raw dictionary into a Parameter object (RangeParameter or ChoiceParameter).
     Automatically injects the name into the data.
     """
-
     data["name"] = name
 
     if "bounds" in data:

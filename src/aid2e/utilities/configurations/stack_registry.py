@@ -10,7 +10,6 @@ class StackRegistry:
     """
     Unified registry for experimental stack configuration models + interfaces
      """
-
     _env_configs: Dict[str, Type[BaseModel]] = {}
     _env_loaders: Dict[str, Type[Any]] = {}
     _design_configs: Dict[str, Type[BaseModel]] = {}

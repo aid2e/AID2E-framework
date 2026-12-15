@@ -11,8 +11,8 @@ from .optimizer_registry import get
 
 
 class OptimizerConfiguration(BaseModel):
-    """Canonical optimizer section model."""
-
+    """Canonical optimizer section model.
+    """
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., description="Optimizer/backend name, for example 'ax'.")

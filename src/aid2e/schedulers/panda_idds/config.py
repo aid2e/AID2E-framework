@@ -35,7 +35,6 @@ class PanDAiDDSRunnerConfig(BaseModel):
     - enable_separate_log: bool
     - job_dir: Optional[str]
     """
-
     name: Optional[str] = Field(
         default=None,
         description=(

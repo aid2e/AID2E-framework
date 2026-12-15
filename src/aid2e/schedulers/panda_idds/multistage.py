@@ -22,8 +22,8 @@ def _work_internal_id(work: Any) -> Optional[str]:
 
 @dataclass
 class PanDAMultiStageWork:
-    """One logical job instance inside a multi-stage PanDA/iDDS workflow."""
-
+    """One logical job instance inside a multi-stage PanDA/iDDS workflow.
+    """
     stage_name: str
     instance_key: str
     job_id: str
@@ -39,8 +39,8 @@ class PanDAMultiStageWork:
 
 @dataclass
 class PanDAMultiStageSpec:
-    """Validated stage-native PanDA/iDDS dependency payload."""
-
+    """Validated stage-native PanDA/iDDS dependency payload.
+    """
     stages: List[Dict[str, Any]]
     final_stage: str
     by_name: Dict[str, Dict[str, Any]] = field(default_factory=dict)

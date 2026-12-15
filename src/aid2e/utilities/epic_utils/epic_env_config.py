@@ -6,7 +6,7 @@ from typing import Any, ClassVar, Dict, Optional
 import os
 import pathlib
 
-from pydantic import BaseModel, model_validator
+from pydantic import model_validator
 import yaml
 
 from aid2e.utilities.configurations.env_config import (

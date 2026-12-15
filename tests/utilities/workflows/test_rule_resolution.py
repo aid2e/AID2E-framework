@@ -2,18 +2,16 @@
 # SPDX-License-Identifier: MIT
 
 from pathlib import Path
-from typing import Any, Dict
 import tempfile
 
 import pytest
 
-from aid2e.utilities.configurations.workflow_config import ArtifactSpec, JobDefinition
+from aid2e.utilities.configurations.workflow_config import JobDefinition
 from aid2e.utilities.workflows.execution_logger import (
     create_job_logger,
     ExecutionLogger,
 )
 from aid2e.utilities.workflows.rule_resolution import (
-    PayloadValidationError,
     resolve_job_rule,
     resolve_payload_templates,
     RuleResolutionError,

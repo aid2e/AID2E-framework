@@ -3,7 +3,7 @@
 
 from typing import List, Optional
 
-from pydantic import Field, model_validator
+from pydantic import Field
 
 from aid2e.utilities.configurations.stack_config import (
     StackBranchDefinition,

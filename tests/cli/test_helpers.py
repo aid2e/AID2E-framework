@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-import pytest
-
 from aid2e.cli._helpers import (
     count_parameters,
     detect_config_type,

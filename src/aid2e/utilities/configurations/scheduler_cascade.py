@@ -3,8 +3,6 @@
 
 from typing import Optional, Dict, Any
 
-from pydantic import BaseModel
-
 from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
 
 

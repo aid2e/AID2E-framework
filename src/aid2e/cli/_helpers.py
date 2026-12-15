@@ -1,10 +1,7 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from typing import Any, Dict
-
 import click
-import yaml
 
 
 def detect_config_type(data: dict) -> str:

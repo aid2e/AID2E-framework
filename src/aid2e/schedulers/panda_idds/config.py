@@ -5,7 +5,7 @@ from typing import Any, List, Optional
 import getpass
 import os
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 from aid2e.utilities.configurations.scheduler_registry import (
     register as register_runner_config,

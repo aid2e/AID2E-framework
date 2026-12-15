@@ -5,8 +5,6 @@ from typing import Callable, Dict, Optional, Type
 
 from pydantic import BaseModel
 
-from aid2e.schedulers.base import BaseScheduler
-
 _runner_config_registry: Dict[str, Type[BaseModel]] = {}
 _runner_config_loaders: Dict[str, Callable[[], Type[BaseModel]]] = {
     "JobLibRunner": lambda: __import__(

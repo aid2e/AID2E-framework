@@ -114,7 +114,7 @@ class StackLayer(ABC):
         command = command.replace("{{outputs}}", out_arg)
 
         # if needed, sub in any other arguments
-        if arguments != None:
+        if arguments is not None:
             other_arg = self._make_other_arg(arguments)
             command = command.replace("{{arguments}}", other_arg)
         else:

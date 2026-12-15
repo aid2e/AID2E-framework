@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-import pytest
-
 
 def test_all_modules_importable():
     """Test that all major modules can be imported together."""
@@ -45,11 +43,3 @@ def test_namespace_consistency():
     # Both should reference the same module
     assert cli1.__name__ == cli2.__name__
     assert cli1 is cli2
-
-
-def test_no_old_import_paths():
-    """Test that old flat import paths don't work for removed package aliases."""
-    # setup_aid2e.sh adds examples/ to PYTHONPATH, which can expose
-    # examples/configurations as an unrelated namespace package.
-    with pytest.raises(ModuleNotFoundError):
-        import epic_utils

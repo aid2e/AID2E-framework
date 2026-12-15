@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict
+from typing import Any
 import json
 
 import numpy as np
@@ -27,7 +27,7 @@ class AbstractOptimizerTestSuite(ABC):
         ...     @staticmethod
         ...     def create_optimizer(**kwargs):
         ...         return AxOptimizer(**kwargs)
-        ...     
+        ...
         ...     @staticmethod
         ...     def get_config_class():
         ...         return AxOptimizerConfig

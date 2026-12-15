@@ -12,7 +12,7 @@ from .problem_config import ProblemConfiguration, ProblemConfigLoader
 from .optimizer_config import OptimizerConfiguration
 from .scheduler_config import SchedulerConfigLoader, SchedulerConfiguration
 from .stack_registry import StackRegistry
-from .workflow_config import WorkflowDefinition, WorkflowsConfiguration
+from .workflow_config import WorkflowsConfiguration
 
 
 class FullConfig(BaseModel):

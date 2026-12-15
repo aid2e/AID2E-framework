@@ -85,6 +85,7 @@ all = [
     "pytest-cov>=2.12",
     "black>=21.0",
     "flake8>=3.9",
+    "Flake8-pyproject",
     "isort>=5.9",
     "mypy>=0.910",
     "mkdocs>=1.2",
@@ -136,6 +137,11 @@ profile = "black"
 line_length = 88
 multi_line_mode = 3
 include_trailing_comma = true
+
+[tool.flake8]
+max-line-length = 88
+exclude = [".git", "__pychache__"]
+ignore = ["E203", "E402", "E501", "W503"]
 
 [tool.mypy]
 python_version = "3.11"

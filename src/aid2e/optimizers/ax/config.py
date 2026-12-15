@@ -38,10 +38,10 @@ class AxOptimizerConfig(BaseModel):
         n_iterations: Set the total optimization iteration budget.
         batch_size: Set the number of candidates proposed per iteration.
         seed: Set an optional random seed for reproducibility.
-        save_snapshot: saves an Ax Client snapshot after each completed 
-            optimization batch by setting to `True` (default). 
+        save_snapshot: saves an Ax Client snapshot after each completed
+            optimization batch by setting to `True` (default).
 
-    Examples:        
+    Examples:
         >>> config = AxOptimizerConfig(
         ...     initialization_strategy="sobol",
         ...     generator="BOTORCH_MODULAR",

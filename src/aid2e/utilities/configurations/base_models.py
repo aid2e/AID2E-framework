@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from typing import Any, Dict, List, Literal, Optional, Tuple, Union
+from typing import Dict, List, Literal, Tuple, Union
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -48,7 +48,7 @@ class ChoiceParameter(BaseParameter):
         choices = self.choices
 
         for choice in choices:
-            is_same = type(value) == type(choice)
+            is_same = type(value) is type(choice)
             if not is_same:
                 raise ValueError(
                     "Type of each choice must match type of value ({type(value)}), but {choice} is a {type(choice)}"

@@ -331,7 +331,7 @@ class EpicStack(ExperimentStack):
             "set -euo pipefail",
             detector_setup,
         ]
-        if preparations != None:
+        if preparations is not None:
             commands.append(preparations)
         commands.extend(self._make_commands(configs))
         if any(config.layer == "geo" for config in configs):

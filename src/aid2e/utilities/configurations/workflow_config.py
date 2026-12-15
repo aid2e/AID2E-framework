@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -57,7 +57,7 @@ class ParallelismPolicy(BaseModel):
         max_concurrent: Maximum jobs to run concurrently in a stage.
         retry_max: Maximum retries on job failure.
         timeout_sec: Timeout per job in seconds.
-        
+
     Example:
         >>> policy = ParallelismPolicy(max_concurrent=4, retry_max=2, timeout_sec=300)
     """

@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 # Import Ax components (lazy to avoid import errors if Ax not installed)
 try:
-    import ax
     from ax.core.experiment import Experiment
     from ax.core.trial_status import TrialStatus
     from ax.core.search_space import SearchSpace as AxSearchSpace
@@ -196,7 +195,7 @@ class AxOptimizer(BaseOptimizer):
 
         # Create Ax experiment
         self.experiment = Experiment(
-            name=f"aid2e_optimization",
+            name="aid2e_optimization",
             search_space=self.ax_search_space,
             optimization_config=self.optimization_config,
         )
@@ -526,12 +525,10 @@ class AxOptimizer(BaseOptimizer):
         # sum <= bound or sum < bound: upper bound
         # sum >= bound or sum > bound: flip to -sum <= -bound (upper bound with negated coeffs)
         if operator in ["<=", "<"]:
-            is_upper_bound = True
             if operator == "<":
                 bound -= strict_epsilon
         elif operator in [">=", ">"]:
             # Convert sum >= bound to -sum <= -bound
-            is_upper_bound = True
             constraint_dict = {k: -v for k, v in constraint_dict.items()}
             bound = -bound
             if operator == ">":

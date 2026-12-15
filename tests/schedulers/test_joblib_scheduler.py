@@ -1,10 +1,7 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from pathlib import Path
-import json
 import os
-import pytest
 import tempfile
 
 from pydantic import BaseModel

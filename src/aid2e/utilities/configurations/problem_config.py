@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 import yaml
 
 from .design_config import DesignConfig, DesignConfigLoader
-from .env_config import EnvironmentConfig, EnvironmentConfigLoader
+from .env_config import EnvironmentConfig
 from .objectives import (
     ObjectiveDefinition,
     ObjectiveDirection,

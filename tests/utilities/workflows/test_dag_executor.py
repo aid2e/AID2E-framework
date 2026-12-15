@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 from pathlib import Path
-from typing import Any, Dict
 import json
 import shutil
 import tempfile
@@ -14,7 +13,6 @@ from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 from aid2e.utilities.workflows import (
     DAGExecutor,
     BashExecutionEngine,
-    JobContext,
 )
 from aid2e.utilities.configurations import (
     BranchDefinition,
@@ -425,11 +423,6 @@ class TestContextHierarchy:
         from aid2e.utilities.workflows import BranchContext
 
         branch = BranchDefinition(name="test_branch", stages=[])
-
-        executor = DAGExecutor(
-            WorkflowDefinition(name="test", branches=[], objectives=[]),
-            base_output_dir=str(tmp_path),
-        )
 
         # Simulate branch context creation (from _execute_branch)
         branch_context = BranchContext(

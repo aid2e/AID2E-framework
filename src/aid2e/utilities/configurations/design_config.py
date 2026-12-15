@@ -1,11 +1,9 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Optional, Set, Tuple
 import ast
-import os
 import re
 
 from pydantic import BaseModel, Field, RootModel, model_validator

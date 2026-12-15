@@ -12,7 +12,6 @@ from aid2e.utilities.configurations import (
     load_config,
     ProblemConfigLoader,
     SchedulerConfigLoader,
-    StackRegistry,
 )
 from aid2e.utilities.epic_utils import EpicEnvConfig
 from aid2e.utilities.epic_utils.epic_design_config import EpicDesignConfig

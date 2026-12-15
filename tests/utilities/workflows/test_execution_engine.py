@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from pathlib import Path
-import json
 import operator
-import os
-import tempfile
 
 import pytest
 
@@ -249,7 +245,7 @@ class TestBashExecutionEngine:
 
         result = op.execute(context)
 
-        assert result["completed"] == False
+        assert result["completed"] is False
         assert len(result["exceptions"]) == 1
         assert operator.contains(result["exceptions"][0], "Command failed")
 
@@ -362,7 +358,7 @@ class TestPythonExecutionEngine:
 
         result = op.execute(context)
 
-        assert result["completed"] == False
+        assert result["completed"] is False
         assert len(result["exceptions"]) == 1
         assert operator.contains(result["exceptions"][0], "Test error")
 

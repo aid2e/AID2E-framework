@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-import pytest
-
 
 def test_utilities_module_import():
     """Test that aid2e.utilities module can be imported."""

@@ -63,7 +63,7 @@ class SchedulerConfiguration(BaseModel):
         validates the parameters dict against it.
 
         Returns:
-            Validated runner-specific config model instance, or None if 
+            Validated runner-specific config model instance, or None if
             runner type not found in registry.
 
         Raises:

@@ -1,15 +1,13 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from typing import Optional
 import sys
 
 import click
 import yaml
 
-from aid2e.utilities.configurations import FullConfig, load_config
+from aid2e.utilities.configurations import load_config
 from ._helpers import (
-    count_parameters,
     detect_config_type,
     extract_description_data,
     format_description_text,

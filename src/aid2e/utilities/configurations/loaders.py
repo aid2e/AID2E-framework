@@ -13,7 +13,7 @@ from .full_config import _normalize_full_config_data
 from .optimizer_config import OptimizerConfiguration
 from .problem_config import ProblemConfiguration
 from .scheduler_config import SchedulerConfigLoader, SchedulerConfiguration
-from .workflow_config import WorkflowDefinition, WorkflowsConfiguration
+from .workflow_config import WorkflowsConfiguration
 
 
 def load_raw_config(config_file: str) -> Dict[str, Any]:

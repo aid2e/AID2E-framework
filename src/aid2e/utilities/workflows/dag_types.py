@@ -3,7 +3,7 @@
 
 from collections import defaultdict, deque
 from enum import Enum
-from typing import Dict, List, Optional, Set, Tuple, Union
+from typing import Dict, List, Optional, Set, Tuple
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -285,7 +285,6 @@ def detect_cycles(dag: DagDefinition) -> CycleDetectionResult:
 
     # Color states: 0=white, 1=gray, 2=black
     colors: Dict[str, int] = {node_id: 0 for node_id in node_ids}
-    parent: Dict[str, Optional[str]] = {node_id: None for node_id in node_ids}
 
     def dfs(node_id: str, path: List[str]) -> Optional[List[str]]:
         """DFS visit. Returns cycle path if found."""

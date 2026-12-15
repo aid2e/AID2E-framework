@@ -9,10 +9,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 import contextlib
 import io
-import json
 import os
 import re
-import sys
 import subprocess
 import warnings
 
@@ -23,7 +21,6 @@ from aid2e.utilities.configurations.stack_config import (
     StackLayerConfig,
 )
 from aid2e.utilities.configurations.stack_registry import StackRegistry
-from .experimental_stack import ExperimentStack
 
 
 @dataclass
@@ -528,7 +525,7 @@ class PythonExecutionEngine(BaseExecutionEngine):
         ...     result = apply_threshold(data, threshold)
         ...     context.xcom_push('metrics', result)
         ...     return result
-        >>> 
+        >>>
         >>> engine = PythonExecutionEngine(
         ...     engine_id='compute',
         ...     python_callable=compute_metrics,
@@ -610,9 +607,9 @@ class PythonExecutionEngine(BaseExecutionEngine):
 
             # Log output
             if stdout_buffer.getvalue() != "":
-                context.add_log(f"STDOUT:\n{result.stdout}")
+                context.add_log(f"STDOUT:\n{stdout_buffer.getvalue()}")
             if stderr_buffer.getvalue() != "":
-                context.add_log(f"STDERR:\n{result.stderr}")
+                context.add_log(f"STDERR:\n{stderr_buffer.getvalue()}")
 
             warnings_text = "".join(
                 f"{warning.category.__name__}: {warning.message}\n"

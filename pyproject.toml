@@ -61,8 +61,10 @@ dev = [
     "pytest-cov>=2.12",
     "black>=21.0",
     "flake8>=3.9",
+    "Flake8-pyproject",
     "isort>=5.9",
     "mypy>=0.910",
+    "pre-commit",
 ]
 
 docs = [
@@ -92,6 +94,7 @@ all = [
     "mkdocs-material>=7.1",
     "mkdocstrings>=0.18",
     "mkdocstrings-python>=1.0.0",
+    "pre-commit",
 ]
 
 [project.urls]
@@ -129,6 +132,9 @@ extend-exclude = '''
   | \.venv
   | build
   | dist
+  | docs
+  | examples
+  | scripts
 )/
 '''
 
@@ -140,8 +146,21 @@ include_trailing_comma = true
 
 [tool.flake8]
 max-line-length = 88
-exclude = [".git", "__pychache__"]
-ignore = ["E203", "E402", "E501", "W503"]
+extend-ignore = ["E203", "E402", "E501", "W503"]
+extend-exclude = [
+  "__pychache__",
+  ".eggs",
+  ".git",
+  ".hg",
+  ".mypy_cache",
+  ".tox",
+  ".venv",
+  "build",
+  "dist",
+  "docs",
+  "examples",
+  "scripts",
+]
 
 [tool.mypy]
 python_version = "3.11"

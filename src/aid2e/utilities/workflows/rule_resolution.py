@@ -393,7 +393,9 @@ def validate_job_payload(
         try:
             resolved = resolve_payload_templates(job.payload, context, logger)
             if logger:
-                logger.log_debug(f"Payload templates resolved during validation:\n{resolved}")
+                logger.log_debug(
+                    f"Payload templates resolved during validation:\n{resolved}"
+                )
         except RuleResolutionError as e:
             error_msg = f"Cannot resolve payload templates: {str(e)}"
             if logger:

@@ -24,20 +24,18 @@ python -m pip install -e ".[dev,docs]"
    directory. Update documentation and test fixtures as needed, especially when
    changing configuration schemas.
 
-4. **Run tests**:
+4. Run tests with the commands below. Example fixtures live in
+   `tests/utilities/fixtures/*`.
 ```bash
-   # Run all tests
-   pytest tests/
+   # Run all tests (always run *at least* this one)
+   pytest -v
 
-   # Run with coverage
+   # Run with coverage (optional)
    pytest tests/ --cov=src/aid2e --cov-report=html
 
-   # Run a specific test file
-   pytest tests/test_cli/test_cli.py
+   # Run a specific test file (as needed)
+   pytest tests/cli/test_cli.py
 ```
-
-   Example fixtures live in `tests/test_utilities/fixtures/dtlz2/`
-   (`design.params`, `problem.config`).
 
 5. `black` and `flake8` are run on each commit to format the code. You can
     run them ahead of time to check with:
@@ -48,6 +46,7 @@ python -m pip install -e ".[dev,docs]"
     - **Note:** `isort` and `mypy` are available as dependencies to check
       files, but currently aren't enforced as part of the change
       procedure.
+
 ```bash
    isort src/aid2e<module>/<file>.py
    mypy src/aid2e/<module>/<file>.py

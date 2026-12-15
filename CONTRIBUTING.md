@@ -43,14 +43,6 @@ python -m pip install -e ".[dev,docs]"
    black src/ tests/
    flake8 src/ tests/
 ```
-    - **Note:** `isort` and `mypy` are available as dependencies to check
-      files, but currently aren't enforced as part of the change
-      procedure.
-
-```bash
-   isort src/aid2e<module>/<file>.py
-   mypy src/aid2e/<module>/<file>.py
-```
 
 6. Commit and push:
 ```bash
@@ -60,6 +52,20 @@ python -m pip install -e ".[dev,docs]"
 ```
 
 7. Open a pull request on GitHub.
+
+
+### Additional Checks/Formatters
+
+`isort` and `mypy` are available as dependencies to check files, but currently
+aren't enforced as part of the change procedure. 
+
+If you would like to run them to check a file, you can do so with these
+commands:
+
+```bash
+   isort src/aid2e<module>/<file>.py
+   mypy src/aid2e/<module>/<file>.py
+```
 
 ## Maintaining Documentation
 

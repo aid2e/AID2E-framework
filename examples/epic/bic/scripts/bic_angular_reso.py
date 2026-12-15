@@ -7,8 +7,6 @@ the BIC example of an ePIC workflow.
 Must be run inside the eic-shell. To install following instructions here:
 
     https://eic.github.io/tutorial-setting-up-environment/
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import argparse as ap

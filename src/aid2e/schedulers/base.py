@@ -1,15 +1,9 @@
-"""Base scheduler abstract class for job execution.
-
-All schedulers (JobLib, SLURM, PanDA, etc.) inherit from BaseScheduler
-and implement the core interface: run_stage(), check_status(), cancel_job().
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/AID2E-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel
 
 
@@ -81,7 +75,6 @@ class BaseScheduler(ABC):
         Args:
             config: Executor-specific config (e.g., JobLibRunnerConfig, SlurmRunnerConfig).
         """
-
         self.config = config or {}
 
     @abstractmethod
@@ -103,7 +96,6 @@ class BaseScheduler(ABC):
         Returns:
             StageExecutionResult describing job outcomes and collected artifacts.
         """
-
 
     @abstractmethod
     def check_status(self, job_id: str) -> JobStatus:
@@ -175,5 +167,4 @@ class BaseScheduler(ABC):
 
     def shutdown(self) -> None:
         """Clean up scheduler resources (optional for implementations)."""
-
         return None

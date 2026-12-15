@@ -4,10 +4,8 @@ Demonstrates how to use the DAG Executor to orchestrate workflows with:
 1. Simple sequential workflow
 2. Parallel job execution with job_factory
 3. Multi-stage workflow with dependencies
-4. Container-based evaluators
+4. Container-based execution engines
 5. Complete optimizer integration example
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import sys
@@ -43,7 +41,7 @@ def example_1_simple_workflow():
     eval_job = JobDefinition(
         name="dtlz2_eval",
         command="python -c \"import json; obj={'f1': 0.234, 'f2': 0.876}; print(json.dumps(obj))\"",
-        payload={"evaluator_type": "bash"},
+        payload={"engine_type": "bash"},
     )
     
     # Define a stage containing the job
@@ -103,7 +101,7 @@ def example_2_parallel_jobs():
     eval_job = JobDefinition(
         name="parallel_eval",
         command="echo 'Evaluating design point with job_index={{job_index}}'",
-        payload={"evaluator_type": "bash"},
+        payload={"engine_type": "bash"},
     )
     
     # Stage with job_factory to expand to 4 parallel jobs
@@ -150,7 +148,7 @@ def example_3_multi_stage_workflow():
     generate_job = JobDefinition(
         name="generate_data",
         command="echo 'Generating simulation input data'",
-        payload={"evaluator_type": "bash"},
+        payload={"engine_type": "bash"},
     )
     
     generate_stage = StageDefinition(
@@ -162,7 +160,7 @@ def example_3_multi_stage_workflow():
     simulate_job = JobDefinition(
         name="run_simulation",
         command="echo 'Running physics simulation'",
-        payload={"evaluator_type": "bash"},
+        payload={"engine_type": "bash"},
     )
     
     simulate_stage = StageDefinition(
@@ -174,7 +172,7 @@ def example_3_multi_stage_workflow():
     compute_job = JobDefinition(
         name="compute_objectives",
         command="python -c \"import json; print(json.dumps({'f1': 0.5, 'f2': 0.8}))\"",
-        payload={"evaluator_type": "bash"},
+        payload={"engine_type": "bash"},
     )
     
     compute_stage = StageDefinition(
@@ -205,18 +203,18 @@ def example_3_multi_stage_workflow():
     print(f"Stages executed: generate → simulate → compute")
 
 
-def example_4_container_evaluators():
-    """Example 4: Using ContainerEvaluator for Docker-based jobs."""
+def example_4_container_engines():
+    """Example 4: Using ContainerExecutionEngine for Docker-based jobs."""
     print("\n" + "="*80)
-    print("Example 4: Container-Based Workflow (ContainerEvaluator)")
+    print("Example 4: Container-Based Workflow (ContainerExecutionEngine)")
     print("="*80)
     
-    # Job using ContainerEvaluator
+    # Job using ContainerExecutionEngine
     container_job = JobDefinition(
         name="docker_simulation",
         command="python /app/simulate.py",  # Command inside container
         payload={
-            "evaluator_type": "container",
+            "engine_type": "container",
             "image": "python:3.9-slim",
             "container_command": [
                 "/bin/bash", "-c",
@@ -286,7 +284,7 @@ def example_5_optimizer_integration():
             "print(json.dumps({'f1': float(f1), 'f2': float(f2)})); "
             "\""
         ),
-        payload={"evaluator_type": "bash"},
+        payload={"engine_type": "bash"},
     )
     
     eval_stage = StageDefinition(
@@ -373,7 +371,7 @@ if __name__ == "__main__":
     example_1_simple_workflow()
     example_2_parallel_jobs()
     example_3_multi_stage_workflow()
-    example_4_container_evaluators()
+    example_4_container_engines()
     example_5_optimizer_integration()
     example_6_workflow_from_config()
     

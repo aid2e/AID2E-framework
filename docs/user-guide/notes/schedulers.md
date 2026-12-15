@@ -35,7 +35,7 @@ runner_config = scheduler_config.parse_runner_params()
 
 ```python
 import yaml
-from aid2e.schedulers.PanDAiDDS.config import PanDAiDDSRunnerConfig
+from aid2e.schedulers.panda_idds.config import PanDAiDDSRunnerConfig
 
 # Load YAML (just PanDA parameters)
 with open("panda.yml") as f:

@@ -2,8 +2,6 @@
 
 Defines small function to extract
 a specified value from a JSON file.
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 import json
 

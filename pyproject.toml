@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
+
 [build-system]
 requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
 build-backend = "setuptools.build_meta"
@@ -58,8 +61,10 @@ dev = [
     "pytest-cov>=2.12",
     "black>=21.0",
     "flake8>=3.9",
+    "Flake8-pyproject",
     "isort>=5.9",
     "mypy>=0.910",
+    "pre-commit",
 ]
 
 docs = [
@@ -82,12 +87,14 @@ all = [
     "pytest-cov>=2.12",
     "black>=21.0",
     "flake8>=3.9",
+    "Flake8-pyproject",
     "isort>=5.9",
     "mypy>=0.910",
     "mkdocs>=1.2",
     "mkdocs-material>=7.1",
     "mkdocstrings>=0.18",
     "mkdocstrings-python>=1.0.0",
+    "pre-commit",
 ]
 
 [project.urls]
@@ -125,6 +132,9 @@ extend-exclude = '''
   | \.venv
   | build
   | dist
+  | docs
+  | examples
+  | scripts
 )/
 '''
 
@@ -133,6 +143,24 @@ profile = "black"
 line_length = 88
 multi_line_mode = 3
 include_trailing_comma = true
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "E402", "E501", "W503"]
+extend-exclude = [
+  "__pychache__",
+  ".eggs",
+  ".git",
+  ".hg",
+  ".mypy_cache",
+  ".tox",
+  ".venv",
+  "build",
+  "dist",
+  "docs",
+  "examples",
+  "scripts",
+]
 
 [tool.mypy]
 python_version = "3.11"

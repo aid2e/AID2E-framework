@@ -1,13 +1,5 @@
-"""Helpers for modifying detector geometry in workflows.
-
-These utilities facilitate modifying detector geometries
-based on design parameters.
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from typing import Any, Dict, List, Tuple
 import xml.etree.ElementTree as ET
@@ -31,7 +23,7 @@ def modify_xml_files(modifications: Dict[str, List[Tuple[str, str, str, Any]]]) 
             path, attribute, units, value = parameter
             element = tree.getroot().find(path)
 
-            if units != '':
+            if units != "":
                 element.set(attribute, "{}*{}".format(value, units))
             else:
                 element.set(attribute, "{}".format(value))

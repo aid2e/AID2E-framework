@@ -1,8 +1,5 @@
-"""
-ePIC software stack definitions. Define concrete classes inheriting
-from abstract base StackLayer and ExperimentStack from the workflows
-module.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -10,12 +7,16 @@ import os
 import pathlib
 import shutil
 
-from aid2e.utilities.configurations.experimental_stack_config import (
-    StackLayerConfig
-)
+from aid2e.utilities.configurations.stack_config import StackLayerConfig
 from aid2e.utilities.configurations.stack_registry import StackRegistry
-from aid2e.utilities.epic_utils.epic_design_config import EpicDesignConfig, EpicDesignConfigLoader
-from aid2e.utilities.epic_utils.epic_env_config import EpicEnvConfig, EpicEnvConfigLoader
+from aid2e.utilities.epic_utils.epic_design_config import (
+    EpicDesignConfig,
+    EpicDesignConfigLoader,
+)
+from aid2e.utilities.epic_utils.epic_env_config import (
+    EpicEnvConfig,
+    EpicEnvConfigLoader,
+)
 from aid2e.utilities.epic_utils.epic_problem_config import EpicProblemConfiguration
 from aid2e.utilities.epic_utils.epic_stack_config import EpicWorkflowsConfiguration
 from aid2e.utilities.workflows.execution_engine import JobContext
@@ -29,9 +30,10 @@ from aid2e.utilities.workflows.geometry_utils import modify_xml_files
 
 class EpicGeoLayer(StackLayer):
     """Geometry layer of ePIC stack"""
+
     name = "geo"
     command = "checkOverlaps"
-    rule = '{{command}} {{arguments}} -c {{inputs}} {{outputs}}'
+    rule = "{{command}} {{arguments}} -c {{inputs}} {{outputs}}"
 
     def _make_input_arg(self, inputs: List[str]) -> str:
         """
@@ -59,20 +61,21 @@ class EpicGeoLayer(StackLayer):
         output = outputs[0]
 
         checks = [
-            f' >& {output} || exit 1',
+            f" >& {output} || exit 1",
             "grep -Eq 'Number of illegal overlaps/extrusions[[:space:]]*"
             rf":[[:space:]]*[1-9][0-9]*([[:space:]]|$)' {output} && exit 9",
             "grep -Eq 'Number of illegal overlaps/extrusions[[:space:]]*"
             rf":[[:space:]]*0([[:space:]]|$)' {output} || exit 1",
         ]
-        return '\n'.join(checks)
+        return "\n".join(checks)
 
 
 class EpicSimLayer(StackLayer):
     """Simulation layer of ePIC stack"""
+
     name = "sim"
     command = "npsim"
-    rule = '{{command}} --compactFile $DETECTOR_PATH/$DETECTOR_CONFIG.xml {{arguments}} {{inputs}} {{outputs}}'
+    rule = "{{command}} --compactFile $DETECTOR_PATH/$DETECTOR_CONFIG.xml {{arguments}} {{inputs}} {{outputs}}"
 
     def _make_input_arg(self, inputs: List[str]) -> str:
         """
@@ -97,29 +100,30 @@ class EpicSimLayer(StackLayer):
             formatted_inputs.insert(0, "-G")
         if has_macro:
             formatted_inputs.insert(0, "--enableG4GPS")
-        return ' '.join(formatted_inputs)
+        return " ".join(formatted_inputs)
 
     def _make_output_arg(self, outputs: List[str]) -> str:
         """
         Formats outputs for ePIC-specific simulation
         layer.
         """
-        out_arg = ' '.join(outputs)
+        out_arg = " ".join(outputs)
         return f"--outputFile {out_arg}"
 
 
 class EpicRecLayer(StackLayer):
     """Reconstruction layer of ePIC stack"""
+
     name = "rec"
     command = "eicrecon"
-    rule = '{{command}} {{arguments}} {{outputs}} {{inputs}}'
+    rule = "{{command}} {{arguments}} {{outputs}} {{inputs}}"
 
     def _make_input_arg(self, inputs: List[str]) -> str:
         """
         Formats inputs for ePIC-specific reconstruction
         layer.
         """
-        in_arg = ' '.join(inputs)
+        in_arg = " ".join(inputs)
         return in_arg
 
     def _make_output_arg(self, outputs: List[str]) -> str:
@@ -130,21 +134,23 @@ class EpicRecLayer(StackLayer):
         formatted_outputs = list()
         for out_file in outputs:
             formatted_outputs.append(f"-Ppodio:output_file={out_file}")
-        return ' '.join(formatted_outputs)
+        return " ".join(formatted_outputs)
 
 
 class EpicAnaLayer(AnaLayer):
     """Analysis layer of ePIC stack"""
+
     pass
 
 
 @dataclass
 class EpicStack(ExperimentStack):
     """The ePIC software stack"""
-    geo: EpicGeoLayer = field(default_factory = EpicGeoLayer)
-    sim: EpicSimLayer = field(default_factory = EpicSimLayer)
-    rec: EpicRecLayer = field(default_factory = EpicRecLayer)
-    ana: EpicAnaLayer = field(default_factory = EpicAnaLayer)
+
+    geo: EpicGeoLayer = field(default_factory=EpicGeoLayer)
+    sim: EpicSimLayer = field(default_factory=EpicSimLayer)
+    rec: EpicRecLayer = field(default_factory=EpicRecLayer)
+    ana: EpicAnaLayer = field(default_factory=EpicAnaLayer)
 
     def prepare_workflow_geometry(
         self,
@@ -163,14 +169,18 @@ class EpicStack(ExperimentStack):
             raise TypeError("DesignConfig is not an instance of EpicDesignConfig.")
 
         env_config = problem_config.environment_config
-        geometry_mode = getattr(env_config, "geometry_mode", "build") if env_config else "build"
+        geometry_mode = (
+            getattr(env_config, "geometry_mode", "build") if env_config else "build"
+        )
         epic_install = getattr(env_config, "epic_install", None) if env_config else None
 
-        if not epic_install and 'EPIC_INSTALL' not in os.environ:
-            raise EnvironmentError("Variable 'EPIC_INSTALL' not set. Must define epic_install.")
+        if not epic_install and "EPIC_INSTALL" not in os.environ:
+            raise EnvironmentError(
+                "Variable 'EPIC_INSTALL' not set. Must define epic_install."
+            )
 
         design = problem_config.design_config
-        template_geo_dir = epic_install or os.environ['EPIC_INSTALL']
+        template_geo_dir = epic_install or os.environ["EPIC_INSTALL"]
 
         if geometry_mode == "no_build":
             template_geo_dir = os.path.join(template_geo_dir, "share", "epic")
@@ -227,16 +237,26 @@ class EpicStack(ExperimentStack):
                 context = value
 
         if context is None:
-            raise RuntimeError("No JobContext provided to EpicStack.prepare_for_execution")
+            raise RuntimeError(
+                "No JobContext provided to EpicStack.prepare_for_execution"
+            )
 
         if context.workflow_context is None:
-            raise RuntimeError("No workflow context provided to EpicStack.prepare_for_execution")
+            raise RuntimeError(
+                "No workflow context provided to EpicStack.prepare_for_execution"
+            )
 
         trial_geo_dir = context.workflow_context.parameters.get("prepared_geometry_dir")
         if not trial_geo_dir:
-            raise RuntimeError("No prepared geometry directory found in workflow context")
+            raise RuntimeError(
+                "No prepared geometry directory found in workflow context"
+            )
 
-        env_config = context.problem_config.environment_config if context.problem_config else None
+        env_config = (
+            context.problem_config.environment_config
+            if context.problem_config
+            else None
+        )
         geometry_mode = getattr(env_config, "geometry_mode", "build")
         context.add_log(f"Using {geometry_mode} geometry from {trial_geo_dir}")
         return None
@@ -246,7 +266,7 @@ class EpicStack(ExperimentStack):
         script: str,
         configs: List[StackLayerConfig],
         preparations: str = None,
-        **kwargs
+        **kwargs,
     ) -> None:
         """
         Create a driver script to run ePIC layers.
@@ -260,36 +280,50 @@ class EpicStack(ExperimentStack):
         if context is None:
             raise RuntimeError("No JobContext provided to EpicStack.make_driver_script")
         if context.workflow_context is None:
-            raise RuntimeError("No workflow context provided to EpicStack.make_driver_script")
+            raise RuntimeError(
+                "No workflow context provided to EpicStack.make_driver_script"
+            )
 
         trial_geo_dir = context.workflow_context.parameters.get("prepared_geometry_dir")
         if not trial_geo_dir:
-            raise RuntimeError("No prepared geometry directory found in workflow context")
+            raise RuntimeError(
+                "No prepared geometry directory found in workflow context"
+            )
 
-        env_config = context.problem_config.environment_config if context.problem_config else None
+        env_config = (
+            context.problem_config.environment_config
+            if context.problem_config
+            else None
+        )
         epic_install = getattr(env_config, "epic_install", None)
-        epic_config = getattr(env_config, "epic_config", None) or os.environ.get("EPIC_CONFIG")
+        epic_config = getattr(env_config, "epic_config", None) or os.environ.get(
+            "EPIC_CONFIG"
+        )
         geometry_mode = getattr(env_config, "geometry_mode", "build")
         if not epic_config:
-            raise EnvironmentError("Variable 'epic_config' not set. Must define epic_config.")
+            raise EnvironmentError(
+                "Variable 'epic_config' not set. Must define epic_config."
+            )
 
         if geometry_mode == "no_build":
             if not epic_install:
-                raise EnvironmentError("Variable 'epic_install' not set. Must define epic_install.")
+                raise EnvironmentError(
+                    "Variable 'epic_install' not set. Must define epic_install."
+                )
             detector_setup = (
-                f"if [ -f \"{epic_install}/bin/thisepic.sh\" ]; then\n"
-                f"    source \"{epic_install}/bin/thisepic.sh\" {epic_config}\n"
+                f'if [ -f "{epic_install}/bin/thisepic.sh" ]; then\n'
+                f'    source "{epic_install}/bin/thisepic.sh" {epic_config}\n'
                 f"fi\n"
-                f"export EPIC_CONFIG=\"{epic_config}\"\n"
-                f"export DETECTOR_PATH=\"{trial_geo_dir}\"\n"
-                f"export DETECTOR_CONFIG=\"{epic_config}\"\n"
-                f"test -f \"$DETECTOR_PATH/epic.xml\""
+                f'export EPIC_CONFIG="{epic_config}"\n'
+                f'export DETECTOR_PATH="{trial_geo_dir}"\n'
+                f'export DETECTOR_CONFIG="{epic_config}"\n'
+                f'test -f "$DETECTOR_PATH/epic.xml"'
             )
         else:
             detector_setup = (
-                f"source \"{trial_geo_dir}/install/bin/thisepic.sh\"\n"
-                f"export EPIC_CONFIG=\"{epic_config}\"\n"
-                f"export DETECTOR_CONFIG=\"{epic_config}\""
+                f'source "{trial_geo_dir}/install/bin/thisepic.sh"\n'
+                f'export EPIC_CONFIG="{epic_config}"\n'
+                f'export DETECTOR_CONFIG="{epic_config}"'
             )
 
         commands = [
@@ -297,14 +331,14 @@ class EpicStack(ExperimentStack):
             "set -euo pipefail",
             detector_setup,
         ]
-        if preparations != None:
+        if preparations is not None:
             commands.append(preparations)
         commands.extend(self._make_commands(configs))
         if any(config.layer == "geo" for config in configs):
             context.payload.setdefault("invalid_design_exit_codes", []).append(9)
 
         text = "\n\n".join(commands)
-        with open(script, 'w') as driver:
+        with open(script, "w") as driver:
             driver.write(text)
         os.chmod(script, 0o777)
 
@@ -312,12 +346,14 @@ class EpicStack(ExperimentStack):
         """
         Form command to run ePIC driver script.
         """
-        if 'EIC_SINGULARITY_IMAGE' in os.environ:
+        if "EIC_SINGULARITY_IMAGE" in os.environ:
             return f"singularity exec {os.environ['EIC_SINGULARITY_IMAGE']} {script}"
-        elif 'EIC_SHELL' in os.environ:
+        elif "EIC_SHELL" in os.environ:
             return f"{os.environ['EIC_SHELL']} -- {script}"
         else:
-            raise EnvironmentError("Neither 'EIC_SINGULARITY_IMAGE' nor 'EIC_SHELL' set. Must define eic_shell or singularity image.")
+            raise EnvironmentError(
+                "Neither 'EIC_SINGULARITY_IMAGE' nor 'EIC_SHELL' set. Must define eic_shell or singularity image."
+            )
 
 
 # Register ePIC stack config & implementation in stack registry

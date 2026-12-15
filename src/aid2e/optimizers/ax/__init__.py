@@ -1,8 +1,5 @@
-"""Ax-based Bayesian optimization for AID2E framework.
-
-This subpackage provides Ax-based optimizers and their configurations
-following the hybrid architecture pattern.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from .config import AxOptimizerConfig
 from .optimizer import AxOptimizer

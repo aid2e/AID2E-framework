@@ -24,12 +24,12 @@ After all branches complete, the executor collects the declared objectives and r
 
 ### Job Execution Types
 
-The job `payload.evaluator_type` selects the execution engine. When it is omitted, the job uses command execution.
+The job `payload.engine_type` selects the execution engine. When it is omitted, the job uses command execution.
 
 - **Command/Bash** executes `job.command`; direct execution uses `payload.env` for additional environment variables.
-- **Python** uses `evaluator_type: "python"` with `python_callable`. Direct execution expects a callable object and passes `JobContext` first, followed by `op_args` and `op_kwargs`. Scheduler-backed Python jobs forward `op_kwargs`; the workflow adapter currently rejects this evaluator type for Slurm.
-- **Container** uses `evaluator_type: "container"` with image, command, environment, volume, and resource settings for direct execution.
-- **Stack** uses `evaluator_type: "stack"` with a registered `stack_type` and one or more ordered layers.
+- **Python** uses `engine_type: "python"` with `python_callable`. Direct execution expects a callable object and passes `JobContext` first, followed by `op_args` and `op_kwargs`. Scheduler-backed Python jobs forward `op_kwargs`; the workflow adapter currently rejects this engine type for Slurm.
+- **Container** uses `engine_type: "container"` with image, command, environment, volume, and resource settings for direct execution.
+- **Stack** uses `engine_type: "stack"` with a registered `stack_type` and one or more ordered layers.
 
 ### Job Factories
 
@@ -77,7 +77,7 @@ The top-level `scheduler` is used as the global default when present; otherwise,
 
 ### Example
 
-Illustrative scheduler overrides (add an optimizer and evaluator for a complete run):
+Illustrative scheduler overrides (add an optimizer and objective plan for a complete run):
 
 ```yaml
 problem:
@@ -140,7 +140,7 @@ For `evaluate`, the stage-level `SlurmRunner` overrides the branch default. A st
 
 The stack interface allows a workflow job to execute one or more ordered layers of a registered experimental software stack. The ePIC implementation is registered as `epic`.
 
-A stack workflow declares `stack_type`, while each stack job declares `evaluator_type: "stack"` and one or more `layers`. A job-level `stack_type` can override the workflow value. Missing or unknown stack types and missing layer configurations raise errors.
+A stack workflow declares `stack_type`, while each stack job declares `engine_type: "stack"` and one or more `layers`. A job-level `stack_type` can override the workflow value. Missing or unknown stack types and missing layer configurations raise errors.
 
 This layer fragment requires the ePIC environment and design configuration:
 
@@ -156,7 +156,7 @@ workflows:
               jobs:
                 - name: "epic_sim_rec"
                   payload:
-                    evaluator_type: "stack"
+                    engine_type: "stack"
                   layers:
                     - layer: "sim"
                       inputs: []

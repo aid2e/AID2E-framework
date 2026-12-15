@@ -54,7 +54,7 @@ These state APIs do not provide automatic CLI resume.
 - Ax: `ax`, `bo`, `mobo`, `bayesian`
 - PyMOO: `pymoo`, `ga`, `nsga2`, `nsga3`, `moead`, `evolutionary`
 
-The builder creates the backend config and passes the design configuration and objective names and directions to the optimizer. The base class converts the design configuration into a search space. Backend config models are registered lazily through `optimization_registry.py`.
+The builder creates the backend config and passes the design configuration and objective names and directions to the optimizer. The base class converts the design configuration into a search space. Backend config models are registered lazily through `optimizer_registry.py`.
 
 `run_optimization()` controls batch submission and the iteration budget; the optimizer classes do not enforce `n_iterations` internally.
 

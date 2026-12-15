@@ -1,5 +1,10 @@
-from typing import Dict, List, Optional, Tuple, Union, Literal, Any
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
+
+from typing import Dict, List, Literal, Tuple, Union
+
 from pydantic import BaseModel, Field, model_validator
+
 
 # Base class for all design parameters
 class BaseParameter(BaseModel):
@@ -7,16 +12,18 @@ class BaseParameter(BaseModel):
     Abstract base class for all parameter types.
     Subclasses should define specific parameter characteristics.
     """
+
     name: str
     type: str  # Discriminator
     value: Union[float, str, int]  # Generic value field
-    
+
     class Config:
         extra = "allow"  # Allow subclasses to add fields
 
 
 class RangeParameter(BaseParameter):
     """Continuous parameter with min/max bounds."""
+
     value: float
     bounds: Tuple[float, float]
 
@@ -27,6 +34,7 @@ class RangeParameter(BaseParameter):
 
 class ChoiceParameter(BaseParameter):
     """Categorical parameter with discrete choices."""
+
     value: Union[str, int]
     choices: Union[List[str], List[int]]
 
@@ -34,15 +42,17 @@ class ChoiceParameter(BaseParameter):
     def type(self) -> Literal["choice"]:
         return "choice"
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def check_value_choices_consistency(self) -> "ChoiceParameter":
         value = self.value
         choices = self.choices
 
         for choice in choices:
-            is_same = type(value) == type(choice)
+            is_same = type(value) is type(choice)
             if not is_same:
-                raise ValueError("Type of each choice must match type of value ({type(value)}), but {choice} is a {type(choice)}")
+                raise ValueError(
+                    "Type of each choice must match type of value ({type(value)}), but {choice} is a {type(choice)}"
+                )
 
         return self
 
@@ -78,6 +88,7 @@ def parse_parameter(name: str, data: dict) -> Parameter:
     raise ValueError(
         f"Parameter '{name}' must have either 'bounds' (for range) or 'choices' (for choice)."
     )
+
 
 class ContainerConfig(BaseModel):
     bind_paths: List[str] = Field(default_factory=list)

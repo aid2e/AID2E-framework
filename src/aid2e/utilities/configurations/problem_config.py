@@ -1,32 +1,17 @@
-"""Problem configuration models and loader.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Defines generic problem models and a YAML-based loader that parses files like
-`examples/basic/problem.config`. The schema focuses on objectives (direction
-plus optional objective plan), and the design space reference, while keeping
-environment and workflow management outside of the problem scope.
-
-Notes:
-        - This module intentionally avoids importing ePIC-specific utilities to
-            keep `ProblemConfiguration` generic. ePIC specializations live under
-            `epic_utils`.
-        - The loader is designed to be modular and future-proof: new keys under
-            the top-level `problem` block can be added without breaking existing
-            behavior.
-        - Objectives now normalize to the unified
-            `objectives.ObjectiveDefinition` model with support for script,
-            inline, or step-based objective plans.
-"""
-
-from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field, model_validator, field_validator
+from typing import Any, Dict, List, Optional
 from pathlib import Path
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 import yaml
 
 from .design_config import DesignConfig, DesignConfigLoader
-from .env_config import EnvironmentConfig, EnvironmentConfigLoader
+from .env_config import EnvironmentConfig
 from .objectives import (
-    ObjectiveDirection,
     ObjectiveDefinition,
+    ObjectiveDirection,
     ObjectivePlanSpec,
 )
 from .stack_registry import StackRegistry
@@ -43,6 +28,7 @@ class ProblemConfiguration(BaseModel):
         - `design_config` accepts any subclass of `DesignConfig`.
         - `objectives` must be non-empty with unique names.
     """
+
     name: str
     output_location: str
     work_location: str
@@ -86,8 +72,10 @@ class ProblemConfiguration(BaseModel):
         """
         errors = []
 
-        for label, value in [("output_location", self.output_location),
-                             ("work_location", self.work_location)]:
+        for label, value in [
+            ("output_location", self.output_location),
+            ("work_location", self.work_location),
+        ]:
             path = Path(value)
             if path.exists() and not path.is_dir():
                 errors.append(f"{label} is not a directory: {value}")
@@ -101,7 +89,9 @@ class ProblemConfiguration(BaseModel):
                 errors.append("objective names must be unique")
 
         if errors:
-            raise ValueError("ProblemConfiguration validation failed:\n" + "\n".join(errors))
+            raise ValueError(
+                "ProblemConfiguration validation failed:\n" + "\n".join(errors)
+            )
 
         return self
 
@@ -213,8 +203,11 @@ class ProblemConfigLoader:
         `ProblemConfigLoader.from_dict()` to construct from an in-memory
         dictionary.
     """
+
     @staticmethod
-    def _build_from_problem_dict(problem: Dict[str, Any], base_dir: Optional[Path]) -> ProblemConfiguration:
+    def _build_from_problem_dict(
+        problem: Dict[str, Any], base_dir: Optional[Path]
+    ) -> ProblemConfiguration:
         """Build ProblemConfiguration from an inner 'problem' mapping.
 
         Supports design source via either a file path ('design_parameters_file')
@@ -241,7 +234,9 @@ class ProblemConfigLoader:
         ]
         missing = [k for k in required_scalar if k not in problem]
         if missing:
-            raise ValueError("Invalid problem definition, missing keys: " + ", ".join(missing))
+            raise ValueError(
+                "Invalid problem definition, missing keys: " + ", ".join(missing)
+            )
 
         # Objectives
         objectives_raw = problem.get("objectives", [])
@@ -253,12 +248,14 @@ class ProblemConfigLoader:
         has_inline = "inline_design" in problem
         if has_path == has_inline:
             # Either both True or both False → invalid
-            raise ValueError("Specify exactly one of 'design_parameters_file' or 'inline_design'")
+            raise ValueError(
+                "Specify exactly one of 'design_parameters_file' or 'inline_design'"
+            )
 
         design_data = None
         if has_path:
             design_path = resolve_path(problem["design_parameters_file"], base_dir)
-            with open(design_path, 'r') as params:
+            with open(design_path, "r") as params:
                 design_data = yaml.safe_load(params)
         else:
             design_data = problem["inline_design"]
@@ -266,7 +263,7 @@ class ProblemConfigLoader:
         use_stack_design = False
         design_stack = None
         for stack, components in StackRegistry.list_registered_stacks().items():
-            design_loader = components['design_loader']
+            design_loader = components["design_loader"]
             if design_loader.space_key in design_data:
                 design_config = design_loader.load(design_data=design_data)
                 use_stack_design = True
@@ -274,14 +271,14 @@ class ProblemConfigLoader:
                 break
 
         if not use_stack_design:
-             design_config = DesignConfigLoader.load(design_data=design_data)
+            design_config = DesignConfigLoader.load(design_data=design_data)
 
         # Parse environment config if any present
         env_config = None
         env_stack = None
         for stack, components in StackRegistry.list_registered_stacks().items():
-            env_model = components['env_config']
-            env_loader = components['env_loader']
+            env_model = components["env_config"]
+            env_loader = components["env_loader"]
             if env_model.key in problem:
                 env_config = env_loader.load(env_data=problem)
                 env_stack = stack
@@ -299,7 +296,9 @@ class ProblemConfigLoader:
         config_model = ProblemConfiguration
         if env_config is not None and design_stack == env_stack:
             stack_components = StackRegistry.list_registered_stacks().get(env_stack, {})
-            config_model = stack_components.get("problem_config") or ProblemConfiguration
+            config_model = (
+                stack_components.get("problem_config") or ProblemConfiguration
+            )
 
         return config_model(
             name=problem["name"],
@@ -325,14 +324,20 @@ class ProblemConfigLoader:
         if "problem" not in data or not isinstance(data["problem"], dict):
             raise ValueError("Invalid problem file: missing 'problem' section")
 
-        return ProblemConfigLoader._build_from_problem_dict(data["problem"], base_dir=path.parent)
+        return ProblemConfigLoader._build_from_problem_dict(
+            data["problem"], base_dir=path.parent
+        )
 
     @staticmethod
-    def from_dict(problem_payload: Dict[str, Any], base_dir: Optional[str] = None) -> ProblemConfiguration:
+    def from_dict(
+        problem_payload: Dict[str, Any], base_dir: Optional[str] = None
+    ) -> ProblemConfiguration:
         """Construct ProblemConfiguration from a dict payload.
 
         Accepts the inner 'problem' mapping as a Python dict and supports both
         file-based and inline design definitions. Set base_dir for reliable
         relative path resolution when using 'design_parameters_file'.
         """
-        return ProblemConfigLoader._build_from_problem_dict(problem_payload, base_dir=Path(base_dir) if base_dir else None)
+        return ProblemConfigLoader._build_from_problem_dict(
+            problem_payload, base_dir=Path(base_dir) if base_dir else None
+        )

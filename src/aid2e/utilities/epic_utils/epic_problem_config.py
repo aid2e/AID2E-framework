@@ -1,7 +1,5 @@
-"""ePIC-specific problem configuration models."""
-
-from typing import Optional
-from pydantic import BaseModel
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from aid2e.utilities.configurations.problem_config import ProblemConfiguration
 from .epic_design_config import EpicDesignConfig

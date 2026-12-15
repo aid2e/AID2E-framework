@@ -1,4 +1,5 @@
-"""Pydantic models for Ax-based optimizer configuration."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
@@ -6,7 +7,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from aid2e.utilities.configurations.optimization_registry import register
+from aid2e.utilities.configurations.optimizer_registry import register
 
 from ._resolver import validate_generator_name
 
@@ -37,10 +38,10 @@ class AxOptimizerConfig(BaseModel):
         n_iterations: Set the total optimization iteration budget.
         batch_size: Set the number of candidates proposed per iteration.
         seed: Set an optional random seed for reproducibility.
-        save_snapshot: saves an Ax Client snapshot after each completed 
-            optimization batch by setting to `True` (default). 
-     
-    Examples:        
+        save_snapshot: saves an Ax Client snapshot after each completed
+            optimization batch by setting to `True` (default).
+
+    Examples:
         >>> config = AxOptimizerConfig(
         ...     initialization_strategy="sobol",
         ...     generator="BOTORCH_MODULAR",
@@ -60,6 +61,7 @@ class AxOptimizerConfig(BaseModel):
         Legacy fields such as ``surrogate_model`` and
         ``acquisition_function`` are explicitly rejected.
     """
+
     # TODO: Remove the extra fields once the legacy config surface is fully retired.
     model_config = ConfigDict(extra="forbid")
     initialization_strategy: Literal["sobol", "uniform", "center"] = Field(
@@ -164,5 +166,6 @@ class AxOptimizerConfig(BaseModel):
     def normalize_generator(cls, value: str) -> str:
         """Normalize the configured generator to an Ax enum-style name."""
         return validate_generator_name(value)
+
 
 register("ax", AxOptimizerConfig)

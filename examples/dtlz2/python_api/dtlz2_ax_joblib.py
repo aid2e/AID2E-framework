@@ -15,8 +15,6 @@ Configuration:
 - Total evaluations: 10 + (10 * 3) = 40 points
 - JobLib backend: loky (default)
 - Parallel workers: -1 (all available CPUs)
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
 """
 
 import numpy as np
@@ -30,7 +28,7 @@ if str(REPO_ROOT) not in sys.path:
 from aid2e.utilities.workflows import DAGExecutor
 from aid2e.optimizers.base import SearchSpace
 from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
-from aid2e.schedulers.JobLib.config import JobLibRunnerConfig
+from aid2e.schedulers.joblib.config import JobLibRunnerConfig
 
 
 from examples.dtlz2.python_api.dtlz2_custom_optimizer import (

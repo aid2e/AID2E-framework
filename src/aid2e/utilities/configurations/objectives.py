@@ -1,98 +1,98 @@
-"""Unified objective definition models.
-
-This module defines the single source of truth for objectives across AID2E:
-- How objectives are specified in problems (name + direction)
-- How they're executed in workflows through one or more script/inline steps
-- How they're optimized by algorithms (directives like "minimize:f1")
-
-Key concepts:
-    ObjectiveDirection: MINIMIZE or MAXIMIZE
-    ObjectivePlanSpec: How to compute an objective through one or more steps
-    ObjectiveDefinition: Complete spec (name + direction + objective plan)
-    ObjectivesRegistry: Runtime mapping of objective names to definitions
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from enum import Enum
-from typing import Optional, List, Union, Dict, Any
-from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict, ValidationInfo
+from typing import Any, Dict, List, Optional
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+    ValidationInfo,
+)
+
 from aid2e.utilities.configurations.scheduler_config import SchedulerConfiguration
 
 
 class ObjectiveDirection(str, Enum):
     """Direction of optimization for an objective.
-    
+
     Attributes:
         MINIMIZE: Minimize the objective value.
         MAXIMIZE: Maximize the objective value.
     """
+
     MINIMIZE = "minimize"
     MAXIMIZE = "maximize"
 
 
 class ScriptObjective(BaseModel):
     """Objective computed via external script.
-    
+
     Attributes:
         path: Path to executable script (resolved relative to config directory).
         output_file: Expected output file pattern (e.g., "objectives_*.json").
             The script should create a file matching this pattern containing
             the objective value in JSON/YAML format.
         timeout_sec: Timeout in seconds (optional, default: 300).
-        
+
     Example:
         >>> script = ScriptObjective(
         ...     path="scripts/dtlz2_problem.py",
         ...     output_file="objectives_{job_id}.json"
         ... )
 
-Notes:
-    Scripts receive the design-point and output paths through
-    ``--design_params_file`` / ``--output_file`` and the corresponding
-    ``AID2E_PARAMS_FILE`` / ``AID2E_OUTPUT_FILE`` environment variables.
+    Notes:
+        - Scripts receive the design-point and output paths through
+          ``--design_params_file`` / ``--output_file`` and the corresponding
+          ``AID2E_PARAMS_FILE`` / ``AID2E_OUTPUT_FILE`` environment variables.
     """
+
     path: str = Field(..., description="Path to objective computation script")
-    output_file: str = Field(..., description="Output file pattern (e.g., objectives_*.json)")
-    timeout_sec: int = Field(default=300, ge=1, description="Computation timeout in seconds")
+    output_file: str = Field(
+        ..., description="Output file pattern (e.g., objectives_*.json)"
+    )
+    timeout_sec: int = Field(
+        default=300, ge=1, description="Computation timeout in seconds"
+    )
 
 
 class InlineObjective(BaseModel):
     """
-    Objective computed via inline Python function.
-    
-   The entrypoint should reference a callable that accepts objective-step
-   keyword arguments and returns a scalar value or metric mapping.
-    
-    Attributes:
-        entrypoint: Module and function reference (format: "module.path:function_name").
-        
-   Example:
-    >>> inline = InlineObjective(entrypoint="my_objectives:compute_f1")
-    >>> # def compute_f1(*, design_point, inputs, outputs,
-    >>> #                extra_args, xcom, work_dir, output_dir):
-    >>> #     return {"f1": 0.5}
-    """
+     Objective computed via inline Python function.
+
+    The entrypoint should reference a callable that accepts objective-step
+    keyword arguments and returns a scalar value or metric mapping.
+
+     Attributes:
+         entrypoint: Module and function reference (format: "module.path:function_name").
+
+    Example:
+     >>> inline = InlineObjective(entrypoint="my_objectives:compute_f1")
+     >>> # def compute_f1(*, design_point, inputs, outputs,
+     >>> #                extra_args, xcom, work_dir, output_dir):
+     >>> #     return {"f1": 0.5}
+     """
 
     entrypoint: str = Field(
         ...,
-        description="Module path and function reference (e.g., 'my_objectives:compute_f1')"
+        description="Module path and function reference (e.g., 'my_objectives:compute_f1')",
     )
-    
-    @field_validator('entrypoint')
+
+    @field_validator("entrypoint")
     @classmethod
     def validate_entrypoint_format(cls, v: str) -> str:
         """Validate entrypoint has 'module.path:function_name' format."""
-        if ':' not in v or v.count(':') != 1:
+        if ":" not in v or v.count(":") != 1:
             raise ValueError("entrypoint must be 'module.path:function_name' format")
-        module_part, func_part = v.split(':')
+        module_part, func_part = v.split(":")
         if not module_part or not func_part:
             raise ValueError("entrypoint module and function names cannot be empty")
-        if not all(c.isalnum() or c in '_.:-' for c in module_part):
+        if not all(c.isalnum() or c in "_.:-" for c in module_part):
             raise ValueError(f"Invalid module name: {module_part}")
-        if not (func_part[0].isalpha() or func_part[0] == '_'):
+        if not (func_part[0].isalpha() or func_part[0] == "_"):
             raise ValueError(f"Invalid function name: {func_part}")
         return v
 
@@ -120,18 +120,32 @@ class StepStage(BaseModel):
 
     name: str = Field(..., description="Stage name (unique within steps)")
     description: Optional[str] = Field(default=None, description="Stage description")
-    script: Optional[ScriptObjective] = Field(default=None, description="Script execution for this stage")
-    inline: Optional[InlineObjective] = Field(default=None, description="Inline callable for this stage")
-    inputs: Dict[str, Any] = Field(default_factory=dict, description="Input bindings for this stage")
-    outputs: Dict[str, Any] = Field(default_factory=dict, description="Output bindings for this stage")
-    extra_args: Dict[str, Any] = Field(default_factory=dict, description="Extra args/metadata for the stage executor")
-    produces_objective: bool = Field(default=False, description="Whether this stage emits the objective value")
-    depends_on: List[str] = Field(default_factory=list, description="Upstream stage dependencies")
+    script: Optional[ScriptObjective] = Field(
+        default=None, description="Script execution for this stage"
+    )
+    inline: Optional[InlineObjective] = Field(
+        default=None, description="Inline callable for this stage"
+    )
+    inputs: Dict[str, Any] = Field(
+        default_factory=dict, description="Input bindings for this stage"
+    )
+    outputs: Dict[str, Any] = Field(
+        default_factory=dict, description="Output bindings for this stage"
+    )
+    extra_args: Dict[str, Any] = Field(
+        default_factory=dict, description="Extra args/metadata for the stage executor"
+    )
+    produces_objective: bool = Field(
+        default=False, description="Whether this stage emits the objective value"
+    )
+    depends_on: List[str] = Field(
+        default_factory=list, description="Upstream stage dependencies"
+    )
 
     @model_validator(mode="after")
     def validate_action(self) -> "StepStage":
         """Ensure stage has a valid execution definition.
-        
+
         A stage must choose exactly one execution method: script or inline.
         """
         has_script = self.script is not None
@@ -142,9 +156,11 @@ class StepStage(BaseModel):
 
         return self
 
-    @field_validator('depends_on')
+    @field_validator("depends_on")
     @classmethod
-    def validate_dependencies(cls, depends_on: List[str], info: ValidationInfo) -> List[str]:
+    def validate_dependencies(
+        cls, depends_on: List[str], info: ValidationInfo
+    ) -> List[str]:
         """Ensure stages do not depend on themselves."""
         name = None
         if info and info.data:
@@ -169,7 +185,9 @@ class StepPlanSpec(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
-    stages: List[StepStage] = Field(..., min_items=1, description="Stages composing the computation DAG")
+    stages: List[StepStage] = Field(
+        ..., min_items=1, description="Stages composing the computation DAG"
+    )
     produces_from_stage: Optional[str] = Field(
         default=None,
         description="Explicit stage name that emits the objective (overrides flag)",
@@ -186,18 +204,24 @@ class StepPlanSpec(BaseModel):
         for stage in self.stages:
             for dep in stage.depends_on:
                 if dep not in names:
-                    raise ValueError(f"Stage '{stage.name}' depends on unknown stage '{dep}'")
+                    raise ValueError(
+                        f"Stage '{stage.name}' depends on unknown stage '{dep}'"
+                    )
 
         explicit = self.produces_from_stage
         producing_flags = [s.name for s in self.stages if s.produces_objective]
 
         if explicit:
             if explicit not in names:
-                raise ValueError(f"produces_from_stage '{explicit}' not found in stages")
+                raise ValueError(
+                    f"produces_from_stage '{explicit}' not found in stages"
+                )
             chosen = explicit
         else:
             if len(producing_flags) != 1:
-                raise ValueError("Exactly one stage must set produces_objective=True when produces_from_stage is not provided")
+                raise ValueError(
+                    "Exactly one stage must set produces_objective=True when produces_from_stage is not provided"
+                )
             chosen = producing_flags[0]
 
         self.produces_from_stage = chosen
@@ -267,8 +291,7 @@ class ObjectiveDefinition(BaseModel):
 
     name: str = Field(..., description="Objective name (e.g., 'f1', 'efficiency')")
     direction: ObjectiveDirection = Field(
-        ...,
-        description="Optimization direction: minimize or maximize"
+        ..., description="Optimization direction: minimize or maximize"
     )
     objective_plan: Optional[ObjectivePlanSpec] = Field(
         default=None,
@@ -282,21 +305,21 @@ class ObjectiveDefinition(BaseModel):
         default_factory=list,
         description="Keys to extract from plan output (if dict)",
     )
-    
+
     def to_directive(self) -> str:
         """Convert to optimization directive string format.
-        
+
         Returns:
             String like "minimize:f1" or "maximize:efficiency".
             Useful for OptimizationConfiguration.objectives.
-            
+
         Example:
             >>> obj = ObjectiveDefinition(name="f1", direction=ObjectiveDirection.MINIMIZE, objective_plan=None)
             >>> obj.to_directive()
             'minimize:f1'
         """
         return f"{self.direction.value}:{self.name}"
-    
+
     @classmethod
     def from_directive(
         cls,
@@ -304,35 +327,39 @@ class ObjectiveDefinition(BaseModel):
         objective_plan: Optional[ObjectivePlanSpec] = None,
     ) -> "ObjectiveDefinition":
         """Create ObjectiveDefinition from directive string.
-        
+
         Parses strings like "minimize:f1" or "maximize:efficiency".
-        
+
         Args:
             directive: String in format "minimize:name" or "maximize:name".
             objective_plan: Optional objective step plan.
-            
+
         Returns:
             ObjectiveDefinition with parsed direction and name.
-            
+
         Raises:
             ValueError: If directive format is invalid.
-            
+
         Example:
             >>> directive = "minimize:f1"
             >>> obj = ObjectiveDefinition.from_directive(directive)
         """
-        if ':' not in directive or directive.count(':') != 1:
-            raise ValueError(f"Invalid directive format: {directive}. Expected 'minimize:name' or 'maximize:name'")
-        
-        direction_str, name = directive.split(':')
+        if ":" not in directive or directive.count(":") != 1:
+            raise ValueError(
+                f"Invalid directive format: {directive}. Expected 'minimize:name' or 'maximize:name'"
+            )
+
+        direction_str, name = directive.split(":")
         try:
             direction = ObjectiveDirection(direction_str.lower())
         except ValueError:
-            raise ValueError(f"Invalid direction '{direction_str}'. Must be 'minimize' or 'maximize'")
-        
+            raise ValueError(
+                f"Invalid direction '{direction_str}'. Must be 'minimize' or 'maximize'"
+            )
+
         if not name.strip():
             raise ValueError("Objective name cannot be empty")
-        
+
         return cls(
             name=name.strip(),
             direction=direction,
@@ -342,54 +369,54 @@ class ObjectiveDefinition(BaseModel):
 
 class ObjectivesRegistry:
     """Runtime registry for objective definitions.
-    
+
     Allows objectives to be registered and retrieved by name for use during
     workflow execution. This enables decoupling objective definitions from
     their runtime computation.
-    
+
     Example:
         >>> registry = ObjectivesRegistry()
         >>> obj_f1 = ObjectiveDefinition(name="f1", direction=ObjectiveDirection.MINIMIZE)
         >>> registry.register(obj_f1)
         >>> retrieved = registry.get("f1")
     """
-    
+
     def __init__(self):
         """Initialize empty registry."""
         self._objectives: Dict[str, ObjectiveDefinition] = {}
-    
+
     def register(self, objective: ObjectiveDefinition) -> None:
         """Register an objective by name.
-        
+
         Args:
             objective: ObjectiveDefinition to register.
-            
+
         Raises:
             ValueError: If objective with same name already registered.
         """
         if objective.name in self._objectives:
             raise ValueError(f"Objective '{objective.name}' already registered")
         self._objectives[objective.name] = objective
-    
+
     def get(self, name: str) -> Optional[ObjectiveDefinition]:
         """Retrieve objective definition by name.
-        
+
         Args:
             name: Objective name.
-            
+
         Returns:
             ObjectiveDefinition if found, None otherwise.
         """
         return self._objectives.get(name)
-    
+
     def list_all(self) -> List[ObjectiveDefinition]:
         """Get all registered objectives.
-        
+
         Returns:
             List of all registered ObjectiveDefinition instances.
         """
         return list(self._objectives.values())
-    
+
     def clear(self) -> None:
         """Clear all registered objectives."""
         self._objectives.clear()

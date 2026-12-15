@@ -1,10 +1,12 @@
-"""ePIC environment configuration utilities."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-from typing import Any, ClassVar, Dict, Optional
-from pydantic import BaseModel, model_validator
 from pathlib import Path
+from typing import Any, ClassVar, Dict, Optional
 import os
 import pathlib
+
+from pydantic import model_validator
 import yaml
 
 from aid2e.utilities.configurations.env_config import (
@@ -15,12 +17,12 @@ from aid2e.utilities.configurations.env_config import (
 
 class EpicEnvConfig(EnvironmentConfig):
     """ePIC-specific environment configuration.
-    
+
     Manages ePIC detector environment variables including singularity image,
     installation paths, and EIC reconstruction settings. If both singularity
     image and EIC shell script paths are provided, defaults to singularity
     image.
-    
+
     Attributes:
         eic_shell: Path to the EIC shell script (usually named eic-shell),
                    either this OR singularity_image must be provided
@@ -33,7 +35,8 @@ class EpicEnvConfig(EnvironmentConfig):
         eic_recon_install: Optional path to EIC reconstruction installation
         eic_recon: Optional override for EIC reconstruction command
     """
-    epic_install:Optional[str]
+
+    epic_install: Optional[str]
     epic_config: Optional[str]
     geometry_mode: Optional[str] = "build"
     eic_shell: Optional[str] = None
@@ -44,15 +47,15 @@ class EpicEnvConfig(EnvironmentConfig):
     # set key associated with model
     key: ClassVar[str] = "epic_environment"
 
-    @model_validator(mode='before')
+    @model_validator(mode="before")
     @classmethod
     def ensure_shell_or_image(cls, data):
         """
         Ensure that either eic_shell or singularity_image
         were provided
         """
-        is_shell_there = 'eic_shell' in data
-        is_image_there = 'singularity_image' in data
+        is_shell_there = "eic_shell" in data
+        is_image_there = "singularity_image" in data
         assert is_shell_there or is_image_there
         return data
 
@@ -88,6 +91,7 @@ class EpicEnvConfigLoader(EnvironmentConfigLoader):
     Loader for ePIC environment configuration. Loads YAML
     files, instantiates EpicEnvConfig.
     """
+
     @staticmethod
     def load(env_data: Dict[str, Any] = None, file_path: str = None) -> "EpicEnvConfig":
         """
@@ -105,7 +109,9 @@ class EpicEnvConfigLoader(EnvironmentConfigLoader):
         is_data_provided = env_data is not None
         is_file_provided = file_path is not None
         if is_data_provided and is_file_provided:
-            raise RuntimeWarning(f"Both data and a file path ({file_path}) were provided. Defaulting to data.")
+            raise RuntimeWarning(
+                f"Both data and a file path ({file_path}) were provided. Defaulting to data."
+            )
 
         data = None
         if is_data_provided:
@@ -114,11 +120,15 @@ class EpicEnvConfigLoader(EnvironmentConfigLoader):
             path = pathlib.Path(file_path)
             if not path.exists():
                 raise FileNotFoundError(f"Configuration file not found: {file_path}")
-            with open(path, 'r') as file:
+            with open(path, "r") as file:
                 data = yaml.safe_load(file)
         else:
-            raise RuntimeError("Must provide either data as a dictionary or a 'path' to a file")
+            raise RuntimeError(
+                "Must provide either data as a dictionary or a 'path' to a file"
+            )
 
         if EpicEnvConfig.key not in data:
-            raise ValueError(f"Invalid data configuration: missing '{EpicEnvConfig.key}' in data")
+            raise ValueError(
+                f"Invalid data configuration: missing '{EpicEnvConfig.key}' in data"
+            )
         return EpicEnvConfig(**data[EpicEnvConfig.key])

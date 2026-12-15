@@ -62,5 +62,5 @@ workflows:
                 - name: "dtlz2"
                   command: ""
                   payload:
-                    evaluator_type: "python"
+                    engine_type: "python"
                     python_callable: "examples.dtlz2.dtlz2_evaluator:evaluate_qualified_both_objectives"

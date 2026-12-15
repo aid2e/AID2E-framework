@@ -1,50 +1,11 @@
-"""PyMOO-based evolutionary optimizer for AID2E framework.
-
-AID2E philosophy — separation of concerns
-------------------------------------------
-An AID2E optimizer is a *candidate generator* and a *result ledger*. It has
-no knowledge of how evaluations are performed — that is the job of schedulers,
-workflow engines, and simulation back-ends.  The optimizer only:
-
-1. Produces design-point candidates (``suggest_candidates``).
-2. Records objective values once evaluations are complete (``update_with_results``).
-
-This module wires the PyMOO evolutionary library into that interface via the
-**ask/tell protocol**:
-
-- ``suggest_candidates()`` → ``algorithm.ask()`` — returns the current
-  generation as parameter dicts.
-- ``update_with_results()`` → buffers one result; flushes
-  ``algorithm.tell()`` automatically when the full generation has results.
-
-The ``_flush_generation`` mechanism is entirely internal. Callers never need
-to think in terms of "generations" — they simply call the same two methods
-repeatedly regardless of the backend.
-
-PyMOOProblem
-------------
-The public ``PyMOOProblem`` class represents the search space as a proper
-PyMOO ``Problem``.  It is structural only (variables, bounds, objectives)
-and intentionally does not evaluate candidates.  Evaluations are always
-handled externally by workflow/scheduler components and reported back via
-``update_with_results``.
-
-Backend switching
------------------
-Use ``seed_from_trials(prior_optimizer.get_trials())`` to inject completed
-results from a different backend (e.g. a random-initialisation phase) before
-starting the evolutionary search.
-
-Project: AID2E v0.0.0 — AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/AID2E-framework
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from typing import Any, Dict, List, Optional, Tuple, TYPE_CHECKING, Union
 import logging
 import warnings
-from typing import Any, Dict, List, Optional, Tuple, Union, TYPE_CHECKING
 
 import numpy as np
 
@@ -53,6 +14,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Optional PyMOO import guard
 # ---------------------------------------------------------------------------
+
 try:
     from pymoo.core.problem import Problem
     from pymoo.core.termination import NoTermination
@@ -80,16 +42,16 @@ from aid2e.utilities.configurations.base_models import (
 from aid2e.utilities.configurations.design_config import DesignConfig
 from .config import PyMOOOptimizerConfig
 
-
 # ---------------------------------------------------------------------------
 # Public PyMOO problem class
 # ---------------------------------------------------------------------------
 
+
 class PyMOOProblem(Problem):
     """PyMOO Problem that wraps an AID2E ``SearchSpace``.
 
-        This problem is structural-only for ask/tell workflows. ``decode_x``
-        translates PyMOO float vectors into
+    This problem is structural-only for ask/tell workflows. ``decode_x``
+    translates PyMOO float vectors into
     human-readable AID2E parameter dicts — the same representation returned
     by ``suggest_candidates``.
 
@@ -138,9 +100,7 @@ class PyMOOProblem(Problem):
                 params[name] = param.choices[idx]
         return params
 
-    def _evaluate(
-        self, x: np.ndarray, out: dict, *args: Any, **kwargs: Any
-    ) -> None:
+    def _evaluate(self, x: np.ndarray, out: dict, *args: Any, **kwargs: Any) -> None:
         """Raise because AID2E always uses external evaluation.
 
         Args:
@@ -177,6 +137,7 @@ class AID2EProblem(PyMOOProblem):
 # Main optimizer class
 # ---------------------------------------------------------------------------
 
+
 class PyMOOOptimizer(BaseOptimizer):
     """Evolutionary optimizer backed by PyMOO algorithms.
 
@@ -184,7 +145,7 @@ class PyMOOOptimizer(BaseOptimizer):
     so that evaluations can be performed externally (e.g. via schedulers or
     simulation jobs) without blocking PyMOO's internal loop.
 
-    The generation lifecycle is::
+    The generation lifecycle is:
 
         candidates = optimizer.suggest_candidates()   # calls algorithm.ask()
         for i, c in enumerate(candidates):
@@ -226,10 +187,6 @@ class PyMOOOptimizer(BaseOptimizer):
         - ``n_candidates`` passed to ``suggest_candidates`` is informational
           only; the actual batch size is determined by the algorithm
           (``pop_size`` for the first generation, ``n_offsprings`` thereafter).
-
-        Project: AID2E v0.0.0 — AI assisted Detector Design for EIC
-        Homepage: https://aid2e.github.io/AID2E-framework
-        Repository: https://github.com/aid2e/AID2E-framework.git
     """
 
     def __init__(
@@ -321,7 +278,7 @@ class PyMOOOptimizer(BaseOptimizer):
         self.n_gen_completed: int = 0
 
         # Per-generation state (cleared after each tell())
-        self._generation_infills: Any = None           # pymoo Population
+        self._generation_infills: Any = None  # pymoo Population
         self._gen_pos_to_trial_idx: Dict[int, int] = {}  # position → trial_index
         self._result_buffer: Dict[int, Optional[Dict[str, float]]] = {}
 
@@ -516,13 +473,18 @@ class PyMOOOptimizer(BaseOptimizer):
                 F[pos, j] = metrics[obj] * sign
 
         self._generation_infills.set("F", F)
-        self._generation_infills.set("aid2e_trial_index", [self._gen_pos_to_trial_idx[pos] for pos in range(n_gen)])
+        self._generation_infills.set(
+            "aid2e_trial_index",
+            [self._gen_pos_to_trial_idx[pos] for pos in range(n_gen)],
+        )
         self._algorithm.tell(infills=self._generation_infills)
         self.n_gen_completed += 1
         for individual in self._algorithm.pop:
             trial_index = individual.get("aid2e_trial_index")
             if trial_index is not None:
-                self._trials[int(trial_index)].metadata.setdefault("population_generations", []).append(self.n_gen_completed)
+                self._trials[int(trial_index)].metadata.setdefault(
+                    "population_generations", []
+                ).append(self.n_gen_completed)
 
         logger.debug(
             "Generation %d completed: %d individuals evaluated.",
@@ -618,7 +580,7 @@ class PyMOOOptimizer(BaseOptimizer):
             )
 
         infills = self._algorithm.ask()
-        X = infills.get("X")   # shape (batch_size, n_var)
+        X = infills.get("X")  # shape (batch_size, n_var)
         batch_size = len(X)
 
         if n_candidates != 1 and n_candidates != batch_size:
@@ -763,15 +725,13 @@ class PyMOOOptimizer(BaseOptimizer):
             name: param.model_dump()
             for name, param in self.search_space.parameters.items()
         }
-        constraints_payload = [
-            c.model_dump() for c in self.search_space.constraints
-        ]
+        constraints_payload = [c.model_dump() for c in self.search_space.constraints]
 
         algorithm_pickle: Optional[str] = None
         try:
-            algorithm_pickle = base64.b64encode(
-                pickle.dumps(self._algorithm)
-            ).decode("ascii")
+            algorithm_pickle = base64.b64encode(pickle.dumps(self._algorithm)).decode(
+                "ascii"
+            )
         except Exception as exc:
             logger.warning(
                 "Could not pickle PyMOO algorithm state: %s. "
@@ -838,8 +798,11 @@ class PyMOOOptimizer(BaseOptimizer):
             )
 
         required = {
-            "search_space", "objective_names", "objective_directions",
-            "config", "trials",
+            "search_space",
+            "objective_names",
+            "objective_directions",
+            "config",
+            "trials",
         }
         missing = required - state.keys()
         if missing:

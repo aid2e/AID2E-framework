@@ -1,39 +1,29 @@
-"""Scheduler configuration models.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Unified scheduler configuration for AID2E workflow execution.
-Runner-specific parameters are validated via the scheduler registry.
-
-Supports multiple execution backends:
-- JobLibRunner: Local parallel execution using joblib
-- SlurmRunner: HPC cluster execution via SLURM
-- PanDAiDDSRunner: Distributed execution via PanDA iDDS
-
-Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-Homepage: https://aid2e.github.io/aid2e
-Repository: https://github.com/aid2e/AID2E-framework.git
-"""
-
-import json
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Literal
+from typing import Any, Dict, List, Literal, Optional
+import json
+
+from pydantic import BaseModel, ConfigDict, Field
 import yaml
-from pydantic import BaseModel, Field, ConfigDict
+
 from .scheduler_registry import get
 
 
 class SchedulerConfiguration(BaseModel):
     """Complete scheduler/runner configuration.
-    
+
     Specifies which scheduler backend to use and its parameters.
     Runner-specific configuration is validated via the scheduler registry.
-    
+
     Attributes:
         runner_type: Type of runner/scheduler to use (JobLibRunner, SlurmRunner, PanDAiDDSRunner).
         parameters: Runner-specific parameters as free-form dict.
         max_retries: Global maximum retries for failed jobs.
         output_location: Base directory for scheduler output files.
         monitor_interval: Monitoring interval in seconds for job status checks.
-        
+
     Example:
         >>> config = SchedulerConfiguration(
         ...     runner_type="JobLibRunner",
@@ -41,47 +31,44 @@ class SchedulerConfiguration(BaseModel):
         ...     output_location="./output"
         ... )
     """
-    
+
     model_config = ConfigDict(extra="forbid")
 
     runner_type: Literal["JobLibRunner", "SlurmRunner", "PanDAiDDSRunner"] = Field(
-        default="JobLibRunner",
-        description="Type of runner/scheduler to use"
+        default="JobLibRunner", description="Type of runner/scheduler to use"
     )
-    
+
     parameters: Dict[str, Any] = Field(
         default_factory=dict,
-        description="Runner-specific parameters (validated by scheduler registry)"
+        description="Runner-specific parameters (validated by scheduler registry)",
     )
-    
+
     max_retries: int = Field(
-        default=3,
-        ge=0,
-        description="Global maximum retries for failed jobs"
+        default=3, ge=0, description="Global maximum retries for failed jobs"
     )
     output_location: str = Field(
         default="./scheduler_output",
-        description="Base directory for scheduler output files"
+        description="Base directory for scheduler output files",
     )
     monitor_interval: int = Field(
         default=30,
         ge=1,
-        description="Monitoring interval in seconds for job status checks"
+        description="Monitoring interval in seconds for job status checks",
     )
-    
+
     def parse_runner_params(self) -> Optional[BaseModel]:
         """Parse and validate runner-specific parameters via registry.
-        
+
         Looks up the registered config model for this runner_type and
         validates the parameters dict against it.
-        
+
         Returns:
-            Validated runner-specific config model instance, or None if 
+            Validated runner-specific config model instance, or None if
             runner type not found in registry.
-            
+
         Raises:
             ValidationError: If parameters don't match the runner's schema.
-            
+
         Example:
             >>> config = SchedulerConfiguration(
             ...     runner_type="JobLibRunner",
@@ -124,11 +111,15 @@ class SchedulerConfigLoader:
         required_keys = ["runner_type", "parameters"]
         missing = [key for key in required_keys if key not in scheduler_payload]
         if missing:
-            raise ValueError("Invalid scheduler definition, missing keys: " + ", ".join(missing))
+            raise ValueError(
+                "Invalid scheduler definition, missing keys: " + ", ".join(missing)
+            )
         if scheduler_payload.get("runner_type") == "PanDAiDDSRunner":
-            scheduler_payload["parameters"] = SchedulerConfigLoader._normalize_panda_parameters(
-                scheduler_payload.get("parameters") or {},
-                base_dir,
+            scheduler_payload["parameters"] = (
+                SchedulerConfigLoader._normalize_panda_parameters(
+                    scheduler_payload.get("parameters") or {},
+                    base_dir,
+                )
             )
         config = SchedulerConfiguration(**scheduler_payload)
         parameters = dict(config.parameters)
@@ -136,23 +127,31 @@ class SchedulerConfigLoader:
             template_file = parameters.get("template_file")
             if template_file is None:
                 if not parameters:
-                    raise ValueError("Invalid SlurmRunner scheduler parameters, provide inline definitions or template_file")
+                    raise ValueError(
+                        "Invalid SlurmRunner scheduler parameters, provide inline definitions or template_file"
+                    )
             else:
                 template_path = Path(template_file).expanduser()
                 if base_dir and not template_path.is_absolute():
                     template_path = (base_dir / template_path).resolve()
                 if not template_path.exists():
-                    raise FileNotFoundError(f"Slurm template file not found: {template_file}")
+                    raise FileNotFoundError(
+                        f"Slurm template file not found: {template_file}"
+                    )
 
                 with open(template_path, "r") as f:
                     template_data = json.load(f)
                 if not isinstance(template_data, dict):
-                    raise ValueError("Invalid Slurm template file: expected a JSON object")
+                    raise ValueError(
+                        "Invalid Slurm template file: expected a JSON object"
+                    )
 
                 inline_parameters = dict(parameters)
                 inline_parameters.pop("template_file")
                 if not template_data and not inline_parameters:
-                    raise ValueError("Invalid Slurm template file: expected scheduler parameters")
+                    raise ValueError(
+                        "Invalid Slurm template file: expected scheduler parameters"
+                    )
                 scheduler_payload["parameters"] = {
                     **template_data,
                     **inline_parameters,
@@ -161,11 +160,15 @@ class SchedulerConfigLoader:
             parameters = dict(config.parameters)
         if config.runner_type == "PanDAiDDSRunner":
             if not parameters:
-                raise ValueError("Invalid PanDAiDDSRunner scheduler parameters, provide PanDA definitions")
+                raise ValueError(
+                    "Invalid PanDAiDDSRunner scheduler parameters, provide PanDA definitions"
+                )
 
         Model = get(config.runner_type)
         if Model is None:
-            raise ValueError(f"No scheduler config model registered for {config.runner_type}")
+            raise ValueError(
+                f"No scheduler config model registered for {config.runner_type}"
+            )
         unknown_keys = sorted(set(parameters) - set(Model.model_fields))
         if unknown_keys:
             raise ValueError(
@@ -213,7 +216,9 @@ class SchedulerConfigLoader:
                 data = data.get("init_env", [])
             if isinstance(data, str):
                 return data
-            if not isinstance(data, list) or not all(isinstance(item, str) for item in data):
+            if not isinstance(data, list) or not all(
+                isinstance(item, str) for item in data
+            ):
                 raise ValueError(
                     "PanDA init_env_file YAML must contain a string list or an "
                     "init_env string/list field"

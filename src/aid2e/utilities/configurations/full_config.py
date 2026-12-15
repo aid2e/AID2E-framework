@@ -1,17 +1,18 @@
-"""Full configuration loader for canonical AID2E config files."""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from pathlib import Path
-import sys
 from typing import Any, Dict, Optional
+import sys
 
-import yaml
 from pydantic import BaseModel
+import yaml
 
 from .problem_config import ProblemConfiguration, ProblemConfigLoader
 from .optimizer_config import OptimizerConfiguration
 from .scheduler_config import SchedulerConfigLoader, SchedulerConfiguration
 from .stack_registry import StackRegistry
-from .workflow_config import WorkflowDefinition, WorkflowsConfiguration
+from .workflow_config import WorkflowsConfiguration
 
 
 class FullConfig(BaseModel):
@@ -100,7 +101,9 @@ def _normalize_workflows_data(
     return WorkflowsConfiguration(**workflows_raw)
 
 
-def _normalize_full_config_data(data: Dict[str, Any], config_path: Path) -> Dict[str, Any]:
+def _normalize_full_config_data(
+    data: Dict[str, Any], config_path: Path
+) -> Dict[str, Any]:
     """Normalize canonical YAML into a FullConfig-friendly dict."""
     if "problem" not in data:
         raise ValueError("Config must contain a 'problem' section")

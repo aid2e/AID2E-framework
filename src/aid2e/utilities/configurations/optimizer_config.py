@@ -1,10 +1,5 @@
-"""Optimizer configuration models.
-
-Defines the canonical top-level ``optimizer`` section used by full AID2E
-configuration files. Problem objectives and problem/design constraints live in
-the ``problem`` section; optimizer configuration is limited to backend
-selection and backend-specific parameters.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
@@ -12,7 +7,7 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .optimization_registry import get
+from .optimizer_registry import get
 
 
 class OptimizerConfiguration(BaseModel):

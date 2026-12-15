@@ -1,14 +1,11 @@
-"""Configuration loader wrappers for AID2E.
-
-These helpers provide section-level loading APIs on top of the existing
-``load_config`` flow so callers can load canonical config sections directly.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any, Dict, Optional
+import json
 
 import yaml
 
@@ -16,7 +13,7 @@ from .full_config import _normalize_full_config_data
 from .optimizer_config import OptimizerConfiguration
 from .problem_config import ProblemConfiguration
 from .scheduler_config import SchedulerConfigLoader, SchedulerConfiguration
-from .workflow_config import WorkflowDefinition, WorkflowsConfiguration
+from .workflow_config import WorkflowsConfiguration
 
 
 def load_raw_config(config_file: str) -> Dict[str, Any]:
@@ -44,8 +41,7 @@ def load_raw_config(config_file: str) -> Dict[str, Any]:
         return json.loads(text)
 
     raise ValueError(
-        f"Unsupported config extension '{suffix}'. "
-        "Use .yaml, .yml, or .json."
+        f"Unsupported config extension '{suffix}'. " "Use .yaml, .yml, or .json."
     )
 
 

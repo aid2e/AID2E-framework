@@ -1,28 +1,13 @@
-"""Base optimizer abstractions for the AID2E framework.
-
-This module defines reusable dataclasses and abstract interfaces that optimizers
-use to consume design parameter definitions coming from the design configuration
-layer. Search spaces are built from typed design parameters, and trials track
-optimizer evaluations in a consistent structure.
-
-Key concepts:
-    - ``SearchSpace``: Typed parameter domain derived from a DesignConfig.
-    - ``Trial``: One evaluated point in the search space, with metrics attached.
-    - ``BaseOptimizer``: Abstract base that all optimizer backends must implement.
-    - ``compute_pareto_front``: Backend-agnostic utility for Pareto front extraction.
-
-Entrypoints:
-    Most users interact with a concrete backend (e.g. ``AxOptimizer``,
-    ``PyMOOOptimizer``) rather than these base classes directly.
-"""
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from math import isfinite
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 import json
 import logging
-from pathlib import Path
-from math import isfinite
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +123,6 @@ class SearchSpace:
         Returns:
             SearchSpace populated with flattened parameters and constraints.
         """
-
         return cls(
             parameters=design_config.get_flat_parameters(),
             constraints=design_config.parameter_constraints or [],
@@ -167,7 +151,7 @@ class SearchSpace:
             >>> is_valid, failures = search_space.validate(candidate)
             >>> if not is_valid:
             ...     print(f"Constraint violations: {failures}")
-            
+
             >>> # For Ax (HAS constraint support) - DON'T use this method
             >>> # Instead, pass search_space.constraints to Ax optimizer
 
@@ -176,7 +160,6 @@ class SearchSpace:
             - Ax and similar optimizers handle constraints internally via self.constraints
             - Syntax validation already done at DesignConfig load time
         """
-
         if not self.constraints:
             return True, []
 
@@ -293,8 +276,11 @@ def compute_pareto_front(
         thousands of trials, the NumPy path is strongly recommended.
     """
     completed = [
-        t for t in trials
-        if t is not None and t.status == "completed" and t.metrics
+        t
+        for t in trials
+        if t is not None
+        and t.status == "completed"
+        and t.metrics
         and not (t.metadata or {}).get("penalized", False)
     ]
     if not completed:
@@ -305,7 +291,9 @@ def compute_pareto_front(
     directions = objective_directions or {}
     objective_signs = []
     for obj in objective_names:
-        direction = getattr(directions.get(obj), "value", directions.get(obj, "minimize"))
+        direction = getattr(
+            directions.get(obj), "value", directions.get(obj, "minimize")
+        )
         objective_signs.append(-1.0 if str(direction).lower() == "maximize" else 1.0)
 
     def score(trial: "Trial", obj: str, sign: float) -> float:
@@ -318,7 +306,10 @@ def compute_pareto_front(
         n = len(completed)
         F = np.array(
             [
-                [score(t, obj, sign) for obj, sign in zip(objective_names, objective_signs)]
+                [
+                    score(t, obj, sign)
+                    for obj, sign in zip(objective_names, objective_signs)
+                ]
                 for t in completed
             ],
             dtype=float,
@@ -337,7 +328,9 @@ def compute_pareto_front(
         return [t for t, dom in zip(completed, is_dominated) if not dom]
 
     except ImportError:  # pragma: no cover – NumPy should always be present
-        logger.warning("NumPy not available; falling back to pure-Python Pareto computation.")
+        logger.warning(
+            "NumPy not available; falling back to pure-Python Pareto computation."
+        )
         n = len(completed)
         is_dominated = [False] * n
         for i in range(n):
@@ -399,7 +392,6 @@ class BaseOptimizer(ABC):
             ValueError: If the search space is empty or no objective names are
                 provided.
         """
-
         resolved_space = (
             SearchSpace.from_design_config(search_space)
             if isinstance(search_space, DesignConfig)
@@ -435,28 +427,28 @@ class BaseOptimizer(ABC):
     @abstractmethod
     def suggest_candidates(self, n_candidates: int = 1) -> List[Dict[str, Any]]:
         """Suggest next parameter configurations to evaluate.
-        
+
         Args:
             n_candidates: Number of candidates to suggest.
-        
+
         Returns:
             List of parameter dictionaries, where each dictionary maps
             parameter names to their suggested values.
-        
+
         Raises:
             RuntimeError: If optimizer is not properly initialized.
-        
+
         Examples:
             >>> candidates = optimizer.suggest_candidates(n_candidates=5)
             >>> candidates[0]
             {'x': 0.5, 'y': 0.3, 'z': 2.1}
-        
+
         Notes:
             The implementation should use the configured strategy
             (e.g., Sobol sampling, Bayesian optimization, genetic algorithms).
         """
         pass
-    
+
     @abstractmethod
     def update_with_results(
         self,
@@ -467,31 +459,35 @@ class BaseOptimizer(ABC):
         uncertainties: Optional[Dict[str, float]] = None,
     ) -> None:
         """Update optimizer with evaluation results from a trial.
-        
+
         Args:
             trial_index: Unique identifier for the trial.
             parameters: Parameter values that were evaluated.
             metrics: Objective values obtained from evaluation.
                 Keys are metric names, values are metric values.
             uncertainties: Optional standard errors by objective name.
-        
+
         Raises:
             ValueError: If metrics don't match expected objectives.
-        
+
         Examples:
             >>> optimizer.update_with_results(
             ...     trial_index=0,
             ...     parameters={'x': 0.5, 'y': 0.3},
             ...     metrics={'loss': 0.1, 'accuracy': 0.9}
             ... )
-        
+
         Notes:
             After updating, the optimizer can use this information to
             suggest better candidates in subsequent calls to suggest_candidates().
         """
         pass
 
-    def validate_results(self, metrics: Dict[str, float], uncertainties: Optional[Dict[str, float]] = None) -> Tuple[Dict[str, float], Dict[str, float]]:
+    def validate_results(
+        self,
+        metrics: Dict[str, float],
+        uncertainties: Optional[Dict[str, float]] = None,
+    ) -> Tuple[Dict[str, float], Dict[str, float]]:
         """Return finite objective values and supplied nonnegative standard errors."""
         metrics, uncertainties = dict(metrics), dict(uncertainties or {})
         for name in self.objective_names:
@@ -563,7 +559,9 @@ class BaseOptimizer(ABC):
         existing = self._trials[trial_index]
         existing_parameters = existing.parameters if existing else {}
         existing_metrics = existing.metrics if existing else None
-        existing_metadata = dict(existing.metadata) if existing and existing.metadata else {}
+        existing_metadata = (
+            dict(existing.metadata) if existing and existing.metadata else {}
+        )
 
         trial = Trial(
             index=trial_index,
@@ -607,7 +605,12 @@ class BaseOptimizer(ABC):
         errors_by_trial = errors_by_trial or {}
         trials_payload: List[Dict[str, Any]] = []
         for trial in self.get_trials():
-            errors = {f"{name}_err": error for name, error in (trial.metadata or {}).get("uncertainties", {}).items()}
+            errors = {
+                f"{name}_err": error
+                for name, error in (trial.metadata or {})
+                .get("uncertainties", {})
+                .items()
+            }
             trials_payload.append(
                 {
                     "trial_index": trial.index,
@@ -654,7 +657,10 @@ class BaseOptimizer(ABC):
         with results_path.open("w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, sort_keys=True)
 
-        errors_by_trial = {trial["trial_index"]: trial["objective_errors"] for trial in payload["trials"]}
+        errors_by_trial = {
+            trial["trial_index"]: trial["objective_errors"]
+            for trial in payload["trials"]
+        }
         pareto_payload = [
             {
                 "trial_index": trial.index,
@@ -828,25 +834,25 @@ class BaseOptimizer(ABC):
         Args:
             state: Dictionary containing serialized optimizer state,
                 as returned by serialize_state().
-        
+
         Raises:
             ValueError: If state is invalid or incompatible.
-        
+
         Examples:
             >>> import json
             >>> with open('optimizer_state.json', 'r') as f:
             ...     state = json.load(f)
             >>> optimizer.load_state(state)
-        
+
         Notes:
             After loading state, the optimizer should be able to continue
             optimization as if it never stopped.
         """
         pass
-    
+
     def __repr__(self) -> str:
         """Return string representation of the optimizer.
-        
+
         Returns:
             String describing the optimizer configuration.
         """

@@ -1,33 +1,34 @@
-"""
-Workflow execution commands for AID2E CLI.
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
 
-Commands for running optimization workflows and managing execution lifecycle:
-- optimize: Run optimization from configuration
-- run: Execute one configured workflow without the optimizer loop (planned)
-- resume: Restart from checkpoint (planned)
-- stop: Halt running optimization (planned)
-- status: Check optimization progress (planned)
-- clean: Remove temporary files (planned)
-"""
-
-import logging
-import time
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
-
+import logging
+import sys
+import time
 import click
 
 from aid2e.utilities.configurations import load_config
 from aid2e.utilities.runtime_builders import run_optimization
 
+
 @click.command(name="optimize")
 @click.argument("config_file", type=click.Path(exists=True))
 @click.option("--validate-only", is_flag=True, help="Validate config but do not run")
-@click.option("-v", "--verbosity", count=True, help="Increase verbosity (can be used multiple times)")
+@click.option(
+    "-v",
+    "--verbosity",
+    count=True,
+    help="Increase verbosity (can be used multiple times)",
+)
 @click.option("--workflow", "workflow_name", help="Workflow name to execute")
-@click.option("--output", "output_dir", type=click.Path(file_okay=False), help="Output directory for this run")
+@click.option(
+    "--output",
+    "output_dir",
+    type=click.Path(file_okay=False),
+    help="Output directory for this run",
+)
 @click.option("--run-id", help="Run directory name under the output directory")
 def optimize(
     config_file: str,
@@ -39,9 +40,9 @@ def optimize(
 ):
     """
     Run optimization based on configuration file.
-    
+
     CONFIG_FILE: Path to the YAML configuration file.
-    
+
     Example:
         aid2e optimize optimization.yml
         aid2e optimize optimization.yml --validate-only
@@ -50,21 +51,31 @@ def optimize(
     try:
         if verbosity > 0:
             click.echo(f"Loading configuration from: {config_file}")
-        
+
         config = load_config(config_file)
-        
+
         if validate_only:
-            click.echo(click.style("✓ Configuration validated; skipping execution.", fg="green"))
+            click.echo(
+                click.style(
+                    "✓ Configuration validated; skipping execution.", fg="green"
+                )
+            )
             return
-        
+
         run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M")
         output_dir = str(Path(output_dir or config.problem.output_location).resolve())
         log_path = Path(output_dir) / run_id / "run.log"
 
         # Display optimization info
-        click.echo(click.style(f"Running optimization: {config.optimizer.name}", fg="cyan", bold=True))
+        click.echo(
+            click.style(
+                f"Running optimization: {config.optimizer.name}", fg="cyan", bold=True
+            )
+        )
         click.echo(f"  Algorithm: {config.optimizer.name} ({config.optimizer.type})")
-        click.echo(f"  Iterations: {config.optimizer.parameters.get('n_iterations', 'N/A')}")
+        click.echo(
+            f"  Iterations: {config.optimizer.parameters.get('n_iterations', 'N/A')}"
+        )
         click.echo(f"  Verbosity: {verbosity}")
         click.echo(f"  Log file: {log_path}")
         if workflow_name:
@@ -77,7 +88,8 @@ def optimize(
         log_path.parent.mkdir(parents=True, exist_ok=True)
         handler = logging.FileHandler(log_path)
         formatter = logging.Formatter(
-            "%(asctime)s [%(name)s] %(levelname)s: %(message)s", datefmt="%Y-%m-%dT%H:%M:%S+00:00"
+            "%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+            datefmt="%Y-%m-%dT%H:%M:%S+00:00",
         )
         formatter.converter = time.gmtime
         handler.setFormatter(formatter)
@@ -102,11 +114,13 @@ def optimize(
         click.echo(click.style(f"✗ Error: {e}", fg="red"), err=True)
         if verbosity > 1:
             import traceback
+
             traceback.print_exc()
         sys.exit(1)
 
 
 # Future commands (planned, not registered yet)
+
 
 def run_command():
     """

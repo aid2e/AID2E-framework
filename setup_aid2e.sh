@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
+#
 # AID2E Framework - Environment Setup Script
 # This script activates the virtual environment and sets up PYTHONPATH
 

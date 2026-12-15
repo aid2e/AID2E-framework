@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 AID(2)E
+# SPDX-License-Identifier: MIT
+#
 # AID2E Framework - Install Dependencies Locally
 # This script installs Python dependencies from pyproject.toml into the
 # current working directory using pip install with --target.
@@ -7,8 +10,6 @@
 # be available. Dependencies are installed locally so they can be found
 # via PYTHONPATH set by setup_aid2e.sh.
 #
-# Project: AID2E v0.0.0 - AI assisted Detector Design for EIC
-
 # Do not use set -e; we want to continue past non-critical failures
 
 # Get the directory where this script is located

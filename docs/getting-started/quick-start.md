@@ -15,16 +15,13 @@ The DTLZ2 example is a full configuration with an optimizer (Ax), a scheduler (J
 aid2e describe examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
 
-## Check YAML Syntax
+## Validate the Configuration
 
-Check that AID2E can parse the YAML:
+Check the YAML syntax and configuration structure.
 
 ```bash
-aid2e optimize examples/dtlz2/configurations/dtlz2_ax_joblib.yml --validate-only
+aid2e validate examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
-
-This checks the syntax of the supplied file. The next step exercises the
-configuration, scheduler, and software environment with one trial.
 
 ## Run One Workflow Evaluation
 

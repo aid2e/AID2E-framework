@@ -9,7 +9,6 @@ import logging
 import time
 import traceback
 import click
-import yaml
 
 from aid2e.utilities.configurations import load_config
 from aid2e.utilities.runtime_builders import (
@@ -57,14 +56,12 @@ def _show_run(title: str, workflow_name: str, scheduler_name: str, run_dir: Path
 
 @click.command(name="optimize", short_help="Run the full optimization.")
 @click.argument("config_file", type=click.Path(exists=True, dir_okay=False))
-@click.option("--validate-only", is_flag=True, help="Check YAML syntax and exit.")
 @click.option("-v", "--verbosity", count=True, help="Write INFO (-v) or DEBUG (-vv) messages to the run log.")
 @click.option("--workflow", "workflow_name", help="Workflow name. Defaults to the first workflow in the file.")
 @click.option("--output", "output_dir", type=click.Path(file_okay=False), help="Override problem.output_location.")
 @click.option("--run-id", help="Run directory name. Defaults to YYYYMMDD_HHMM.")
 def optimize(
     config_file: str,
-    validate_only: bool,
     verbosity: int,
     workflow_name: Optional[str],
     output_dir: Optional[str],
@@ -74,17 +71,8 @@ def optimize(
 
     Submit trials through the configured scheduler and save optimization results,
     the Pareto front, and run.log in the run directory.
-
-    --validate-only parses CONFIG_FILE without checking configuration fields,
-    referenced files, or the execution environment.
     """
     try:
-        if validate_only:
-            with open(config_file, "rb") as stream:
-                yaml.safe_load(stream)
-            click.echo("YAML syntax is valid.")
-            return
-
         config = load_config(config_file)
         workflow = validate_optimization_config(config, workflow_name)
         run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M")

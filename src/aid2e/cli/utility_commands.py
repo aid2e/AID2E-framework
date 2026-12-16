@@ -1,21 +1,24 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-from typing import Optional
+from typing import Optional, get_args
 
 import click
 
 from aid2e import __MAIN_VERSION__
+from aid2e.utilities.configurations import SchedulerConfiguration, StackRegistry
 
 
-@click.command(short_help="List built-in optimizers and repository examples.")
-@click.argument("item_type", type=click.Choice(["optimizers", "templates", "problems"]), required=False)
+@click.command(short_help="List optimizers, schedulers, and experimental stacks.")
+@click.argument(
+    "item_type",
+    type=click.Choice(["optimizers", "schedulers", "stacks"]),
+    required=False,
+)
 def list_resources(item_type: Optional[str]):
-    """List built-in optimizer backends and repository examples.
+    """List built-in optimizers, schedulers, and registered experimental stacks.
 
-    Choose optimizers for backend names, templates for example YAML paths
-    relative to the repository root, or problems for example problem_type values.
-    Omit ITEM_TYPE to show all three.
+    Omit the category to show all three.
     """
     if item_type is None or item_type == "optimizers":
         click.echo(click.style("Built-in Optimizers", fg="cyan", bold=True))
@@ -23,18 +26,17 @@ def list_resources(item_type: Optional[str]):
         click.echo("  pymoo  Evolutionary optimization")
         click.echo()
 
-    if item_type is None or item_type == "templates":
-        click.echo(click.style("Example Templates in the Repository", fg="cyan", bold=True))
-        click.echo("  examples/dtlz2/configurations/dtlz2_ax_joblib.yml")
-        click.echo("  examples/dtlz2/configurations/dtlz2_pymoo_joblib.yml")
-        click.echo("  examples/epic/drich_bic/workflow.yml")
+    if item_type is None or item_type == "schedulers":
+        click.echo(click.style("Built-in Schedulers", fg="cyan", bold=True))
+        runner_type = SchedulerConfiguration.model_fields["runner_type"].annotation
+        for name in sorted(get_args(runner_type)):
+            click.echo(f"  {name}")
         click.echo()
 
-    if item_type is None or item_type == "problems":
-        click.echo(click.style("Example Problem Types", fg="cyan", bold=True))
-        click.echo("  DTLZ2           Multi-objective benchmark")
-        click.echo("  EPIC_dRICH_BIC  Joint ePIC dRICH and BIC optimization")
-        click.echo("  Set problem.problem_type to describe your own problem.")
+    if item_type is None or item_type == "stacks":
+        click.echo(click.style("Experimental Stacks", fg="cyan", bold=True))
+        for name in sorted(StackRegistry.list_registered_stacks()):
+            click.echo(f"  {name}")
         click.echo()
 
 

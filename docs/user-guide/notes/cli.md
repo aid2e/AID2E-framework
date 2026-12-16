@@ -34,7 +34,7 @@ aid2e
 │   ├── status       # Check progress (planned)
 │   └── clean        # Remove temporary files (planned)
 └── Utilities
-    ├── list         # Built-in optimizer backends and repository examples
+    ├── list         # Optimizers, schedulers, and experimental stacks
     ├── version      # Installed framework version
     ├── init         # Create configurations from templates (planned)
     └── graph        # Visualize a workflow (planned)

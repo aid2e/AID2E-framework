@@ -8,7 +8,7 @@ From the repository root:
 
 ```bash
 aid2e describe examples/dtlz2/configurations/dtlz2_ax_joblib.yml
-aid2e optimize examples/dtlz2/configurations/dtlz2_ax_joblib.yml --validate-only
+aid2e validate examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 aid2e optimize examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
 

@@ -23,7 +23,7 @@ def test_cli_help(runner):
     assert result.exit_code == 0
     assert 'AID2E' in result.output
     assert 'Usage:' in result.output
-    assert "aid2e optimize config.yml --validate-only" in result.output
+    assert "aid2e validate config.yml" in result.output
     assert "aid2e dryrun config.yml" in result.output
     help_text = runner.invoke(cli, ['optimize', '--help']).output
     assert '--output' in help_text and '--log' not in help_text
@@ -142,15 +142,15 @@ def example_yaml(tmp_path):
     return tmp_path / "example.yml", data
 
 
-def test_validate_only_dryrun_and_optimize(runner, tmp_path, example_yaml):
+def test_validate_dryrun_and_optimize(runner, tmp_path, example_yaml):
     config_path, data = example_yaml
     data["workflows"]["workflows"].insert(0, {"name": "other", "branches": []})
     config_path.write_text(yaml.safe_dump(data))
     args = [str(config_path), "--workflow", "dtlz2_eval"]
 
-    result = runner.invoke(cli, ["optimize", *args, "--validate-only"])
+    result = runner.invoke(cli, ["validate", str(config_path)])
     assert result.exit_code == 0, result.output
-    assert "YAML syntax is valid" in result.output
+    assert "Configuration is valid" in result.output
     assert not (tmp_path / "output").exists()
     assert not (tmp_path / "work").exists()
 
@@ -205,28 +205,13 @@ def test_optimize_rejects_invalid_configuration_before_creating_run_directories(
     assert not (tmp_path / "work").exists()
 
 
-@pytest.mark.parametrize("content, exit_code, message", [
-    ("problem: [x", 1, "while parsing"),
-    ("problem: {design_parameters_file: missing.params}\n", 0, "YAML syntax is valid"),
-    ("[one, two]", 0, "YAML syntax is valid"),
-])
-def test_validate_only_parses_yaml_without_loading_runtime_config(
-    runner, tmp_path, monkeypatch, content, exit_code, message,
-):
+def test_validate_rejects_malformed_yaml(runner, tmp_path):
     config_path = tmp_path / "config.yml"
-    config_path.write_text(content)
+    config_path.write_text("problem: [x")
 
-    def unexpected_load(*args, **kwargs):
-        pytest.fail("The syntax check loaded the runtime configuration")
-
-    monkeypatch.setattr("aid2e.cli.workflow_commands.load_config", unexpected_load)
-    result = runner.invoke(cli, [
-        "optimize", str(config_path), "--validate-only", "--workflow", "unknown",
-        "--output", str(tmp_path / "output"),
-    ])
-    assert result.exit_code == exit_code, result.output
-    assert message in result.output
-    assert not (tmp_path / "output").exists()
+    result = runner.invoke(cli, ["validate", str(config_path)])
+    assert result.exit_code == 1, result.output
+    assert "Validation failed" in result.output
 
 
 @pytest.mark.parametrize("status, outputs, message", [

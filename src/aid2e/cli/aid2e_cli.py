@@ -24,7 +24,7 @@ def cli():
 
     \b
     Getting started:
-      aid2e optimize config.yml --validate-only
+      aid2e validate config.yml
       aid2e dryrun config.yml
       aid2e optimize config.yml
 

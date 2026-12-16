@@ -130,7 +130,7 @@ class TestWorkflowCommands:
         result = self.runner.invoke(cli_direct, ["optimize", "--help"])
         assert result.exit_code == 0
         assert "optimization" in result.output.lower()
-    
+
     def test_optimize_rejects_validate_only_option(self):
         result = self.runner.invoke(cli_direct, ["optimize", "--validate-only"])
         assert result.exit_code == 2
@@ -154,7 +154,7 @@ class TestUtilityCommands:
         """List command should be accessible."""
         result = self.runner.invoke(cli_direct, ["list", "--help"])
         assert result.exit_code == 0
-    
+
     def test_list_no_args(self, tmp_path, monkeypatch):
         """List without args should show all categories."""
         monkeypatch.chdir(tmp_path)
@@ -165,7 +165,7 @@ class TestUtilityCommands:
         assert "Experimental Stacks" in result.output
         assert "examples/" not in result.output
         assert "Problem Types" not in result.output
-    
+
     def test_list_optimizers(self):
         """List optimizers should show optimizer info."""
         result = self.runner.invoke(cli_direct, ["list", "optimizers"])
@@ -174,7 +174,7 @@ class TestUtilityCommands:
         assert "Bayesian" in result.output
         assert "pymoo" in result.output
         assert "SAASBO" not in result.output
-    
+
     def test_list_schedulers(self):
         result = self.runner.invoke(cli_direct, ["list", "schedulers"])
         assert result.exit_code == 0
@@ -184,14 +184,14 @@ class TestUtilityCommands:
             "  PanDAiDDSRunner",
             "  SlurmRunner",
         ]
-    
+
     def test_list_stacks(self):
         result = self.runner.invoke(cli_direct, ["list", "stacks"])
         assert result.exit_code == 0
         assert "Experimental Stacks" in result.output
         assert "epic" in result.output.split()
         assert "Built-in" not in result.output
-    
+
     def test_version_command(self):
         """Version command should display version."""
         result = self.runner.invoke(cli_direct, ["version"])
@@ -205,7 +205,7 @@ class TestHelpOrganization:
     def setup_method(self):
         """Set up test fixtures."""
         self.runner = CliRunner()
-    
+
     def test_help_shows_getting_started_sequence(self):
         """Main help should show the recommended workflow in order."""
         result = self.runner.invoke(cli_direct, ["--help"])
@@ -216,12 +216,12 @@ class TestHelpOrganization:
             < lines.index("aid2e dryrun config.yml")
             < lines.index("aid2e optimize config.yml")
         )
-    
+
     def test_help_shows_all_commands(self):
         """Main help should list all commands."""
         result = self.runner.invoke(cli_direct, ["--help"])
         assert result.exit_code == 0
-        
+
         expected_commands = ["describe", "inspect", "validate", "dryrun", "optimize", "list", "version"]
         for cmd in expected_commands:
             assert cmd in result.output

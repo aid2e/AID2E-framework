@@ -18,9 +18,8 @@ from .utility_commands import list_resources, version
 def cli():
     """
     AID2E - AI assisted Detector Design for EIC.
-    
-    Check YAML syntax, execute one workflow evaluation, then run the
-    full optimization.
+
+    A framework for optimization of detector designs and other complex systems.
 
     \b
     Getting started:

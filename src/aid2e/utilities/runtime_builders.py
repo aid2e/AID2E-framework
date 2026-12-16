@@ -630,7 +630,7 @@ def run_dryrun(
     run_work_dir: Path,
     log_level: str = "WARNING",
 ) -> Dict[str, float]:
-    """Submit one workflow trial with the configured design values."""
+    """Run one trial with the configured workflow and design values."""
     from aid2e.optimizers.base import validate_objective_results
 
     design = config.problem.design_config

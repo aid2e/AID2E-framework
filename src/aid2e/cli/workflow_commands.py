@@ -111,12 +111,10 @@ def dryrun(
     output_dir: Optional[str],
     run_id: Optional[str],
 ):
-    """Execute one workflow evaluation using CONFIG_FILE.
+    """Execute one trial using the workflow specified in CONFIG_FILE.
 
-    Use the design values declared in the configuration. This submits real jobs
-    through the configured scheduler and writes logs and workflow artifacts.
-    The command prints the objective values and exits with an error if the trial
-    fails or its objectives are invalid.
+    This submits real jobs through the configured scheduler. On success, the
+    command prints the objective values and the path to the run log.
     """
     try:
         config = load_config(config_file)

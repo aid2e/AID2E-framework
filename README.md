@@ -48,7 +48,7 @@ See the [documentation](https://aid2e.github.io/AID2E-framework) for installatio
 **CLI optimization**
 
   - `aid2e validate CONFIG.yml` checks configuration syntax and structure
-  - `aid2e dryrun CONFIG.yml` evaluates the configured design once
+  - `aid2e dryrun CONFIG.yml` runs one workflow trial
   - `aid2e optimize CONFIG.yml` loads and validates the full configuration and runs the optimization
   - Optimizer candidates are submitted as scheduler-backed trial batches
   - Each trial executes one complete configured workflow

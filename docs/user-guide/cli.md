@@ -13,7 +13,7 @@ aid2e
 |-- describe     configuration summary
 |-- inspect      detailed configuration inspection
 |-- validate     configuration validation
-|-- dryrun       one real workflow evaluation
+|-- dryrun       run one workflow trial
 |-- optimize     config-driven optimization
 |-- list         optimizers, schedulers, and experimental stacks
 `-- version      framework version
@@ -60,12 +60,13 @@ aid2e inspect config.yml --section problem
 
 ### `aid2e validate <config_file>`
 
-**Purpose:** Check configuration syntax and structure using the matching model for recognized files.
+**Purpose:** Check configuration syntax and structure.
 
 **Features:**
 
 - Detects the configuration type.
-- Validates with the corresponding loader and model.
+- Validates with the corresponding loader and model. For example, a missing
+  `design_parameters_file` causes validation to fail.
 - Checks YAML syntax for unrecognized files.
 - Reports validation errors.
 - Returns `0` on success, `1` when validation fails, and `2` for invalid CLI
@@ -81,10 +82,10 @@ aid2e validate problem.yml
 
 ### `aid2e dryrun <config_file>`
 
-Execute one real evaluation through the configured scheduler using the design
-parameter values declared in the configuration. The command reports the
-objective values and the log path. Failed jobs or missing or invalid objectives
-produce a nonzero exit code.
+Execute one trial through the configured scheduler using the values declared in
+the design configuration. On success, the command reports the objective values
+and run log path. Failed jobs or missing or invalid objectives produce a
+nonzero exit code.
 
 ```bash
 aid2e dryrun config.yml
@@ -104,7 +105,7 @@ for `trials/trial_0/`. Use `-v` or `-vv` to increase log detail.
 **Options:**
 
 - `-v`, `--verbosity`: Increase logging verbosity; may be repeated.
-- `--workflow TEXT`: Select a workflow by name. Defaults to the first workflow in the file. Each run selects one workflow.
+- `--workflow TEXT`: Select and run a workflow by name. Defaults to the first workflow in the file.
 - `--output DIRECTORY`: Override the configured output directory for this run.
 - `--run-id TEXT`: Set the run directory name under the output directory. When
   omitted, AID2E uses a timestamp in `YYYYMMDD_HHMM` format.

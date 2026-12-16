@@ -17,20 +17,21 @@ aid2e describe examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 
 ## Validate the Configuration
 
-Check the YAML syntax and configuration structure.
+Check the YAML syntax and configuration structure. If validation fails, AID2E reports the error and exits with a nonzero status.
 
 ```bash
 aid2e validate examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
 
-## Run One Workflow Evaluation
+## Run One Trial
 
 ```bash
 aid2e dryrun examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
 
-This submits one trial through JobLib using the configured design parameter
-values. It prints the objective values and the path to the run log.
+`dryrun` submits one trial through the scheduler specified in the YAML, which
+is JobLib in this example. On success, it prints the objective values and the
+path to the run log.
 
 ## Run the Optimization
 

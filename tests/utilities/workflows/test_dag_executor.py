@@ -76,6 +76,71 @@ class TestDAGExecutorBasics:
 class TestBranchExecution:
     """Test branch execution logic."""
 
+    def test_joblib_python_results_stay_with_their_own_job(self, tmp_path):
+        """Downstream callables can still read upstream values by name."""
+
+        def simulate(context):
+            context.xcom_push("simulation_only", 12)
+            return {"source": "simulation"}
+
+        def analyze(context):
+            context.xcom_push("analysis:unit", "mm")
+            context.xcom_push("result", {"source": "not the return value"})
+            return {
+                "source": "analysis",
+                "input": context.xcom_pull("simulate", "result"),
+            }
+
+        def report(context):
+            return {
+                "source": "report",
+                "analysis": context.xcom_pull("analyze", "result"),
+                "unit": context.xcom_pull("analyze", "analysis:unit"),
+            }
+
+        stages = [
+            StageDefinition(
+                name=f"{name}_stage",
+                jobs=[
+                    JobDefinition(
+                        name=name,
+                        command="",
+                        payload={"engine_type": "python", "python_callable": func},
+                    )
+                ],
+            )
+            for name, func in [
+                ("simulate", simulate),
+                ("analyze", analyze),
+                ("report", report),
+            ]
+        ]
+        workflow = WorkflowDefinition(
+            name="joblib_results",
+            branches=[BranchDefinition(name="main", stages=stages)],
+            objectives=[],
+        )
+        executor = DAGExecutor(
+            workflow,
+            base_output_dir=str(tmp_path),
+            scheduler_config={"runner_type": "JobLibRunner", "n_jobs": 1},
+        )
+
+        executor.execute({})
+
+        assert executor.global_xcom["report:result"] == {
+            "source": "report",
+            "analysis": {
+                "source": "analysis",
+                "input": {"source": "simulation"},
+            },
+            "unit": "mm",
+        }
+        assert executor.global_xcom["simulate:simulation_only"] == 12
+        assert "analyze:simulation_only" not in executor.global_xcom
+        assert "analyze:simulate:simulation_only" not in executor.global_xcom
+        assert "report:analysis:unit" not in executor.global_xcom
+
     def test_empty_workflow_execution(self, tmp_path):
         """Test executing workflow with no branches."""
         workflow = WorkflowDefinition(

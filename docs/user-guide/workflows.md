@@ -393,6 +393,11 @@ For `aid2e optimize`, the configured output and work locations contain one direc
 
 Each job receives a work directory at `<work_dir>/<stage>/<job>` and an output directory at `<output_dir>/<stage>/<job>`. The workflow also creates a shared `log` directory. Direct job return values are pushed to XCom. For scheduler jobs, collected outputs, standard output, standard error, and artifacts are stored in the workflow XCom mapping for downstream stages and objective collection.
 
+For a Python job running under JobLib, the callable's return value is published
+under `result`. Other XCom values pushed by that job are published under their
+own keys. Previously published values remain readable under their original job
+names; they are not recopied into the current job's outputs.
+
 For command jobs, `job.outputs` describes scheduler-collected artifacts, with paths resolved against the runtime context. Collection depends on the runner; JobLib reads existing declared files as text. `StageDefinition.outputs` is not separately collected by the executor. Stack-layer `outputs` construct the layer commands; the current scheduler adapter does not automatically inventory them.
 
 Workflow checkpoints record stage and job completion or failure. See [run records](cli.md#run-records) for saved optimization results.

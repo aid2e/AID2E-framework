@@ -177,16 +177,15 @@ class JobLibScheduler(BaseScheduler):
             # Convert result to string for stdout
             result_str = str(result) if result is not None else ""
 
-            # Extract xcom data from context (if context was provided)
             outputs = {"result": result}
             if context and hasattr(context, "xcom"):
-                # Extract xcom entries pushed by the callable
-                # XCom keys are in format "job_id:key", extract just the key part
+                # XCom is shared across jobs; only collect this task's entries.
+                prefix = f"{context.task_id}:"
                 for xcom_key, xcom_value in context.xcom.items():
-                    # Extract the key after the job_id prefix
-                    if ":" in xcom_key:
-                        key = xcom_key.split(":", 1)[1]
-                        outputs[key] = xcom_value
+                    if xcom_key.startswith(prefix):
+                        key = xcom_key[len(prefix) :]
+                        if key != "result":
+                            outputs[key] = xcom_value
 
             return {
                 "stdout": result_str,

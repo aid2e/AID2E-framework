@@ -9,7 +9,9 @@ from aid2e import __MAIN_VERSION__
 from aid2e.utilities.configurations import SchedulerConfiguration, StackRegistry
 
 
-@click.command(short_help="List optimizers, schedulers, and experimental stacks.")
+@click.command(
+    short_help="List built-in optimizers, schedulers, and experimental stacks."
+)
 @click.argument(
     "item_type",
     type=click.Choice(["optimizers", "schedulers", "stacks"]),
@@ -18,7 +20,7 @@ from aid2e.utilities.configurations import SchedulerConfiguration, StackRegistry
 def list_resources(item_type: Optional[str]):
     """List built-in optimizers, schedulers, and registered experimental stacks.
 
-    Omit the category to show all three.
+    Choose a category to list its names, or omit it to show all three.
     """
     if item_type is None or item_type == "optimizers":
         click.echo(click.style("Built-in Optimizers", fg="cyan", bold=True))

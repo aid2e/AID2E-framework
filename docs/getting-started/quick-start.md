@@ -29,9 +29,9 @@ aid2e validate examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 aid2e dryrun examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
 
-`dryrun` submits one trial through the scheduler specified in the YAML, which
-is JobLib in this example. On success, it prints the objective values and the
-path to the run log.
+The `dryrun` option will run one trial as configured in the YAML. For example,
+the above command will run one trial using JobLib. The objective value(s) and
+path to the run log will be printed on successful completion.
 
 ## Run the Optimization
 

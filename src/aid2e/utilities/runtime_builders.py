@@ -53,35 +53,43 @@ def build_optimizer_from_config(
     backend_name = (backend or infer_optimizer_backend(optimizer_cfg)).lower()
     objective_names = [obj.name for obj in problem_cfg.objectives]
     objective_directions = {obj.name: obj.direction for obj in problem_cfg.objectives}
-    params = dict(optimizer_cfg.parameters or {})
+    optimizer_config = _parse_optimizer_config(optimizer_cfg, backend_name)
 
     if backend_name == "ax":
-        from aid2e.optimizers.ax import AxOptimizer, AxOptimizerConfig
+        from aid2e.optimizers.ax import AxOptimizer
 
-        ax_cfg = AxOptimizerConfig(**params)
         return AxOptimizer(
             search_space=problem_cfg.design_config,
-            config=ax_cfg,
+            config=optimizer_config,
             objective_names=objective_names,
             objective_directions=objective_directions,
-            seed=ax_cfg.seed,
+            seed=optimizer_config.seed,
         )
 
-    if backend_name == "pymoo":
-        from aid2e.optimizers.pymoo import PyMOOOptimizer, PyMOOOptimizerConfig
+    from aid2e.optimizers.pymoo import PyMOOOptimizer
 
-        if "seed" not in params:
-            params["seed"] = None
-        pymoo_cfg = PyMOOOptimizerConfig(**params)
-        return PyMOOOptimizer(
-            search_space=problem_cfg.design_config,
-            config=pymoo_cfg,
-            objective_names=objective_names,
-            objective_directions=objective_directions,
-            seed=pymoo_cfg.seed,
-        )
+    return PyMOOOptimizer(
+        search_space=problem_cfg.design_config,
+        config=optimizer_config,
+        objective_names=objective_names,
+        objective_directions=objective_directions,
+        seed=optimizer_config.seed,
+    )
 
-    raise ValueError(f"Unsupported optimizer backend: {backend_name}")
+
+def _parse_optimizer_config(optimizer_cfg: OptimizerConfiguration, backend: str):
+    params = dict(optimizer_cfg.parameters or {})
+    if backend == "ax":
+        from aid2e.optimizers.ax import AxOptimizerConfig
+
+        return AxOptimizerConfig(**params)
+    if backend == "pymoo":
+        from aid2e.optimizers.pymoo import PyMOOOptimizerConfig
+
+        params.setdefault("seed", None)
+        return PyMOOOptimizerConfig(**params)
+
+    raise ValueError(f"Unsupported optimizer backend: {backend}")
 
 
 def build_scheduler_runtime_config(
@@ -201,6 +209,34 @@ def select_workflow(
     return workflows[0]
 
 
+def validate_optimization_config(
+    config: FullConfig, workflow_name: Optional[str] = None,
+) -> WorkflowDefinition:
+    """Check configuration requirements without constructing runners or optimizers."""
+    if config.workflows is None:
+        raise ValueError("Optimization requires a 'workflows' section")
+    workflow = select_workflow(config.workflows, workflow_name=workflow_name)
+    _validate_workflow_objectives(workflow)
+    if config.scheduler is None:
+        raise ValueError("Optimization requires a top-level 'scheduler' section")
+    build_scheduler_runtime_config(config.scheduler)
+    backend = infer_optimizer_backend(config.optimizer)
+    optimizer_config = _parse_optimizer_config(config.optimizer, backend)
+    if backend == "ax" and optimizer_config.warm_start_path is not None:
+        if not Path(optimizer_config.warm_start_path).is_file():
+            raise ValueError(f"Ax warm-start snapshot not found: {optimizer_config.warm_start_path}")
+    _trial_failure_settings(config.problem)
+    return workflow
+
+
+def _validate_workflow_objectives(workflow: WorkflowDefinition) -> None:
+    if workflow.objectives:
+        raise ValueError(
+            "Canonical full-config workflows must not repeat 'workflows[].objectives'. "
+            "Use 'problem.objectives' as the single source of truth."
+        )
+
+
 def build_workflow_executor_from_config(
     workflows_cfg: Union[WorkflowDefinition, WorkflowsConfiguration],
     *,
@@ -218,11 +254,8 @@ def build_workflow_executor_from_config(
     from aid2e.utilities.workflows import DAGExecutor
 
     workflow = select_workflow(workflows_cfg, workflow_name=workflow_name)
-    if problem_cfg is not None and workflow.objectives:
-        raise ValueError(
-            "Canonical full-config workflows must not repeat 'workflows[].objectives'. "
-            "Use 'problem.objectives' as the single source of truth."
-        )
+    if problem_cfg is not None:
+        _validate_workflow_objectives(workflow)
     resolved = _resolve_workflow_python_callables(workflow)
     if problem_cfg is not None:
         resolved.objectives = list(problem_cfg.objectives)
@@ -315,6 +348,28 @@ def run_trial_workflow(
         return {"invalid_design": True, "reason": str(error)}
 
 
+def _trial_failure_settings(
+    problem: ProblemConfiguration,
+) -> tuple[str, Dict[str, float], int]:
+    evaluation_config = problem.evaluation_config or {}
+    trial_failure_policy = evaluation_config.get("trial_failure_policy", "fail")
+    if trial_failure_policy not in {"fail", "penalty"}:
+        raise ValueError("trial_failure_policy must be 'fail' or 'penalty'")
+    penalty_objectives = evaluation_config.get("penalty_objectives", {})
+    if trial_failure_policy == "penalty":
+        try:
+            penalty_objectives = {
+                objective.name: float(penalty_objectives[objective.name])
+                for objective in problem.objectives
+            }
+        except KeyError as error:
+            raise ValueError(
+                f"penalty_objectives missing declared objective: {error.args[0]}"
+            ) from error
+    max_failed_trials = int(evaluation_config.get("max_failed_trials", 0))
+    return trial_failure_policy, penalty_objectives, max_failed_trials
+
+
 def run_optimization(
     config: FullConfig,
     config_path: str,
@@ -339,22 +394,7 @@ def run_optimization(
         "optimization_results": run_dir / "optimization_results.json",
         "pareto_front": run_dir / "pareto_front.json",
     }
-    evaluation_config = config.problem.evaluation_config or {}
-    trial_failure_policy = evaluation_config.get("trial_failure_policy", "fail")
-    if trial_failure_policy not in {"fail", "penalty"}:
-        raise ValueError("trial_failure_policy must be 'fail' or 'penalty'")
-    penalty_objectives = evaluation_config.get("penalty_objectives", {})
-    if trial_failure_policy == "penalty":
-        try:
-            penalty_objectives = {
-                objective.name: float(penalty_objectives[objective.name])
-                for objective in config.problem.objectives
-            }
-        except KeyError as error:
-            raise ValueError(
-                f"penalty_objectives missing declared objective: {error.args[0]}"
-            ) from error
-    max_failed_trials = int(evaluation_config.get("max_failed_trials", 0))
+    trial_failure_policy, penalty_objectives, max_failed_trials = _trial_failure_settings(config.problem)
     failed_trials: set[int] = set()
     errors_by_trial: Dict[int, Dict[str, float]] = {}
 
@@ -553,6 +593,87 @@ def run_optimization(
     return outputs
 
 
+def _trial_jobs(
+    assignments: list[tuple[int, Dict[str, Any]]],
+    config_path: Path,
+    run_dir: Path,
+    run_work_dir: Path,
+    workflow_name: Optional[str],
+    log_level: str,
+) -> list[dict]:
+    return [
+        {
+            "job_id": str(trial_index),
+            "name": f"trial_{trial_index}",
+            "function": run_trial_workflow,
+            "payload": {"output_dir": str(run_dir / "trials" / f"trial_{trial_index}" / "log")},
+            "params": {
+                "config_path": str(config_path),
+                "run_dir": str(run_dir),
+                "run_work_dir": str(run_work_dir),
+                "trial_index": trial_index,
+                "design_point": design_point,
+                "workflow_name": workflow_name,
+                "log_level": log_level,
+            },
+        }
+        for trial_index, design_point in assignments
+    ]
+
+
+def run_dryrun(
+    config: FullConfig,
+    config_path: str,
+    *,
+    workflow_name: str,
+    run_dir: Path,
+    run_work_dir: Path,
+    log_level: str = "WARNING",
+) -> Dict[str, float]:
+    """Run one trial with the configured workflow and design values."""
+    from aid2e.optimizers.base import validate_objective_results
+
+    design = config.problem.design_config
+    design_point = {name: parameter.value for name, parameter in design.get_flat_parameters().items()}
+    valid, violations = design.check_constraints(design_point)
+    if not valid:
+        raise InvalidDesignError("Configured design violates constraints: " + ", ".join(violations))
+
+    # The CLI reserves the output directory when opening its log. Reserve the
+    # work directory separately when the configured roots differ.
+    if run_work_dir != run_dir:
+        run_work_dir.mkdir(parents=True, exist_ok=False)
+    jobs = _trial_jobs(
+        [(0, design_point)], Path(config_path).resolve(), run_dir, run_work_dir,
+        workflow_name, log_level,
+    )
+    scheduler = build_scheduler_from_config(config.scheduler)
+    try:
+        result = scheduler.run_stage(
+            "dryrun_trial", jobs, parallelism_policy={"max_concurrent": 1},
+            working_dir=str(run_work_dir),
+        )
+    finally:
+        scheduler.shutdown()
+
+    if not result.job_statuses:
+        raise RuntimeError(result.error_message or "Scheduler returned no dryrun trial result")
+    if len(result.job_statuses) != 1 or result.job_statuses[0].job_id != "0":
+        raise RuntimeError("Scheduler returned unexpected dryrun trial results")
+    status = result.job_statuses[0]
+    if not result.success or status.status != "completed":
+        raise RuntimeError(status.stderr or result.error_message or f"Dry run trial {status.status}")
+
+    payload = _trial_objective_payload(status.outputs or {})
+    names = [objective.name for objective in config.problem.objectives]
+    metrics, _ = validate_objective_results(
+        names,
+        {name: payload[name] for name in names if name in payload},
+        {name: payload[f"{name}_err"] for name in names if f"{name}_err" in payload},
+    )
+    return metrics
+
+
 def _run_trial_batch(
     scheduler,
     batch_id: int,
@@ -572,33 +693,10 @@ def _run_trial_batch(
     active_trials = {
         trial_index: design_point for trial_index, design_point in assignments
     }
-    job_definitions = [
-        {
-            "job_id": str(trial_index),
-            "name": f"trial_{trial_index}",
-            "function": run_trial_workflow,
-            "payload": {
-                "output_dir": str(run_dir / "trials" / f"trial_{trial_index}" / "log")
-            },
-            "params": {
-                "config_path": str(config_path),
-                "run_dir": str(run_dir),
-                "run_work_dir": str(run_work_dir),
-                "trial_index": trial_index,
-                "design_point": design_point,
-                "workflow_name": workflow_name,
-                "log_level": log_level,
-            },
-        }
-        for trial_index, design_point in assignments
-    ]
-
-    logger.checkpoint(
-        "batch_execution_start",
-        "start",
-        "Executing trial batch",
-        context={"batch_id": batch_id},
+    job_definitions = _trial_jobs(
+        assignments, config_path, run_dir, run_work_dir, workflow_name, log_level,
     )
+    logger.checkpoint("batch_execution_start", "start", "Executing trial batch", context={"batch_id": batch_id})
     result = scheduler.run_stage(
         f"optimizer_batch_{batch_id}_trials",
         job_definitions,
@@ -696,6 +794,15 @@ def _completed_status_payload(
     optimizer,
 ) -> Dict[str, Any]:
     """Return the objective payload from scheduler job outputs."""
+    payload = _trial_objective_payload(outputs)
+    optimizer.validate_results(
+        {name: payload[name] for name in optimizer.objective_names if name in payload},
+        {name: payload[f"{name}_err"] for name in optimizer.objective_names if f"{name}_err" in payload},
+    )
+    return payload
+
+
+def _trial_objective_payload(outputs: Dict[str, Any]) -> Dict[str, Any]:
     if "result" in outputs:
         payload = outputs["result"]
     elif "objectives" in outputs:
@@ -703,15 +810,7 @@ def _completed_status_payload(
     else:
         payload = outputs
     if not isinstance(payload, dict):
-        raise ValueError("Completed optimizer trial did not return objective outputs")
+        raise ValueError("Completed trial did not return objective outputs")
     if payload.get("invalid_design") is True:
         raise InvalidDesignError(payload.get("reason") or "Invalid design")
-    optimizer.validate_results(
-        {name: payload[name] for name in optimizer.objective_names if name in payload},
-        {
-            name: payload[f"{name}_err"]
-            for name in optimizer.objective_names
-            if f"{name}_err" in payload
-        },
-    )
     return payload

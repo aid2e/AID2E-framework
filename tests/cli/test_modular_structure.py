@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 from click.testing import CliRunner
+import pytest
 
 # NOTE Test both import patterns
 from aid2e.cli import cli as cli_package
@@ -130,9 +131,10 @@ class TestWorkflowCommands:
         assert result.exit_code == 0
         assert "optimization" in result.output.lower()
 
-    def test_optimize_has_validate_only_option(self):
-        """Optimize should have --validate-only option."""
-        result = self.runner.invoke(cli_direct, ["optimize", "--help"])
+    def test_optimize_rejects_validate_only_option(self):
+        result = self.runner.invoke(cli_direct, ["optimize", "--validate-only"])
+        assert result.exit_code == 2
+        assert "No such option" in result.output
         assert "--validate-only" in result.output
 
     def test_optimize_has_verbosity_option(self):
@@ -153,13 +155,16 @@ class TestUtilityCommands:
         result = self.runner.invoke(cli_direct, ["list", "--help"])
         assert result.exit_code == 0
 
-    def test_list_no_args(self):
+    def test_list_no_args(self, tmp_path, monkeypatch):
         """List without args should show all categories."""
+        monkeypatch.chdir(tmp_path)
         result = self.runner.invoke(cli_direct, ["list"])
         assert result.exit_code == 0
         assert "Optimizers" in result.output
-        assert "Templates" in result.output
-        assert "Problem Types" in result.output
+        assert "Schedulers" in result.output
+        assert "Experimental Stacks" in result.output
+        assert "examples/" not in result.output
+        assert "Problem Types" not in result.output
 
     def test_list_optimizers(self):
         """List optimizers should show optimizer info."""
@@ -167,18 +172,25 @@ class TestUtilityCommands:
         assert result.exit_code == 0
         assert "ax" in result.output
         assert "Bayesian" in result.output
+        assert "pymoo" in result.output
+        assert "SAASBO" not in result.output
 
-    def test_list_templates(self):
-        """List templates should show template info."""
-        result = self.runner.invoke(cli_direct, ["list", "templates"])
+    def test_list_schedulers(self):
+        result = self.runner.invoke(cli_direct, ["list", "schedulers"])
         assert result.exit_code == 0
-        assert "dtlz2" in result.output or "basic" in result.output
+        assert result.output.strip().splitlines() == [
+            "Built-in Schedulers",
+            "  JobLibRunner",
+            "  PanDAiDDSRunner",
+            "  SlurmRunner",
+        ]
 
-    def test_list_problems(self):
-        """List problems should show problem types."""
-        result = self.runner.invoke(cli_direct, ["list", "problems"])
+    def test_list_stacks(self):
+        result = self.runner.invoke(cli_direct, ["list", "stacks"])
         assert result.exit_code == 0
-        assert "toy" in result.output or "custom" in result.output
+        assert "Experimental Stacks" in result.output
+        assert "epic" in result.output.split()
+        assert "Built-in" not in result.output
 
     def test_version_command(self):
         """Version command should display version."""
@@ -194,29 +206,23 @@ class TestHelpOrganization:
         """Set up test fixtures."""
         self.runner = CliRunner()
 
-    def test_help_shows_command_categories(self):
-        """Main help should show command categories."""
+    def test_help_shows_getting_started_sequence(self):
+        """Main help should show the recommended workflow in order."""
         result = self.runner.invoke(cli_direct, ["--help"])
         assert result.exit_code == 0
-        # Check for category headers
-        output_lower = result.output.lower()
-        assert "configuration" in output_lower or "config" in output_lower
-        assert "workflow" in output_lower or "execution" in output_lower
-        assert "utilit" in output_lower
+        lines = [line.strip() for line in result.output.splitlines()]
+        assert (
+            lines.index("aid2e validate config.yml")
+            < lines.index("aid2e dryrun config.yml")
+            < lines.index("aid2e optimize config.yml")
+        )
 
     def test_help_shows_all_commands(self):
         """Main help should list all commands."""
         result = self.runner.invoke(cli_direct, ["--help"])
         assert result.exit_code == 0
 
-        expected_commands = [
-            "describe",
-            "inspect",
-            "validate",
-            "optimize",
-            "list",
-            "version",
-        ]
+        expected_commands = ["describe", "inspect", "validate", "dryrun", "optimize", "list", "version"]
         for cmd in expected_commands:
             assert cmd in result.output
 

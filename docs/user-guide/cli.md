@@ -13,8 +13,9 @@ aid2e
 |-- describe     configuration summary
 |-- inspect      detailed configuration inspection
 |-- validate     configuration validation
+|-- dryrun       run one workflow trial
 |-- optimize     config-driven optimization
-|-- list         available optimizers/templates/problems
+|-- list         optimizers, schedulers, and experimental stacks
 `-- version      framework version
 ```
 
@@ -59,12 +60,14 @@ aid2e inspect config.yml --section problem
 
 ### `aid2e validate <config_file>`
 
-**Purpose:** Validate configuration syntax and structure without executing it.
+**Purpose:** Check configuration syntax and structure.
 
 **Features:**
 
 - Detects the configuration type.
-- Validates with the corresponding loader and model.
+- Validates with the corresponding loader and model. For example, a missing
+  `design_parameters_file` causes validation to fail.
+- Checks YAML for unrecognized parameter files.
 - Reports validation errors.
 - Returns `0` on success, `1` when validation fails, and `2` for invalid CLI
   usage. Any other nonzero exit code also indicates failure.
@@ -77,15 +80,32 @@ aid2e validate design.params
 aid2e validate problem.yml
 ```
 
+### `aid2e dryrun <config_file>`
+
+Execute one trial through the configured scheduler using the values declared in
+the design configuration. On success, the command reports the objective values
+and run log path. Failed jobs or missing or invalid objectives produce a
+nonzero exit code.
+
+```bash
+aid2e dryrun config.yml
+aid2e dryrun config.yml --workflow workflow_name --output results -v
+```
+
+Use `--workflow` to select a workflow by name. The first workflow in the file
+is selected by default. Use `--output` to override the output directory and
+`--run-id` to name a new run directory. The default run ID
+starts with `dryrun_`. The run directory contains `run.log` and the artifacts
+for `trials/trial_0/`. Use `-v` or `-vv` to increase log detail.
+
 ### `aid2e optimize <config_file>`
 
 **Purpose:** Run config-driven optimization through the configured optimizer, scheduler, and workflow.
 
 **Options:**
 
-- `--validate-only`: Validate the configuration without executing it.
 - `-v`, `--verbosity`: Increase logging verbosity; may be repeated.
-- `--workflow TEXT`: Select a workflow when the configuration declares more than one.
+- `--workflow TEXT`: Select and run a workflow by name. Defaults to the first workflow in the file.
 - `--output DIRECTORY`: Override the configured output directory for this run.
 - `--run-id TEXT`: Set the run directory name under the output directory. When
   omitted, AID2E uses a timestamp in `YYYYMMDD_HHMM` format.
@@ -94,22 +114,22 @@ aid2e validate problem.yml
 
 ```bash
 aid2e optimize workflow.yml
-aid2e optimize workflow.yml --validate-only
 aid2e optimize workflow.yml --workflow workflow_name
 aid2e optimize workflow.yml -vv
 ```
 
-### `aid2e list [optimizers|templates|problems]`
+### `aid2e list [optimizers|schedulers|stacks]`
 
-**Purpose:** Display available optimizers, templates, and problem types.
+Show built-in optimizer backends, scheduler `runner_type` values, and registered
+experimental `stack_type` values. Omit the category to show all three.
 
 **Usage:**
 
 ```bash
 aid2e list
 aid2e list optimizers
-aid2e list templates
-aid2e list problems
+aid2e list schedulers
+aid2e list stacks
 ```
 
 ### `aid2e version`
@@ -127,7 +147,7 @@ aid2e --help
 aid2e describe examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 aid2e inspect examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 aid2e validate examples/dtlz2/configurations/dtlz2_ax_joblib.yml
-aid2e optimize examples/dtlz2/configurations/dtlz2_ax_joblib.yml --validate-only
+aid2e dryrun examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 aid2e list
 aid2e version
 ```
@@ -140,7 +160,7 @@ Objective fields named `<objective>_err` are saved as `objective_errors` and pas
 
 Ax saves the latest fitted model as `ax_model.pkl`. With `save_model_history: true`, it also saves the model used to propose each Bayesian batch.
 
-`--validate-only` checks configuration loading; it does not execute jobs or verify the external software environment. Saved results do not provide automatic CLI resume.
+Use `aid2e dryrun` to exercise the external software environment with one trial. Saved results do not provide automatic CLI resume.
 
 See the [CLI and runtime notes](notes/cli.md) for module structure, planned commands, and runtime responsibilities.
 

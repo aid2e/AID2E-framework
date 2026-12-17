@@ -46,6 +46,32 @@ from aid2e.utilities.configurations.design_config import (
 )
 
 
+def validate_objective_results(
+    objective_names: List[str],
+    metrics: Dict[str, float],
+    uncertainties: Optional[Dict[str, float]] = None,
+) -> Tuple[Dict[str, float], Dict[str, float]]:
+    """Return finite objective values and supplied nonnegative standard errors."""
+    metrics, uncertainties = dict(metrics), dict(uncertainties or {})
+    for name in objective_names:
+        if name not in metrics:
+            raise ValueError(f"Missing objective: {name}")
+    for name in uncertainties:
+        if name not in objective_names:
+            raise ValueError(f"Unknown objective uncertainty: {name}")
+    for values, is_error in ((metrics, False), (uncertainties, True)):
+        for name, value in values.items():
+            key = f"{name}_err" if is_error else name
+            try:
+                value = float(value)
+            except (TypeError, ValueError, OverflowError) as error:
+                raise ValueError(f"Invalid numeric value for {key}") from error
+            if not isfinite(value) or (is_error and value < 0):
+                raise ValueError(f"Invalid value for {key}: {value}")
+            values[name] = value
+    return metrics, uncertainties
+
+
 @dataclass
 class SearchSpace:
     """Represent an optimization search space built from design parameters.
@@ -489,24 +515,7 @@ class BaseOptimizer(ABC):
         uncertainties: Optional[Dict[str, float]] = None,
     ) -> Tuple[Dict[str, float], Dict[str, float]]:
         """Return finite objective values and supplied nonnegative standard errors."""
-        metrics, uncertainties = dict(metrics), dict(uncertainties or {})
-        for name in self.objective_names:
-            if name not in metrics:
-                raise ValueError(f"Missing objective: {name}")
-        for name in uncertainties:
-            if name not in self.objective_names:
-                raise ValueError(f"Unknown objective uncertainty: {name}")
-        for values, is_error in ((metrics, False), (uncertainties, True)):
-            for name, value in values.items():
-                key = f"{name}_err" if is_error else name
-                try:
-                    value = float(value)
-                except (TypeError, ValueError, OverflowError) as error:
-                    raise ValueError(f"Invalid numeric value for {key}") from error
-                if not isfinite(value) or (is_error and value < 0):
-                    raise ValueError(f"Invalid value for {key}: {value}")
-                values[name] = value
-        return metrics, uncertainties
+        return validate_objective_results(self.objective_names, metrics, uncertainties)
 
     def get_trials(self) -> List[Trial]:
         """Return all recorded trials (pending, completed, and failed).

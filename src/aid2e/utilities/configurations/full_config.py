@@ -171,6 +171,8 @@ def load_config(config_file: str) -> FullConfig:
     with open(config_path, "r") as f:
         data = yaml.safe_load(f)
 
-    normalized = _normalize_full_config_data(data or {}, config_path)
+    if not isinstance(data, dict):
+        raise ValueError("Configuration must be a YAML mapping")
+    normalized = _normalize_full_config_data(data, config_path)
 
     return FullConfig(**normalized)

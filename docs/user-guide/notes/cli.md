@@ -10,7 +10,7 @@ src/aid2e/cli/
 ├── aid2e_cli.py          # Command registration and plugin loading
 ├── _helpers.py           # Configuration detection and formatting
 ├── config_commands.py    # describe, inspect, validate
-├── workflow_commands.py  # optimize and planned workflow commands
+├── workflow_commands.py  # dryrun, optimize, and planned workflow commands
 └── utility_commands.py   # list, version and planned utilities
 ```
 
@@ -28,13 +28,13 @@ aid2e
 │   └── validate     # Syntax and structure validation
 ├── Workflow execution
 │   ├── optimize     # Run optimization from a full configuration
-│   ├── run          # Execute a workflow without optimization (planned)
+│   ├── dryrun       # Execute a workflow once
 │   ├── resume       # Restart from a checkpoint (planned)
 │   ├── stop         # Halt a running optimization (planned)
 │   ├── status       # Check progress (planned)
 │   └── clean        # Remove temporary files (planned)
 └── Utilities
-    ├── list         # Available optimizers, templates, and problems
+    ├── list         # Optimizers, schedulers, and experimental stacks
     ├── version      # Installed framework version
     ├── init         # Create configurations from templates (planned)
     └── graph        # Visualize a workflow (planned)
@@ -42,7 +42,7 @@ aid2e
 
 ## Runtime responsibilities
 
-`run_optimization()` schedules trial batches, updates the optimizer, and exports results. `run_trial_workflow()` prepares and executes one trial with its own work/output directories. Both functions live in `src/aid2e/utilities/runtime_builders.py`.
+`run_optimization()` schedules trial batches, updates the optimizer, and exports results. `run_dryrun()` schedules one trial at the parameter values declared in the design configuration. Both use `run_trial_workflow()` to prepare and execute a trial with its own work and output directories. These functions live in `src/aid2e/utilities/runtime_builders.py`.
 
 The global scheduler receives `run_trial_workflow` with a configuration path, trial index, and design point. Jobs inside the workflow receive `JobContext`. Scheduler adapters must preserve the submitted callable's argument.
 

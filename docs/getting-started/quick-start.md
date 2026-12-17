@@ -17,11 +17,21 @@ aid2e describe examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 
 ## Validate the Configuration
 
-Validate the complete optimization configuration without executing it:
+Check the YAML syntax and configuration structure. If validation fails, AID2E reports the error and exits with a nonzero status.
 
 ```bash
-aid2e optimize examples/dtlz2/configurations/dtlz2_ax_joblib.yml --validate-only
+aid2e validate examples/dtlz2/configurations/dtlz2_ax_joblib.yml
 ```
+
+## Run One Trial
+
+```bash
+aid2e dryrun examples/dtlz2/configurations/dtlz2_ax_joblib.yml
+```
+
+The `dryrun` option will run one trial as configured in the YAML. For example,
+the above command will run one trial using JobLib. The objective value(s) and
+path to the run log will be printed on successful completion.
 
 ## Run the Optimization
 
@@ -41,10 +51,11 @@ Reduce `n_iterations` for a shorter initial run. The optimizer, scheduler, and t
 
 ## Review the Results
 
-Each run creates a directory under:
+Each run creates a directory under the configured `problem.output_location`.
+For this example, the output path relative to the working directory is:
 
 ```text
-examples/dtlz2/configurations/output/ax_joblib/<run-id>/
+examples/dtlz2/configurations/output/<run-id>/
 ```
 
 The primary outputs are `optimization_results.json` and `pareto_front.json`.

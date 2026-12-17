@@ -40,7 +40,7 @@ make -C examples/epic/drich_bic/scripts
 To run via Slurm, edit the account and partition in `workflow.yml` as needed. With AID2E installed and Slurm available, run from the framework checkout:
 
 ```bash
-aid2e optimize examples/epic/drich_bic/workflow.yml --validate-only
+aid2e validate examples/epic/drich_bic/workflow.yml
 aid2e optimize examples/epic/drich_bic/workflow.yml --run-id drich_bic_test -v
 ```
 

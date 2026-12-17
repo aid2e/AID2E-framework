@@ -67,7 +67,7 @@ aid2e inspect config.yml --section problem
 - Detects the configuration type.
 - Validates with the corresponding loader and model. For example, a missing
   `design_parameters_file` causes validation to fail.
-- Checks YAML syntax for unrecognized files.
+- Checks YAML for unrecognized parameter files.
 - Reports validation errors.
 - Returns `0` on success, `1` when validation fails, and `2` for invalid CLI
   usage. Any other nonzero exit code also indicates failure.

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 AID(2)E
 # SPDX-License-Identifier: MIT
 
-import pytest
 from click.testing import CliRunner
+import pytest
 
 # NOTE Test both import patterns
 from aid2e.cli import cli as cli_package
